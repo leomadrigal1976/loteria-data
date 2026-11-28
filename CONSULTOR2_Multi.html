@@ -34396,7 +34396,7 @@ function senalesDe(nn) {
             var h = '<div style="font-size:15px;font-weight:bold;color:#fff;margin-bottom:3px;"><span style="font-family:monospace;font-size:24px;color:#fde68a;">' + n + '</span> — ¿dónde jugarlo?</div>';
             h += '<div style="font-size:10px;color:#fed7aa;margin-bottom:5px;">Vibración ' + (cual.join(' y ') || '—') + (R.salHoy.length ? ' · <b style="color:#86efac;">ya salió hoy en ' + R.salHoy.map(function(s) { return s.lot + ' ' + h12(s.time); }).join(', ') + '</b>' : ' · todavía no sale hoy') + '</div>';
             var t5 = _ngpVibTop5(n);
-            if (t5.length) h += '<div style="font-size:11px;font-weight:bold;color:#1c1917;background:#facc15;border-radius:6px;padding:2px 8px;margin-bottom:5px;display:inline-block;">⭐ Está en el TOP 5 de señales de: ' + t5.join(', ') + '</div>';
+            if (t5.length) h += '<div style="font-size:11px;font-weight:bold;color:#fff;background:#111827;border:1.5px solid #facc15;border-radius:6px;padding:2px 8px;margin-bottom:5px;display:inline-block;"><span style="color:#facc15;">★</span> Está en el TOP 5 de señales de: ' + t5.join(', ') + '</div>';
             if (!lista.length) return h + '<div style="font-size:11px;color:#cbd5e1;">No quedan loterías por jugar.</div>';
             if (!R.hoyAun) h += '<div style="font-size:10px;color:#fbbf24;margin-bottom:4px;">Hoy ya no quedan sorteos: se muestra cómo está en cada lotería para mañana.</div>';
             var med = ['🥇', '🥈', '🥉'];
@@ -34405,7 +34405,7 @@ function senalesDe(nn) {
                 var sCol = f.score >= 8 ? '#4ade80' : f.score >= 4 ? '#fde68a' : '#cbd5e1';
                 h += '<div style="display:flex;gap:7px;align-items:flex-start;background:' + (i === 0 ? 'rgba(34,197,94,0.15)' : 'rgba(255,255,255,0.04)') + ';border:1px solid ' + (i === 0 ? '#4ade80' : 'rgba(148,163,184,0.3)') + ';border-radius:7px;padding:4px 7px;margin-bottom:3px;">';
                 h += '<span style="font-size:15px;min-width:20px;">' + (med[i] || '·') + '</span><div style="flex:1;font-size:10px;color:#e2e8f0;line-height:1.45;">';
-                h += '<b style="color:#fff;font-size:12px;">' + f.L + '</b>' + (t5.indexOf(f.L) >= 0 ? ' <span style="color:#facc15;">⭐ TOP 5</span>' : '') + (f.rest.length ? ' <span style="color:#7dd3fc;">· próximo ' + f.rest[0] + (f.rest.length > 1 ? ' (+' + (f.rest.length - 1) + ' más hoy)' : '') + '</span>' : '');
+                h += '<b style="color:#fff;font-size:12px;">' + f.L + '</b>' + (t5.indexOf(f.L) >= 0 ? ' <span style="color:#facc15;">★ TOP 5</span>' : '') + (f.rest.length ? ' <span style="color:#7dd3fc;">· próximo ' + f.rest[0] + (f.rest.length > 1 ? ' (+' + (f.rest.length - 1) + ' más hoy)' : '') + '</span>' : '');
                 h += '<br><b style="color:' + sCol + ';">' + f.score + ' señal' + (f.score === 1 ? '' : 'es') + '</b>' + (f.pos >= 0 ? ' (puesto ' + (f.pos + 1) + ' de ' + f.tot + ')' : '');
                 h += ' · lleva <b style="color:#fff;">' + (f.sin !== null ? f.sin : '?') + '</b> sorteos sin salir' + (f.cad ? ' (sale cada ~' + Math.round(f.cad) + ')' : '') + (f.exc !== null ? ' = <b style="color:' + ec + ';">' + f.exc.toFixed(1) + '×</b>' : '') + ' · últ. ' + fD(f.ult);
                 if (i === 0 && f.tipos.length) h += '<br><span style="color:#a5f3fc;">' + f.tipos.slice(0, 5).map(function(t) { return t.split(':')[0].split(' — ')[0]; }).join(' · ') + (f.tipos.length > 5 ? ' …' : '') + '</span>';
@@ -34418,7 +34418,7 @@ function senalesDe(nn) {
             if (rv !== n) {
                 var RV = _ngpVibLista(rv), t5v = _ngpVibTop5(rv), esVib = (F.vibHoy && F.vibHoy[rv]) || (F.vibManana && F.vibManana[rv]) || (F.vibPasado && F.vibPasado[rv]);
                 h += '<div style="margin-top:6px;border-top:1px dashed rgba(251,146,60,0.6);padding-top:5px;font-size:10px;color:#e2e8f0;line-height:1.5;">';
-                h += '<b style="color:#fdba74;font-size:11px;">🔄 Su vuelta <span style="font-family:monospace;font-size:15px;color:#fff;">' + rv + '</span></b>' + (esVib ? ' <span style="color:#fb923c;">(también es vibración)</span>' : '') + (t5v.length ? ' <span style="color:#facc15;">⭐ TOP 5 en ' + t5v.join(', ') + '</span>' : '');
+                h += '<b style="color:#fdba74;font-size:11px;">🔄 Su vuelta <span style="font-family:monospace;font-size:15px;color:#fff;">' + rv + '</span></b>' + (esVib ? ' <span style="color:#fb923c;">(también es vibración)</span>' : '') + (t5v.length ? ' <span style="color:#facc15;">★ TOP 5 en ' + t5v.join(', ') + '</span>' : '');
                 h += '<br>' + (RV.salHoy.length ? '<b style="color:#86efac;">ya salió hoy en ' + RV.salHoy.map(function(s) { return s.lot + ' ' + h12(s.time); }).join(', ') + '</b>' : 'todavía no sale hoy');
                 if (RV.lista.length) h += '<br>más viable: ' + RV.lista.slice(0, 3).map(function(f, i) { return (['🥇', '🥈', '🥉'][i]) + ' <b style="color:#fff;">' + f.L + '</b>' + (f.rest.length ? ' ' + f.rest[0] : '') + ' (' + f.score + ' señ.' + (f.exc !== null ? ', ' + f.exc.toFixed(1) + '×' : '') + ')'; }).join(' · ');
                 h += '</div>';
@@ -34471,7 +34471,7 @@ function senalesDe(nn) {
         function _ngpVibChipExtra(n, pend) {
             try {
                 var h = '', t5 = _ngpVibTop5(n);
-                if (t5.length) h += '<span title="' + n + ' está en el TOP 5 de señales de ' + t5.join(', ') + '" style="position:absolute;top:-8px;right:-7px;font-size:9px;font-weight:bold;color:#1c1917;background:#facc15;border-radius:9px;padding:0 4px;line-height:15px;font-family:system-ui,sans-serif;box-shadow:0 0 6px rgba(250,204,21,0.9);">⭐' + (t5.length > 1 ? t5.length : '') + '</span>';
+                if (t5.length) h += '<span title="' + n + ' está en el TOP 5 de señales de ' + t5.join(', ') + '" style="display:inline-block;margin:2px 0 1px;font-size:9px;font-weight:bold;color:#fff;background:#111827;border:1.5px solid #facc15;border-radius:8px;padding:0 5px;line-height:13px;font-family:system-ui,sans-serif;white-space:nowrap;"><span style="color:#facc15;font-size:10px;">★</span> TOP5' + (t5.length > 1 ? ' ×' + t5.length : '') + '</span>';
                 if (pend && window._ngpVibMejorOn) {
                     var R = _ngpVibLista(n), b = R.lista[0];
                     if (b && R.hoyAun) h += '<span style="display:block;font-size:8px;font-weight:bold;font-family:system-ui,sans-serif;color:#bbf7d0;white-space:nowrap;margin-top:1px;">👉 ' + b.L + (b.rest.length ? ' ' + b.rest[0].replace(/:00 /, ' ') : '') + '</span>';
@@ -77441,7 +77441,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r231 · v46.9.298</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r232 · v46.9.299</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {
