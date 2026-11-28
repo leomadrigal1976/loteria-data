@@ -1007,6 +1007,9 @@
         /* V46.9.287: pulso de la alerta MISMO DÍA (brillo, sin perder lectura) */
         @keyframes ngpMDPulso { 0%,100% { box-shadow: 0 0 6px rgba(103,232,249,0.5); } 50% { box-shadow: 0 0 26px rgba(103,232,249,1), 0 0 4px #fff inset; } }
         .ngp-md-pulso { animation: ngpMDPulso 1.3s ease-in-out infinite; }
+        /* V46.9.295: alerta en observación MUY destacada (Anguila 47→74, vuelta Nica→Tica) */
+        @keyframes ngpObsPulso { 0%,100% { box-shadow: 0 0 8px rgba(251,146,60,0.55); } 50% { box-shadow: 0 0 30px rgba(251,146,60,1), 0 0 5px #fff inset; } }
+        .ngp-obs-fuerte { animation: ngpObsPulso 1.2s ease-in-out infinite; }
         /* V46.9.293: ventana grupos rezagados — buscador */
         .ngp-cons[data-full="1"] .ngp-cons-out > div:last-child { display: none; }
         @media (max-width: 640px) { .ngp-flot-hint { display: none; } .ngp-flot-head #ngpFlotFecha { display: block; font-size: 9px !important; } }
@@ -31150,7 +31153,7 @@ function senalesDe(nn) {
                 html += '</div>';
             }
             // V46.9.269 (pedido de Leo): top 18 más vencidos por lotería elegida, antes del análisis
-            sel.forEach(function(Lv) { try { html += _ngpMDAlertaHTML(Lv); } catch (eMDf) {} try { html += _ngpRegAlertaHTML(Lv); } catch (eRgf) {} try { html += _ngpRepAlertaHTML(Lv); } catch (eRf) {} try { html += _ngpVencidosHTML(Lv); } catch (eVf) {} }); // V46.9.277: alerta 🔁 + top 18
+            sel.forEach(function(Lv) { try { html += _ngpMDAlertaHTML(Lv); } catch (eMDf) {} try { html += _ngpObsAlertaHTML(Lv); } catch (eObf) {} try { html += _ngpRegAlertaHTML(Lv); } catch (eRgf) {} try { html += _ngpRepAlertaHTML(Lv); } catch (eRf) {} try { html += _ngpVencidosHTML(Lv); } catch (eVf) {} }); // V46.9.277: alerta 🔁 + top 18
             html += '<div style="display:flex;align-items:stretch;gap:0;">';
             // franja vertical — el nombre se repite para llenar todo el alto y salir
             // completo en las capturas de pantalla (V46.9.126, pedido de Leo)
@@ -34162,6 +34165,224 @@ function senalesDe(nn) {
             } catch (e) { return ''; }
         }
         // banner arriba del Resumen con todas las loterías donde el patrón está activo hoy
+        // ═══ V46.9.295 (pedido de Leo): ALERTAS EN OBSERVACIÓN — sin puntos ═══════════
+        // Salieron del estudio del 28/11/2026. Cada una muestra su historial contra el
+        // azar real (la misma lotería destino 7/14/21/28 días antes, mismo horario) y el
+        // seguimiento en vivo desde _NGP_OBS_DESDE, para decidir más adelante si suman.
+        var _NGP_OBS_DESDE = '2026-11-28';
+        var _NGP_OBS_PX = [
+            { A: 'Nicaragua', B: 'Tica', tipo: 'vuelta', fuerte: true, nota: 'la mejor del estudio: se sostiene desde 2022 y subió el último año' },
+            { A: 'Dominicana', B: 'Quinielón', tipo: 'conv', nota: 'la más constante entre los pares nuevos (desde 2024)' },
+            { A: 'PM', B: 'New York', tipo: 'mismo', nota: 'constante, pocos casos' },
+            { A: 'LoteDom', B: 'Antioqueñita', tipo: 'conv', nota: 'constante, pocos casos' }
+        ];
+        var _NGP_OBS_MD = [
+            { L: 'Anguila', n: '47', obj: ['74'], et: 'su vuelta', fuerte: true },
+            { L: 'Anguila', n: '54', obj: ['45'], et: 'su vuelta' },
+            { L: 'Anguila', n: '46', obj: ['46'], et: 'su repetición' },
+            { L: 'Anguila', n: '45', obj: ['45'], et: 'su repetición' },
+            { L: 'Anguila', n: '07', obj: ['04', '40'], et: 'su conversión' },
+            { L: 'Anguila', n: '75', obj: ['45', '54'], et: 'su conversión' },
+            { L: 'Anguila', n: '97', obj: ['97'], et: 'su repetición' }
+        ];
+        function _ngpObsH12(t) { try { return (typeof convertTo12Hour === 'function' && t) ? convertTo12Hour(t) : t; } catch (e) { return t; } }
+        function _ngpObsFD(d) { var p = d.split('-'); return p[2] + '/' + p[1]; }
+        function _ngpObsSerie(L) {
+            var F = window._ngpFiltro;
+            var key = L + '|' + _ngpDV() + '|' + F.hoyStr;
+            window._ngpObsSerCache = window._ngpObsSerCache || {};
+            if (window._ngpObsSerCache[key]) return window._ngpObsSerCache[key];
+            var vis = {}, arr = [];
+            (F.serie || []).forEach(function(s) {
+                if (s.lot !== L || !s.date || s.date > F.hoyStr || !/^\d\d$/.test(s.n)) return;
+                var t = ('' + (s.time || '')).substring(0, 5); if (!t) return;
+                var k = s.date + ' ' + t; if (vis[k]) return; vis[k] = true;
+                arr.push({ date: s.date, time: t, n: s.n, k: k });
+            });
+            arr.sort(function(a, b) { return a.k < b.k ? -1 : a.k > b.k ? 1 : 0; });
+            window._ngpObsSerCache[key] = arr;
+            return arr;
+        }
+        // siguiente sorteo de arr después de (d, t), dentro de 24 h
+        function _ngpObsNext(arr, d, t) {
+            var k0 = d + ' ' + t, lo = 0, hi = arr.length;
+            while (lo < hi) { var m = (lo + hi) >> 1; if (arr[m].k <= k0) lo = m + 1; else hi = m; }
+            if (lo >= arr.length) return null;
+            var x = arr[lo];
+            if (x.date === d) return x;
+            if (x.date === _ngpRegFechaMas(d, 1) && x.time <= t) return x;
+            return null;
+        }
+        function _ngpObsTargets(n, tipo) {
+            if (tipo === 'mismo') return [n];
+            var r = n[1] + n[0];
+            if (tipo === 'vuelta') return r !== n ? [r] : [];
+            var R = _ngpMDRel(n); return Object.keys(R).filter(function(x) { return R[x] === 'conversión'; });
+        }
+        function _ngpObsTipoTxt(tipo) { return tipo === 'mismo' ? 'el mismo número' : tipo === 'vuelta' ? 'su vuelta' : 'su conversión (3↔8, 4↔7)'; }
+        // historial de un par A → B: { all, y12, live } con h (aciertos), e (esperado por azar), c (casos)
+        function _ngpObsPXStat(cf) {
+            var F = window._ngpFiltro;
+            var key = cf.A + '>' + cf.B + '|' + cf.tipo + '|' + _ngpDV() + '|' + F.hoyStr;
+            window._ngpObsPXCache = window._ngpObsPXCache || {};
+            if (window._ngpObsPXCache[key]) return window._ngpObsPXCache[key];
+            var SA = _ngpObsSerie(cf.A), SB = _ngpObsSerie(cf.B);
+            var d12 = _ngpRegFechaMas(F.hoyStr, -365);
+            var out = { all: { h: 0, e: 0, c: 0 }, y12: { h: 0, e: 0, c: 0 }, live: { h: 0, e: 0, c: 0, ej: [] }, ej: [] };
+            SA.forEach(function(a) {
+                var T = _ngpObsTargets(a.n, cf.tipo); if (!T.length) return;
+                var nb = _ngpObsNext(SB, a.date, a.time); if (!nb) return;
+                var cs = [];
+                [7, 14, 21, 28].forEach(function(w) { var dc = _ngpRegFechaMas(a.date, -w); var x = _ngpObsNext(SB, dc, a.time); if (x) cs.push(x); });
+                if (!cs.length) return;
+                var hit = T.indexOf(nb.n) >= 0 ? 1 : 0;
+                var e = cs.filter(function(x) { return T.indexOf(x.n) >= 0; }).length / cs.length;
+                [out.all].concat(a.date >= d12 ? [out.y12] : []).concat(a.date >= _NGP_OBS_DESDE ? [out.live] : []).forEach(function(o) { o.c++; o.h += hit; o.e += e; });
+                if (hit) { out.ej.push({ a: a, b: nb }); if (a.date >= _NGP_OBS_DESDE) out.live.ej.push({ a: a, b: nb }); }
+            });
+            window._ngpObsPXCache[key] = out;
+            return out;
+        }
+        // estado de HOY de un par: el último sorteo de A y lo que pasó (o falta) en B
+        function _ngpObsPXHoy(cf) {
+            var F = window._ngpFiltro;
+            var SA = _ngpObsSerie(cf.A), SB = _ngpObsSerie(cf.B);
+            if (!SA.length) return null;
+            var a = SA[SA.length - 1], ayer = _ngpRegFechaMas(F.hoyStr, -1);
+            if (a.date !== F.hoyStr && a.date !== ayer) return null;
+            var T = _ngpObsTargets(a.n, cf.tipo); if (!T.length) return null;
+            var nb = _ngpObsNext(SB, a.date, a.time);
+            if (nb) {
+                if (nb.date !== F.hoyStr) return null; // ya se resolvió ayer
+                return { a: a, T: T, b: nb, hit: T.indexOf(nb.n) >= 0 };
+            }
+            var rest = (typeof _ngpMDRestantes === 'function') ? _ngpMDRestantes(cf.B) : [];
+            if (!rest.length) return null;
+            return { a: a, T: T, b: null, prox: rest[0] };
+        }
+        // historial de un número vigilado (mismo día, misma lotería)
+        function _ngpObsMDStat(rl) {
+            var F = window._ngpFiltro;
+            var key = rl.L + '|' + rl.n + '|' + _ngpDV() + '|' + F.hoyStr;
+            window._ngpObsMDCache = window._ngpObsMDCache || {};
+            if (window._ngpObsMDCache[key]) return window._ngpObsMDCache[key];
+            var S = _ngpObsSerie(rl.L), porDia = {};
+            S.forEach(function(s, i) { (porDia[s.date] = porDia[s.date] || []).push(s); });
+            var out = { all: { h: 0, e: 0, c: 0 }, live: { h: 0, e: 0, c: 0 }, gaps: [], ult: [] };
+            Object.keys(porDia).sort().forEach(function(d) {
+                var arr = porDia[d];
+                arr.forEach(function(s, i) {
+                    if (s.n !== rl.n || i === arr.length - 1) return;
+                    var hitJ = -1;
+                    for (var j = i + 1; j < arr.length; j++) if (rl.obj.indexOf(arr[j].n) >= 0) { hitJ = j; break; }
+                    var cs = [];
+                    [7, 14, 21, 28].forEach(function(w) {
+                        var dc = porDia[_ngpRegFechaMas(d, -w)]; if (!dc) return;
+                        var fut = dc.filter(function(x) { return x.time > s.time; }); if (!fut.length) return;
+                        cs.push(fut.some(function(x) { return rl.obj.indexOf(x.n) >= 0; }) ? 1 : 0);
+                    });
+                    if (!cs.length) return;
+                    var e = cs.reduce(function(p, q) { return p + q; }, 0) / cs.length, hit = hitJ >= 0 ? 1 : 0;
+                    [out.all].concat(d >= _NGP_OBS_DESDE ? [out.live] : []).forEach(function(o) { o.c++; o.h += hit; o.e += e; });
+                    if (hit) { out.gaps.push(hitJ - i); out.ult.push({ d: d, t: s.time, t2: arr[hitJ].time, n2: arr[hitJ].n }); }
+                });
+            });
+            window._ngpObsMDCache[key] = out;
+            return out;
+        }
+        function _ngpObsMDHoy(rl) {
+            var F = window._ngpFiltro;
+            var hoyL = _ngpObsSerie(rl.L).filter(function(s) { return s.date === F.hoyStr; });
+            var ev = [];
+            hoyL.forEach(function(s, i) {
+                if (s.n !== rl.n) return;
+                var hit = null;
+                for (var j = i + 1; j < hoyL.length; j++) if (rl.obj.indexOf(hoyL[j].n) >= 0) { hit = { s: hoyL[j], gap: j - i }; break; }
+                ev.push({ s: s, hit: hit });
+            });
+            if (!ev.length) return null;
+            var rest = (typeof _ngpMDRestantes === 'function') ? _ngpMDRestantes(rl.L) : [];
+            if (!ev.some(function(x) { return x.hit; }) && !rest.length) return null;
+            return { ev: ev, rest: rest };
+        }
+        function _ngpObsStatTxt(o, etq) {
+            if (!o || !o.c) return '';
+            var idx = o.e > 0 ? o.h / o.e : 0, col = idx >= 1.3 ? '#4ade80' : idx >= 1 ? '#fde68a' : '#fca5a5';
+            return etq + ': <b style="color:#fff;">' + o.h + '</b> de ' + o.c + ' (por azar ~' + o.e.toFixed(1) + (o.e > 0 ? ', <b style="color:' + col + ';">×' + idx.toFixed(2) + '</b>' : '') + ')';
+        }
+        function _ngpObsChip(n, col, big) {
+            return '<span style="display:inline-block;font-family:monospace;font-size:' + (big ? 30 : 20) + 'px;font-weight:bold;color:#fff;background:rgba(0,0,0,0.4);border:2px solid ' + col + ';border-radius:8px;padding:0 9px;line-height:1.25;text-shadow:0 0 8px ' + col + ';">' + n + '</span>';
+        }
+        function _ngpObsAlertaHTML(L, compacto) {
+            try {
+                var F = window._ngpFiltro; if (!F || !F.serie) return '';
+                var h = '';
+                _NGP_OBS_PX.forEach(function(cf) {
+                    if (cf.B !== L) return;
+                    var hy = _ngpObsPXHoy(cf); if (!hy) return;
+                    var st = _ngpObsPXStat(cf);
+                    var big = !!cf.fuerte && !compacto, pend = !hy.b;
+                    var col = cf.fuerte ? '#fb923c' : '#38bdf8';
+                    h += '<div class="' + (cf.fuerte && pend ? 'ngp-obs-fuerte' : '') + '" style="background:' + (cf.fuerte ? 'linear-gradient(135deg,#7c2d12,#9a3412 55%,#1e1b4b)' : 'linear-gradient(135deg,#0c4a6e,#1e1b4b)') + ';border:' + (cf.fuerte ? 3 : 2) + 'px solid ' + col + ';border-radius:10px;padding:' + (compacto ? '6px 10px' : '8px 12px') + ';margin-bottom:8px;color:#ffedd5;">';
+                    h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:' + (big ? 15 : 12) + 'px;font-weight:bold;color:#fff;">' + (cf.tipo === 'vuelta' ? '🔁 VUELTA ' : '🔗 PAR ') + cf.A.toUpperCase() + ' → ' + cf.B.toUpperCase() + (cf.tipo !== 'vuelta' ? ' <span style="font-size:10px;color:#bae6fd;">(' + _ngpObsTipoTxt(cf.tipo) + ')</span>' : '') + '</span><span style="font-size:8px;font-weight:bold;background:rgba(250,204,21,0.15);border:1px solid #facc15;border-radius:4px;padding:1px 6px;color:#fde047;">EN OBSERVACIÓN · SIN PUNTOS</span></div>';
+                    h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0 3px;font-size:' + (big ? 13 : 11) + 'px;">salió el ' + _ngpObsChip(hy.a.n, '#e2e8f0', false) + ' en <b style="color:#fff;">' + cf.A + '</b> (' + (hy.a.date !== F.hoyStr ? 'ayer ' : '') + _ngpObsH12(hy.a.time) + ') →';
+                    if (pend) h += ' vigilá ' + hy.T.map(function(x) { return _ngpObsChip(x, col, big); }).join(' ') + ' en <b style="color:#fff;">' + cf.B + '</b> — próximo sorteo <b style="color:#fff;">' + hy.prox + '</b>';
+                    else if (hy.hit) h += ' <span style="background:#16a34a;border:2px solid #86efac;border-radius:6px;padding:2px 9px;font-weight:bold;color:#fff;">✅ ¡SE DIO! ' + cf.B + ' ' + _ngpObsH12(hy.b.time) + ' → ' + hy.b.n + '</span>';
+                    else h += ' <span style="background:rgba(148,163,184,0.2);border:1px solid #94a3b8;border-radius:6px;padding:2px 9px;color:#e2e8f0;">❌ no se dio: ' + cf.B + ' ' + _ngpObsH12(hy.b.time) + ' → ' + hy.b.n + ' (se buscaba ' + hy.T.join(', ') + ')</span>';
+                    h += '</div>';
+                    if (!compacto) {
+                        h += '<div style="font-size:10px;line-height:1.6;color:#fed7aa;">📊 ' + _ngpObsStatTxt(st.all, 'Historial (siguiente sorteo de ' + cf.B + ')') + ' · ' + _ngpObsStatTxt(st.y12, 'últimos 12 meses') + '</div>';
+                        h += '<div style="font-size:10px;line-height:1.6;color:#fef3c7;">👀 Seguimiento desde ' + _ngpObsFD(_NGP_OBS_DESDE) + ': ' + (st.live.c ? _ngpObsStatTxt(st.live, 'se dio') + (st.live.ej.length ? ' — ' + st.live.ej.slice(-4).map(function(x) { return _ngpObsFD(x.a.date) + ' ' + x.a.n + '→' + x.b.n; }).join(', ') : '') : 'todavía sin casos') + '</div>';
+                        if (st.ej.length) h += '<div style="font-size:9px;color:#fdba74;">Últimas veces: ' + st.ej.slice(-5).map(function(x) { return _ngpObsFD(x.a.date) + ' ' + x.a.n + ' → ' + x.b.n; }).join(' · ') + ' · <span style="color:#94a3b8;">' + cf.nota + '</span></div>';
+                    }
+                    h += '</div>';
+                });
+                _NGP_OBS_MD.forEach(function(rl) {
+                    if (rl.L !== L) return;
+                    var hy = _ngpObsMDHoy(rl); if (!hy) return;
+                    var st = _ngpObsMDStat(rl);
+                    var anyHit = hy.ev.some(function(x) { return x.hit; }), pend = !anyHit && hy.rest.length;
+                    var big = !!rl.fuerte && !compacto, col = rl.fuerte ? '#fb923c' : '#a78bfa';
+                    var gs = st.gaps.slice().sort(function(a, b) { return a - b; });
+                    var gTxt = gs.length ? (gs[0] === gs[gs.length - 1] ? gs[0] + ' sorteo(s) después' : 'entre ' + gs[0] + ' y ' + gs[gs.length - 1] + ' sorteos después (mitad de las veces ≤ ' + gs[Math.floor((gs.length - 1) / 2)] + ')') : '';
+                    h += '<div class="' + (rl.fuerte && pend ? 'ngp-obs-fuerte' : '') + '" style="background:' + (rl.fuerte ? 'linear-gradient(135deg,#7c2d12,#b45309 50%,#7f1d1d)' : 'linear-gradient(135deg,#2e1065,#1e1b4b)') + ';border:' + (rl.fuerte ? 4 : 2) + 'px solid ' + col + ';border-radius:10px;padding:' + (compacto ? '6px 10px' : (big ? '10px 14px' : '8px 12px')) + ';margin-bottom:8px;color:#fff7ed;">';
+                    h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:' + (big ? 17 : 12) + 'px;font-weight:bold;color:#fff;letter-spacing:0.3px;">' + (rl.fuerte ? '🚨🎯 ' : '🎯 ') + rl.L.toUpperCase() + ' — NÚMERO VIGILADO ' + rl.n + ' → ' + rl.obj.join('/') + '</span><span style="font-size:8px;font-weight:bold;background:rgba(250,204,21,0.15);border:1px solid #facc15;border-radius:4px;padding:1px 6px;color:#fde047;">EN OBSERVACIÓN · SIN PUNTOS</span></div>';
+                    hy.ev.forEach(function(x) {
+                        h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0 3px;font-size:' + (big ? 14 : 11) + 'px;">salió el ' + _ngpObsChip(rl.n, '#e2e8f0', false) + ' a las ' + _ngpObsH12(x.s.time) + ' →';
+                        if (x.hit) h += ' <span style="background:#16a34a;border:2px solid #86efac;border-radius:6px;padding:2px 9px;font-weight:bold;color:#fff;">✅ ¡SE DIO! ' + x.hit.s.n + ' a las ' + _ngpObsH12(x.hit.s.time) + ' (' + x.hit.gap + ' sorteo' + (x.hit.gap > 1 ? 's' : '') + ' después)</span>';
+                        else if (hy.rest.length) h += ' vigilá ' + rl.obj.map(function(o) { return _ngpObsChip(o, col, big); }).join(' ') + ' (' + rl.et + ') el resto del día';
+                        else h += ' <span style="color:#cbd5e1;">❌ no se dio hoy</span>';
+                        h += '</div>';
+                    });
+                    if (pend) h += '<div style="font-size:' + (big ? 12 : 10) + 'px;color:#fde68a;">⏳ quedan: ' + hy.rest.join(', ') + (gTxt ? ' · cuando se dio, cayó ' + gTxt : '') + '</div>';
+                    if (!compacto) {
+                        h += '<div style="font-size:10px;line-height:1.6;color:#fed7aa;margin-top:2px;">📊 ' + _ngpObsStatTxt(st.all, 'Historial (el mismo día en ' + rl.L + ')') + (st.ult.length ? ' · últimas: ' + st.ult.slice(-4).map(function(u) { return _ngpObsFD(u.d) + ' ' + _ngpObsH12(u.t) + '→' + _ngpObsH12(u.t2); }).join(', ') : '') + '</div>';
+                        h += '<div style="font-size:10px;color:#fef3c7;">👀 Seguimiento desde ' + _ngpObsFD(_NGP_OBS_DESDE) + ': ' + (st.live.c ? _ngpObsStatTxt(st.live, 'se dio') : 'todavía sin casos') + '</div>';
+                    }
+                    h += '</div>';
+                });
+                return h;
+            } catch (e) { console.error('[OBS]', e); return ''; }
+        }
+        // banner del Resumen: las alertas activas de hoy + tabla de seguimiento (desplegable)
+        function _ngpObsGlobalHTML() {
+            try {
+                var F = window._ngpFiltro; if (!F || !F.serie) return '';
+                var lots = {}; _NGP_OBS_PX.forEach(function(c) { lots[c.B] = 1; }); _NGP_OBS_MD.forEach(function(r) { lots[r.L] = 1; });
+                var act = ''; Object.keys(lots).forEach(function(L) { act += _ngpObsAlertaHTML(L, true); });
+                var h = '<div style="background:rgba(0,0,0,0.3);border:1.5px dashed #facc15;border-radius:10px;padding:7px 10px;margin-bottom:9px;">';
+                h += '<div style="font-size:12px;font-weight:bold;color:#fde047;margin-bottom:5px;">👀 ALERTAS EN OBSERVACIÓN (sin puntos) — ' + (act ? 'activas hoy:' : 'ninguna activa en este momento') + '</div>';
+                h += act;
+                h += '<details style="margin-top:3px;"><summary style="cursor:pointer;font-size:10px;color:#fde68a;font-weight:bold;">📋 Ver seguimiento de todas (historial vs azar y desde ' + _ngpObsFD(_NGP_OBS_DESDE) + ')</summary>';
+                h += '<table class="ngp-regtab" style="width:100%;border-collapse:collapse;font-size:10px;margin-top:5px;color:#e2e8f0;background:transparent;"><tr style="color:#fde68a;text-align:left;"><th style="padding:3px;">Alerta</th><th style="padding:3px;">Historial</th><th style="padding:3px;">Últimos 12 meses</th><th style="padding:3px;">Desde ' + _ngpObsFD(_NGP_OBS_DESDE) + '</th></tr>';
+                var cel = function(o) { if (!o || !o.c) return '—'; var i = o.e > 0 ? o.h / o.e : 0; return o.h + ' de ' + o.c + ' · azar ' + o.e.toFixed(1) + (o.e > 0 ? ' · <b style="color:' + (i >= 1.3 ? '#4ade80' : i >= 1 ? '#fde68a' : '#fca5a5') + ';">×' + i.toFixed(2) + '</b>' : ''); };
+                _NGP_OBS_PX.forEach(function(cf) { var st = _ngpObsPXStat(cf); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">' + (cf.tipo === 'vuelta' ? '🔁' : '🔗') + ' ' + cf.A + ' → ' + cf.B + ' (' + _ngpObsTipoTxt(cf.tipo) + ', siguiente sorteo)</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">' + cel(st.y12) + '</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; });
+                _NGP_OBS_MD.forEach(function(rl) { var st = _ngpObsMDStat(rl); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">🎯 ' + rl.L + ' ' + rl.n + ' → ' + rl.obj.join('/') + ' (' + rl.et + ', resto del día)</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">—</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; });
+                h += '</table><div style="font-size:8px;color:#94a3b8;margin-top:3px;">"Azar" = cuántas veces se habría dado mirando la misma lotería en otros días (7/14/21/28 días antes, mismo horario). ×1,00 = igual que el azar. Si con el tiempo se sostiene por encima, se valora darle puntos.</div>';
+                h += '</details></div>';
+                return h;
+            } catch (e) { console.error('[OBS-G]', e); return ''; }
+        }
         function _ngpMDGlobalHTML() {
             try {
                 var out = '';
@@ -35490,6 +35711,7 @@ function senalesDe(nn) {
             } catch (eVib) {}
             try { html += _ngpMDGlobalHTML(); } catch (eMDg) {} // V46.9.287: 🔂 patrón mismo día (banner)
             try { html += _ngpT47GlobalHTML(); } catch (eT47g) {} // V46.9.289: 🔁 terminaciones 4↔7 (celeste)
+            try { html += _ngpObsGlobalHTML(); } catch (eObsG) {} // V46.9.295: 👀 alertas en observación
             try { html += _ngpRegresosHTML(); } catch (eReg) {} // V46.9.280 (pedido de Leo): 🔄 regresos tras sequía global
             // V46.9.216 (pedido de Leo): 🧲 alerta PAREJA 28·82 (ventana de 4 sorteos)
             try {
@@ -35586,6 +35808,7 @@ function senalesDe(nn) {
                 html += '<div style="flex:5;min-width:380px;">';
                 try { html += _ngpMDAlertaHTML(rk.lot); } catch (eMD) {} // V46.9.285: 🔂 mismo día
                 try { html += _ngpT47AlertaHTML(rk.lot); } catch (eT47) {} // V46.9.289: 🔁 terminación 4↔7
+                try { html += _ngpObsAlertaHTML(rk.lot); } catch (eObs) {} // V46.9.295: alertas en observación (sin puntos)
                 try { html += _ngpRegAlertaHTML(rk.lot); } catch (eRg) {} // V46.9.280: regreso pendiente en esta lotería
                 try { html += _ngpRepAlertaHTML(rk.lot); } catch (eRp) {} // V46.9.277 (pedido de Leo): alerta 🔁 repite/vuelta (sin puntos)
                 try { html += _ngpVencidosHTML(rk.lot); } catch (eVc) {} // V46.9.269 (pedido de Leo): top 18 más vencidos antes del análisis
@@ -77075,7 +77298,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r227 · v46.9.294</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r228 · v46.9.295</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {
