@@ -31474,6 +31474,8 @@ function senalesDe(nn) {
                 h += '<div id="ngpActGrpResultado" style="max-height:600px;overflow-y:auto;"><div style="font-size:11px;color:#94a3b8;padding:6px;">Elegí la lotería y el grupo, y presioná Analizar.</div></div>';
                 h += '</div>';
                 // V46.9.221 (pedido de Leo): botones flotantes más pequeños, apilados
+                // V46.9.304 (pedido de Leo): acceso flotante a PROMEDIO DE GRUPOS, abajo a la izquierda
+                h += '<div style="position:fixed;bottom:18px;left:18px;z-index:9999;"><button onclick="_ngpGrpPromDesdeFlot()" title="Abrir el panel Promedio de Grupos" style="background:linear-gradient(135deg,#365314,#84cc16);border:1.5px solid #d9f99d;color:#fff;border-radius:50px;padding:8px 14px;font-size:11px;font-weight:bold;cursor:pointer;box-shadow:0 3px 12px rgba(132,204,22,0.5);">📊 Promedio de Grupos</button></div>';
                 h += '<div style="position:fixed;bottom:18px;right:18px;z-index:9999;display:flex;flex-direction:column;gap:7px;align-items:flex-end;">';
                 h += '<button onclick="_ngpFlotResumen()" title="Abrir el Resumen: Loterías Más Fuertes" style="background:linear-gradient(135deg,#581c87,#a855f7);border:1.5px solid #d8b4fe;color:#fff;border-radius:50px;padding:8px 14px;font-size:11px;font-weight:bold;cursor:pointer;box-shadow:0 3px 12px rgba(168,85,247,0.5);">🏆 Resumen Loterías Más Fuertes</button>';
                 h += '<button class="ngp-vista-btn" onclick="_ngpVistaClaraToggle()" title="Tocá para cambiar la vista: colores → clara → oscura" style="background:linear-gradient(135deg,#334155,#64748b);border:1.5px solid #cbd5e1;color:#fff;border-radius:50px;padding:8px 14px;font-size:11px;font-weight:bold;cursor:pointer;box-shadow:0 3px 12px rgba(100,116,139,0.5);">' + _ngpVistaLbl() + '</button>'; // V46.9.300
@@ -36282,6 +36284,16 @@ function senalesDe(nn) {
             conts.forEach(function(x) { x.innerHTML = html; });
         }
         // V46.9.195 (pedido de Leo): panel PROMEDIO DE GRUPOS
+        // V46.9.304 (pedido de Leo): abrir PROMEDIO DE GRUPOS desde el botón flotante y llevar la vista ahí
+        function _ngpGrpPromDesdeFlot() {
+            try {
+                document.querySelectorAll('[id="ngpFlotOverlay"]').forEach(function(o) { o.style.display = 'none'; });
+                var ps = document.querySelectorAll('[id="ngpGrpPromPanel"]');
+                if (!ps.length) return;
+                if (ps[0].style.display === 'none') _ngpGrpPromToggle();
+                setTimeout(function() { try { var v = null; ps.forEach(function(p) { if (!v && p.offsetParent !== null) v = p; }); (v || ps[0]).scrollIntoView({ behavior: 'auto', block: 'start' }); } catch (e2) {} }, 80);
+            } catch (e) {}
+        }
         function _ngpGrpPromToggle() {
             var ps = document.querySelectorAll('[id="ngpGrpPromPanel"]');
             if (!ps.length) return;
@@ -37068,6 +37080,68 @@ function senalesDe(nn) {
             { L: 'Anguila', n: '75', obj: ['45', '54'], et: 'su conversión' },
             { L: 'Anguila', n: '97', obj: ['97'], et: 'su repetición' }
         ];
+        // V46.9.304 (pedido de Leo): GRUPO DE LA FECHA en observación
+        var _NGP_OBS_GF = [
+            { g: 'Grupo 3', dia: 30, desde: '2026-12-01' },
+            { g: 'Grupo 3', dia: 3, desde: '2026-12-01' }
+        ];
+        function _ngpObsPorDia(L) {
+            var F = window._ngpFiltro, key = L + '|' + _ngpDV() + '|' + F.hoyStr;
+            window._ngpObsPDCache = window._ngpObsPDCache || {};
+            if (!window._ngpObsPDCache[key]) { var m = {}; _ngpObsSerie(L).forEach(function(s) { (m[s.date] = m[s.date] || []).push(s); }); window._ngpObsPDCache[key] = m; }
+            return window._ngpObsPDCache[key];
+        }
+        // historial: salidas del grupo en esa fecha (todas las loterías) vs la misma lotería ±7/±14 días
+        function _ngpObsGFStat(rl) {
+            var F = window._ngpFiltro;
+            var key = rl.g + '|' + rl.dia + '|' + _ngpDV() + '|' + F.hoyStr;
+            window._ngpObsGFCache = window._ngpObsGFCache || {};
+            if (window._ngpObsGFCache[key]) return window._ngpObsGFCache[key];
+            var G = {}; ((F.NUMBER_GROUPS || {})[rl.g] || []).forEach(function(n) { G[n] = true; });
+            var out = { all: { h: 0, e: 0, c: 0, dias: 0 }, live: { h: 0, e: 0, c: 0, dias: 0 } };
+            (F.lotsActivas || []).forEach(function(L) {
+                var PD = _ngpObsPorDia(L);
+                Object.keys(PD).forEach(function(d) {
+                    if (parseInt(d.slice(8), 10) !== rl.dia || d === F.hoyStr) return;
+                    var nums = PD[d], rs = [];
+                    [-14, -7, 7, 14].forEach(function(w) { var x = PD[_ngpRegFechaMas(d, w)]; if (x && x.length) rs.push(x.filter(function(s) { return G[s.n]; }).length / x.length); });
+                    if (!rs.length) return;
+                    var h = nums.filter(function(s) { return G[s.n]; }).length, e = nums.length * rs.reduce(function(a, b) { return a + b; }, 0) / rs.length;
+                    [out.all].concat(d >= rl.desde ? [out.live] : []).forEach(function(o) { o.h += h; o.e += e; o.c += nums.length; });
+                });
+            });
+            window._ngpObsGFCache[key] = out;
+            return out;
+        }
+        function _ngpObsGFAlertaHTML() {
+            try {
+                var F = window._ngpFiltro; if (!F) return '';
+                var dHoy = parseInt((F.hoyStr || '').slice(8), 10), h = '';
+                _NGP_OBS_GF.forEach(function(rl) {
+                    if (rl.dia !== dHoy) return;
+                    var nums = ((F.NUMBER_GROUPS || {})[rl.g] || []), G = {}; nums.forEach(function(n) { G[n] = true; });
+                    var st = _ngpObsGFStat(rl), act = {}; (F.lotsActivas || []).forEach(function(L) { act[L] = true; });
+                    var hoyS = (F.serie || []).filter(function(s) { return s.date === F.hoyStr && act[s.lot]; });
+                    var sal = hoyS.filter(function(s) { return G[s.n]; }), porN = {};
+                    sal.forEach(function(s) { (porN[s.n] = porN[s.n] || []).push(s); });
+                    var tasa = st.all.c ? st.all.e / st.all.c : 0, esp = hoyS.length * tasa;
+                    h += '<div style="background:linear-gradient(135deg,#14532d,#1e3a8a);border:2px solid #86efac;border-radius:10px;padding:7px 11px;margin-bottom:8px;color:#ecfdf5;">';
+                    h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:13px;font-weight:bold;color:#fff;">📅 ' + rl.g.toUpperCase() + ' EN FECHA ' + String(rl.dia).padStart(2, '0') + ' — hoy es día ' + dHoy + ': vigilá el grupo en todas las loterías</span><span style="font-size:8px;font-weight:bold;background:rgba(250,204,21,0.15);border:1px solid #facc15;border-radius:4px;padding:1px 6px;color:#fde047;">EN OBSERVACIÓN · SIN PUNTOS</span></div>';
+                    h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px;">';
+                    nums.forEach(function(n) {
+                        var s = porN[n];
+                        if (s) h += '<span title="' + n + ' ya salió hoy: ' + s.map(function(x) { return x.lot + ' ' + _ngpObsH12(x.time); }).join(', ') + '" style="display:inline-flex;flex-direction:column;align-items:center;font-family:monospace;font-size:17px;font-weight:bold;color:#fff;background:rgba(34,197,94,0.3);border:1.5px solid #4ade80;border-radius:6px;padding:1px 9px;line-height:1.1;">' + n + (s.length > 1 ? '<sup style="font-size:9px;">×' + s.length + '</sup>' : '') + '<span style="font-size:8px;font-family:system-ui,sans-serif;color:#bbf7d0;">✓ ' + s[0].lot + ' ' + _ngpObsH12(s[0].time) + '</span></span>';
+                        else h += '<span class="ngp-vib-n" data-n="' + n + '" style="font-family:monospace;font-size:17px;font-weight:bold;color:#fff;background:rgba(0,0,0,0.3);border:1px solid #86efac;border-radius:6px;padding:3px 9px;cursor:pointer;">' + n + '</span>';
+                    });
+                    h += '</div>';
+                    h += '<div style="font-size:11px;">Hoy van <b style="font-size:15px;color:#fff;">' + sal.length + '</b> salidas del ' + rl.g + ' en ' + hoyS.length + ' sorteos (lo normal serían ~' + esp.toFixed(1) + ').</div>';
+                    h += '<div style="font-size:10px;color:#bbf7d0;">📊 ' + _ngpObsStatTxt(st.all, 'Historial en las fechas ' + rl.dia + ' (todas las loterías)').replace(' de ' + st.all.c, ' salidas en ' + st.all.c + ' sorteos') + '</div>';
+                    h += '<div style="font-size:10px;color:#fef3c7;">👀 Seguimiento desde ' + _ngpObsFD(rl.desde) + ': ' + (st.live.c ? _ngpObsStatTxt(st.live, 'salieron').replace(' de ' + st.live.c, ' en ' + st.live.c + ' sorteos') : 'todavía sin fechas ' + rl.dia + ' registradas') + '</div>';
+                    h += '</div>';
+                });
+                return h;
+            } catch (e) { console.error('[OBS-GF]', e); return ''; }
+        }
         function _ngpObsH12(t) { try { return (typeof convertTo12Hour === 'function' && t) ? convertTo12Hour(t) : t; } catch (e) { return t; } }
         function _ngpObsFD(d) { var p = d.split('-'); return p[2] + '/' + p[1]; }
         function _ngpObsSerie(L) {
@@ -37253,6 +37327,7 @@ function senalesDe(nn) {
                 var F = window._ngpFiltro; if (!F || !F.serie) return '';
                 var lots = {}; _NGP_OBS_PX.forEach(function(c) { lots[c.B] = 1; }); _NGP_OBS_MD.forEach(function(r) { lots[r.L] = 1; });
                 var act = ''; Object.keys(lots).forEach(function(L) { act += _ngpObsAlertaHTML(L, true); });
+                try { act += _ngpObsGFAlertaHTML(); } catch (eGF) {} // V46.9.304
                 var h = '<div style="background:rgba(0,0,0,0.3);border:1.5px dashed #facc15;border-radius:10px;padding:7px 10px;margin-bottom:9px;">';
                 h += '<div style="font-size:12px;font-weight:bold;color:#fde047;margin-bottom:5px;">👀 ALERTAS EN OBSERVACIÓN (sin puntos) — ' + (act ? 'activas hoy:' : 'ninguna activa en este momento') + '</div>';
                 h += act;
@@ -37261,6 +37336,7 @@ function senalesDe(nn) {
                 var cel = function(o) { if (!o || !o.c) return '—'; var i = o.e > 0 ? o.h / o.e : 0; return o.h + ' de ' + o.c + ' · azar ' + o.e.toFixed(1) + (o.e > 0 ? ' · <b style="color:' + (i >= 1.3 ? '#4ade80' : i >= 1 ? '#fde68a' : '#fca5a5') + ';">×' + i.toFixed(2) + '</b>' : ''); };
                 _NGP_OBS_PX.forEach(function(cf) { var st = _ngpObsPXStat(cf); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">' + (cf.tipo === 'vuelta' ? '🔁' : '🔗') + ' ' + cf.A + ' → ' + cf.B + ' (' + _ngpObsTipoTxt(cf.tipo) + ', siguiente sorteo)</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">' + cel(st.y12) + '</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; });
                 _NGP_OBS_MD.forEach(function(rl) { var st = _ngpObsMDStat(rl); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">🎯 ' + rl.L + ' ' + rl.n + ' → ' + rl.obj.join('/') + ' (' + rl.et + ', resto del día)</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">—</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; });
+                _NGP_OBS_GF.forEach(function(rl) { var st = _ngpObsGFStat(rl); var c2 = function(o) { if (!o || !o.c) return '—'; var i = o.e > 0 ? o.h / o.e : 0; return o.h + ' salidas en ' + o.c + ' sorteos · azar ' + o.e.toFixed(1) + (o.e > 0 ? ' · <b style="color:' + (i >= 1.3 ? '#4ade80' : i >= 1 ? '#fde68a' : '#fca5a5') + ';">×' + i.toFixed(2) + '</b>' : ''); }; h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">📅 ' + rl.g + ' en fecha ' + String(rl.dia).padStart(2, '0') + ' (todas las loterías, desde ' + _ngpObsFD(rl.desde) + ')</td><td style="padding:3px;">' + c2(st.all) + '</td><td style="padding:3px;">—</td><td style="padding:3px;">' + c2(st.live) + '</td></tr>'; }); // V46.9.304
                 h += '</table><div style="font-size:8px;color:#94a3b8;margin-top:3px;">"Azar" = cuántas veces se habría dado mirando la misma lotería en otros días (7/14/21/28 días antes, mismo horario). ×1,00 = igual que el azar. Si con el tiempo se sostiene por encima, se valora darle puntos.</div>';
                 h += '</details></div>';
                 return h;
@@ -80470,7 +80546,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r236 · v46.9.303</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r237 · v46.9.304</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {
