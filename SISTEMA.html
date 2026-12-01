@@ -4507,7 +4507,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 </head>
 <body>
     <div class="container">
-        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.304</span></h1>
+        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.306</span></h1>
         
         <button id="tabMgrBtn" onclick="tabMgrOpen()">
             &#9881;&#65039; Administrar Pesta&#241;as
@@ -9235,7 +9235,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 
         <!-- ═══ V46.9.31: PESTAÑA DON JORGE — Decenas y Terminaciones ═══ -->
         <div id="don_jorge" class="content">
-            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.304</span></h2>
+            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.306</span></h2>
             <div style="background:linear-gradient(135deg,#042f2e,#065f46);border:1px solid rgba(45,212,191,0.4);border-radius:12px;padding:14px;margin-bottom:16px;color:#ccfbf1;font-size:12px;line-height:1.6;">
                 Analiza qué <strong>decena</strong> (primer dígito) y qué <strong>terminación</strong> (segundo dígito) están más rezagadas o más "pegadas". Para la <strong>🎰 Tómbola Tica</strong>, combina Tica + Megareventados + Monazos como una sola fuente (salen de las mismas tómbolas): cada momento de sorteo (mediodía, tarde, noche) es un evento, y una decena/terminación cuenta como salida si apareció en cualquiera de las tres. Para los Monazos de 3 dígitos se toman los <strong>dos primeros</strong> (325 → decena 3, terminación 2). <strong>Importante:</strong> los martes, viernes y domingo, la Tica de las 7:30 PM sale de otras tómbolas, así que ese número de Tica se excluye (pero Mega y Monazos de esa noche sí cuentan). Para <strong>Nicaragua</strong>, el sorteo de los <strong>martes 6:00 PM</strong> se excluye <strong>solo a partir del 15-06-2026</strong>, porque desde esa fecha lo realizan con otra tómbola (los martes 6:00 PM anteriores al 15-06-2026 sí cuentan, igual que los demás sorteos del martes). El <strong>rango</strong> define desde cuándo se considera pendiente; las <strong>estadísticas</strong> usan todo el historial.
             </div>
@@ -17232,7 +17232,7 @@ ${groups.map((g,i)=>`
         // nuevo de SISTEMA.html; si lo hay, lee el archivo por la API (sin caché),
         // compara la versión y, si es más nueva, recarga solo con un ?v= que salta
         // todas las cachés. Con archivo local (file://) no hace nada.
-        var _NGP_VERSION = 'v46.9.304';
+        var _NGP_VERSION = 'v46.9.306';
         function _ngpVerNum(v) { var m = /v(\d+)\.(\d+)\.(\d+)/.exec(v || ''); return m ? (parseInt(m[1], 10) * 1000000 + parseInt(m[2], 10) * 10000 + parseInt(m[3], 10)) : 0; }
         function _ngpAutoActualizar() {
             try {
@@ -34386,11 +34386,12 @@ function senalesDe(nn) {
                                     var _tuvoGrpC = false, _tuvoHorC = false;
                                     if (gpC[g]) { scoreL += 1; _tuvoGrpC = true; tiposL.push('📁 ' + g + ' pend. ' + gpC[g].dias + 'd'); }
                                     var hsC = (typeof _ngpHorarioSalidor === 'function') ? _ngpHorarioSalidor(L, nn) : null;
-                                    if (hsC && hsC.faltaHoy) { scoreL += 2; _tuvoHorC = true; tiposL.push('🕐 más salidor ' + hsC.horaFmt + ' (x' + hsC.veces + ') — FALTA HOY'); }
+                                    if (hsC && hsC.esProx) { scoreL += 2; _tuvoHorC = true; tiposL.push('🕐 más salidor ' + hsC.horaFmt + ' (x' + hsC.veces + ') — ES EL PRÓXIMO SORTEO'); } // V46.9.305: sólo el próximo sorteo
+                                    else if (hsC && hsC.faltaHoy) { tiposL.push('🕐 más salidor ' + hsC.horaFmt + ' (x' + hsC.veces + ') — hoy más tarde: suma cuando sea el próximo sorteo'); }
                                     else if (hsC) { tiposL.push('🕐 más salidor ' + hsC.horaFmt + ' (x' + hsC.veces + ')'); }
                                     // V46.9.170 (pedido de Leo): GRUPO más salidor del PRÓXIMO sorteo (+2)
                                     var gsC = (typeof _ngpGrupoSalidorHorario === 'function') ? _ngpGrupoSalidorHorario(L) : null;
-                                    if (gsC && gsC.grupo === g) { scoreL += 2; _tuvoHorC = true; tiposL.push('🕐📁 ' + g + ' MÁS salidor del próx. sorteo ' + gsC.horaFmt + ' (x' + gsC.veces + ')'); }
+                                    if (gsC && gsC.grupo === g) { scoreL += 2; _tuvoHorC = true; tiposL.push('🕐📁 GRUPO SALIDOR DEL PRÓXIMO SORTEO (+2): a las ' + gsC.horaFmt + ' el ' + g + ' es el grupo que más se carga a esa hora acá (x' + gsC.veces + ', ' + (gsC.idx ? gsC.idx.toFixed(2) : '?') + '× su peso normal) — cuenta por el grupo, no por el número'); }
                                     if (_tuvoGrpC && _tuvoHorC) tiposL.push('🔥 CRUCE: grupo pendiente + horario salidor');
                                     // V46.9.180 (pedido de Leo): 📈 grupo DOMINANTE del día (+1) —
                                     // el grupo del candidato es de los que más han salido HOY en
@@ -34961,11 +34962,12 @@ function senalesDe(nn) {
                             var gpF = _ngpGruposPendientesDias(Lgh);
                             if (gpF[g]) { scoreSel += 1; _tuvoGrpF = true; tiposSel.push('📁 ' + g + ' pend. ' + gpF[g].dias + 'd en ' + Lgh); }
                             var hsF = _ngpHorarioSalidor(Lgh, nn);
-                            if (hsF && hsF.faltaHoy) { scoreSel += 2; _tuvoHorF = true; tiposSel.push('🕐 más salidor ' + hsF.horaFmt + ' en ' + Lgh + ' (x' + hsF.veces + ') — FALTA HOY'); }
+                            if (hsF && hsF.esProx) { scoreSel += 2; _tuvoHorF = true; tiposSel.push('🕐 más salidor ' + hsF.horaFmt + ' en ' + Lgh + ' (x' + hsF.veces + ') — ES EL PRÓXIMO SORTEO'); } // V46.9.305: sólo el próximo sorteo
+                            else if (hsF && hsF.faltaHoy) { tiposSel.push('🕐 más salidor ' + hsF.horaFmt + ' en ' + Lgh + ' (x' + hsF.veces + ') — hoy más tarde: suma cuando sea el próximo sorteo'); }
                             else if (hsF) { tiposSel.push('🕐 más salidor ' + hsF.horaFmt + ' en ' + Lgh + ' (x' + hsF.veces + ')'); }
                             // V46.9.170 (pedido de Leo): GRUPO más salidor del PRÓXIMO sorteo (+2)
                             var gsF = _ngpGrupoSalidorHorario(Lgh);
-                            if (gsF && gsF.grupo === g) { scoreSel += 2; _tuvoHorF = true; tiposSel.push('🕐📁 ' + g + ' MÁS salidor del próx. sorteo ' + gsF.horaFmt + ' en ' + Lgh + ' (x' + gsF.veces + ')'); }
+                            if (gsF && gsF.grupo === g) { scoreSel += 2; _tuvoHorF = true; tiposSel.push('🕐📁 GRUPO SALIDOR DEL PRÓXIMO SORTEO (+2): a las ' + gsF.horaFmt + ' en ' + Lgh + ' el ' + g + ' es el grupo que más se carga a esa hora (x' + gsF.veces + ', ' + (gsF.idx ? gsF.idx.toFixed(2) : '?') + '× su peso normal) — cuenta por el grupo, no por el número'); }
                         } catch (eGH) {}
                     });
                     if (_tuvoGrpF && _tuvoHorF) { tiposSel.push('🔥 CRUCE: grupo pendiente + horario salidor'); }
@@ -35545,7 +35547,7 @@ function senalesDe(nn) {
             return '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px;background:rgba(29,78,216,0.15);border:1px dashed #60a5fa;border-radius:6px;padding:5px 8px;">' +
                 '<span style="font-size:10px;font-weight:bold;color:#93c5fd;">📁 Señal: grupo COMPLETO pendiente ≥</span>' +
                 '<input id="ngpGrpDiasInp" type="number" min="3" max="365" value="' + _ngpGrpDiasUmbral() + '" onchange="_ngpGrpDiasSet(this)" style="width:54px;background:#0c1a3a;color:#fff;border:1px solid #60a5fa;border-radius:5px;font-size:11px;padding:3px 5px;text-align:center;">' +
-                '<span style="font-size:10px;color:#93c5fd;">días (+1) · <strong style="color:#5eead4;">🕐 número más salidor en horario que AÚN FALTA hoy (+2)</strong> · <strong style="color:#5eead4;">🕐📁 grupo MÁS salidor del PRÓXIMO sorteo (+2)</strong> · 🔥 cruce = pendiente + horario · <strong style="color:#7dd3fc;">📈 grupo dominante del día aún pendiente (+1)</strong> · <strong style="color:#67e8f9;">🔄 conversión 4↔7/3↔8 repetida hoy (+1)</strong> · <strong style="color:#f9a8d4;">🪞 espejo 12·21·17·71·67·76 (+1)</strong> · <strong style="color:#34d399;">🌙 grupo de cierre ABRE el día sig. (+1 donde se comprueba, solo antes del 1er sorteo de hoy)</strong> · <strong style="color:#d9f99d;">🔗 familia 74·47·14·41 (+1 con una sola salida hoy)</strong> · <strong style="color:#fca5a5;">⚡ contagio: grupos de los ÚLTIMOS 3 sorteos de HOY pegados en esta lotería (+1)</strong> · <strong style="color:#ddd6fe;">9️⃣ suma 9 con 3+ salidas hoy, incluye el 99 (+1)</strong> · <strong style="color:#fecaca;">💥 grupo pegado∩dominante → sus top salidores históricos (+3)</strong> · <strong style="color:#fed7aa;">🔚 terminación del día con sus repetidores (+1)</strong> · <strong style="color:#ffd700;">🔥 propenso del día: repite/voltea el mismo día (+1 al número y su vuelta)</strong> · <strong style="color:#67e8f9;">🔁 conversión INMEDIATA de los últimos 2 sorteos (+1, ventana corta)</strong></span>' +
+                '<span style="font-size:10px;color:#93c5fd;">días (+1) · <strong style="color:#5eead4;">🕐 número cuyo horario más salidor es el PRÓXIMO sorteo (+2)</strong> · <strong style="color:#5eead4;">🕐📁 grupo MÁS salidor del PRÓXIMO sorteo (+2)</strong> · 🔥 cruce = pendiente + horario · <strong style="color:#7dd3fc;">📈 grupo dominante del día aún pendiente (+1)</strong> · <strong style="color:#67e8f9;">🔄 conversión 4↔7/3↔8 repetida hoy (+1)</strong> · <strong style="color:#f9a8d4;">🪞 espejo 12·21·17·71·67·76 (+1)</strong> · <strong style="color:#34d399;">🌙 grupo de cierre ABRE el día sig. (+1 donde se comprueba, solo antes del 1er sorteo de hoy)</strong> · <strong style="color:#d9f99d;">🔗 familia 74·47·14·41 (+1 con una sola salida hoy)</strong> · <strong style="color:#fca5a5;">⚡ contagio: grupos de los ÚLTIMOS 3 sorteos de HOY pegados en esta lotería (+1)</strong> · <strong style="color:#ddd6fe;">9️⃣ suma 9 con 3+ salidas hoy, incluye el 99 (+1)</strong> · <strong style="color:#fecaca;">💥 grupo pegado∩dominante → sus top salidores históricos (+3)</strong> · <strong style="color:#fed7aa;">🔚 terminación del día con sus repetidores (+1)</strong> · <strong style="color:#ffd700;">🔥 propenso del día: repite/voltea el mismo día (+1 al número y su vuelta)</strong> · <strong style="color:#67e8f9;">🔁 conversión INMEDIATA de los últimos 2 sorteos (+1, ventana corta)</strong></span>' +
                 '</div>';
         }
         function _ngpFechaHoyLocal() {
@@ -35598,7 +35600,7 @@ function senalesDe(nn) {
             // hace más de 45 min — margen por capturas tardías).
             var hoyS = _ngpFechaHoyLocal();
             window._ngpHorCache = window._ngpHorCache || {};
-            var ck = lot + '|' + hoyS;
+            var ck = lot + '|' + hoyS + '|' + _ngpDV(); // V46.9.305: se renueva con cada resultado capturado
             var C = window._ngpHorCache[ck];
             if (!C) {
                 C = { porNum: {}, salidosHoy: {} };
@@ -35632,7 +35634,16 @@ function senalesDe(nn) {
             } catch (e) {}
             var fmt = mejor;
             try { if (typeof convertTo12Hour === 'function') fmt = convertTo12Hour(mejor); } catch (e) {}
-            return { hora: mejor, horaFmt: fmt, veces: veces, total: total, faltaHoy: faltaHoy };
+            // V46.9.305 (aclaración de Leo): ¿ese horario es EL PRÓXIMO sorteo pendiente de la lotería?
+            var esProx = false;
+            try {
+                window._ngpProxCache = window._ngpProxCache || {};
+                var pk = lot + '|' + _ngpDV() + '|' + Math.floor(Date.now() / 60000);
+                if (!(pk in window._ngpProxCache)) window._ngpProxCache[pk] = _ngpProxHoraDe(lot);
+                var px = window._ngpProxCache[pk];
+                esProx = !!(faltaHoy && px && px.hora === mejor);
+            } catch (eP) {}
+            return { hora: mejor, horaFmt: fmt, veces: veces, total: total, faltaHoy: faltaHoy, esProx: esProx };
         }
         // V46.9.264 (pedido de Leo): próximo sorteo PENDIENTE de hoy en la lotería
         // (según sus horarios configurados y lo ya capturado hoy).
@@ -35667,6 +35678,7 @@ function senalesDe(nn) {
                 var fr = fn([L]);
                 var grupos = (fr && fr.lots && fr.lots[0] && fr.lots[0].grupos) ? fr.lots[0].grupos : [];
                 var prox = _ngpProxHoraDe(L);
+                var gsP = null; try { gsP = _ngpGrupoSalidorHorario(L); } catch (eGS) {} // V46.9.306
                 var act = null; try { act = (typeof _ngpActivadorDe === 'function') ? _ngpActivadorDe(L) : null; } catch (eA) {}
                 var out = [];
                 grupos.forEach(function(g) {
@@ -35680,7 +35692,7 @@ function senalesDe(nn) {
                         horSal.sort(function(a, b) { return b.veces - a.veces; });
                     }
                     var actG = (act && act.por && act.por[g.g]) ? act.por[g.g] : null;
-                    out.push({ g: g.g, exc: g.exc, cada: g.cada, sin: g.sin, ult: g.ult, mx: g.mx, hoyOtras: g.hoyOtras || [], pend: g.pend || [], estado: estado, prox: prox, horSal: horSal, act: actG, ultNum: (act && act.ult) ? act.ult.n : null });
+                    out.push({ g: g.g, exc: g.exc, cada: g.cada, sin: g.sin, ult: g.ult, mx: g.mx, hoyOtras: g.hoyOtras || [], pend: g.pend || [], estado: estado, prox: prox, horSal: horSal, grpSal: (gsP && gsP.grupo === g.g) ? gsP : null, act: actG, ultNum: (act && act.ult) ? act.ult.n : null });
                 });
                 window._ngpPegCache[keyPG] = out;
                 return out;
@@ -35718,7 +35730,9 @@ function senalesDe(nn) {
                     h += '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">' + bd.map(function(b) { return b.replace('<span', '<span style="font-size:8px;background:rgba(0,0,0,0.35);border:1px solid rgba(248,113,113,0.5);border-radius:4px;padding:1px 6px;color:#fde68a;cursor:help;"'); }).join('') + '</div>';
                     // próximo sorteo = horario salidor de alguno
                     if (pg.prox) {
-                        if (pg.horSal.length) h += '<div style="font-size:9px;color:#5eead4;margin-top:4px;">🕐 el próximo sorteo (<b>' + pg.prox.fmt + '</b>) es el horario donde MÁS ha salido: ' + pg.horSal.slice(0, 4).map(function(x) { return '<b style="color:#fff;font-family:monospace;">' + x.n + '</b> (x' + x.veces + ')'; }).join(', ') + '</div>';
+                        // V46.9.306: aclaración GRUPO vs NÚMERO
+                        if (pg.grpSal) h += '<div style="font-size:10px;font-weight:bold;color:#fde68a;background:rgba(251,191,36,0.12);border:1px solid #fbbf24;border-radius:5px;padding:2px 7px;margin-top:4px;">📁 GRUPO SALIDOR del próximo sorteo: a las ' + pg.grpSal.horaFmt + ' el ' + pg.g + ' es el GRUPO que más se carga a esa hora en esta lotería (x' + pg.grpSal.veces + ' de ' + pg.grpSal.total + ', ' + (pg.grpSal.idx ? pg.grpSal.idx.toFixed(2) : '?') + '× su peso normal) → todos sus números suman +2 (es por el grupo, no por cada número)</div>';
+                        if (pg.horSal.length) h += '<div style="font-size:9px;color:#5eead4;margin-top:4px;">🕐 NÚMERO SALIDOR: el próximo sorteo (<b>' + pg.prox.fmt + '</b>) es el horario donde MÁS ha salido cada uno de estos números (+2 a cada uno): ' + pg.horSal.slice(0, 4).map(function(x) { return '<b style="color:#fff;font-family:monospace;">' + x.n + '</b> (x' + x.veces + ')'; }).join(', ') + '</div>';
                         else h += '<div style="font-size:8px;color:#94a3b8;margin-top:4px;">🕐 próximo sorteo ' + pg.prox.fmt + ': ninguno de sus pendientes tiene ahí su horario más salidor</div>';
                     }
                     // pendientes
@@ -35737,7 +35751,7 @@ function senalesDe(nn) {
                     h += '</div>';
                 });
                 h += '</div>';
-                h += '<div style="font-size:8px;color:#94a3b8;margin-top:3px;">🚨 Grupos pegados desde el 80% de su promedio de salida. Sus pendientes suman +2. Verde = top salidor del grupo · 🕐 = el próximo sorteo es su horario más salidor · 🔮 = vibración del día. Recordá el backtest: el atraso por sí solo no adelanta la salida — usalo como alternativa, no como certeza.</div>';
+                h += '<div style="font-size:8px;color:#94a3b8;margin-top:3px;">🚨 Grupos pegados desde el 80% de su promedio de salida: sus pendientes suman +2 (señal 🚨 GRUPO PEGADO, sigue activa). Verde = top salidor del grupo · 🕐 = el próximo sorteo es el horario más salidor de ESE NÚMERO (+2) · 📁 = el próximo sorteo es el horario donde más sale ESE GRUPO (+2 a todos sus números) · 🔮 = vibración del día. Recordá el backtest: el atraso por sí solo no adelanta la salida — usalo como alternativa, no como certeza.</div>';
                 return h;
             } catch (e) { return ''; }
         }
@@ -35836,7 +35850,7 @@ function senalesDe(nn) {
             // Sus números sugeridos suman +2 (mismo peso que el número salidor).
             var hoyS = _ngpFechaHoyLocal();
             window._ngpGrpHorCache = window._ngpGrpHorCache || {};
-            var ck = lot + '|' + hoyS;
+            var ck = lot + '|' + hoyS + '|' + _ngpDV(); // V46.9.306: se renueva con cada resultado capturado
             if (ck in window._ngpGrpHorCache) return window._ngpGrpHorCache[ck];
             var out = null;
             try {
@@ -35871,15 +35885,22 @@ function senalesDe(nn) {
                     if (proxMin === null || hm < proxMin) { proxMin = hm; prox = t2; }
                 });
                 if (prox && porHoraGrupo[prox]) {
-                    var mejorG = null, vecesG = 0, totalG = 0;
+                    // V46.9.306: antes ganaba casi siempre el Grupo 10 sólo por tener 18 números. Ahora
+                    // se compara cada grupo contra SU PROPIO peso en esa lotería (todas las horas):
+                    // gana el grupo que más se CARGA hacia ese horario (índice ≥ 1.10 y ≥ 8 salidas).
+                    var grpTot = {}, totAll = 0;
+                    Object.keys(porHoraGrupo).forEach(function(t4) { Object.keys(porHoraGrupo[t4]).forEach(function(g4) { grpTot[g4] = (grpTot[g4] || 0) + porHoraGrupo[t4][g4]; totAll += porHoraGrupo[t4][g4]; }); });
+                    var mejorG = null, vecesG = 0, totalG = 0, idxG = 0;
+                    Object.keys(porHoraGrupo[prox]).forEach(function(g3) { totalG += porHoraGrupo[prox][g3]; });
                     Object.keys(porHoraGrupo[prox]).forEach(function(g3) {
-                        totalG += porHoraGrupo[prox][g3];
-                        if (porHoraGrupo[prox][g3] > vecesG) { vecesG = porHoraGrupo[prox][g3]; mejorG = g3; }
+                        var v3 = porHoraGrupo[prox][g3]; if (v3 < 8 || !grpTot[g3] || !totalG) return;
+                        var i3 = (v3 / totalG) / (grpTot[g3] / totAll);
+                        if (i3 > idxG) { idxG = i3; mejorG = g3; vecesG = v3; }
                     });
-                    if (mejorG && vecesG >= 3) { // muestra mínima para opinar
+                    if (mejorG && idxG >= 1.10) {
                         var fmt = prox;
                         try { if (typeof convertTo12Hour === 'function') fmt = convertTo12Hour(prox); } catch (e) {}
-                        out = { hora: prox, horaFmt: fmt, grupo: mejorG, veces: vecesG, total: totalG };
+                        out = { hora: prox, horaFmt: fmt, grupo: mejorG, veces: vecesG, total: totalG, idx: idxG };
                     }
                 }
             } catch (e) {}
@@ -41368,13 +41389,15 @@ function senalesDe(nn) {
                     var _par9 = (_rv9 !== x.num && !!_t5n[_rv9]);
                     // V46.9.166 (pedido de Leo): distintivo claro si coincide con el top-5 "después de"
                     var _t5 = x.tipos.some(function(t) { return t.indexOf('(top-5 después-de)') > 0; });
-                    var _horR = x.tipos.some(function(t) { return t.indexOf('FALTA HOY') > 0; }); // V46.9.169
+                    var _horR = x.tipos.some(function(t) { return t.indexOf('🕐 más salidor') === 0 && t.indexOf('PRÓXIMO SORTEO') > 0; }); // V46.9.169
+                    var _grpR = x.tipos.some(function(t) { return t.indexOf('GRUPO SALIDOR DEL PRÓXIMO SORTEO') > 0; }); // V46.9.306
+                    var _pegR = x.tipos.some(function(t) { return t.indexOf('GRUPO PEGADO A PUNTO DE CAER') >= 0; }); // V46.9.306
                     var _pdM = x.tipos.some(function(t) { return t.indexOf('📈') === 0; }); // V46.9.181: coincide con grupo dominante pendiente
                     var _ctM = x.tipos.some(function(t) { return t.indexOf('⚡') === 0; }); // V46.9.195: contagio del grupo recién salido
                     if (_t5) _hayT5 = true;
                     html += '<div class="' + (_par9 ? 'ngp-par-vuelta' : '') + '" title="' + (_par9 ? '↔ ' + x.num + ' y su vuelta ' + _rv9 + ' están los dos en el TOP 5 · ' : '') + x.tipos.join(' · ').replace(/"/g, '') + '" style="background:' + (_t5 ? 'rgba(219,39,119,0.3)' : 'rgba(220,38,38,0.2)') + ';border:' + (_t5 ? '2px solid #ec4899;box-shadow:0 0 7px rgba(236,72,153,0.6)' : '1px solid #f87171') + ';border-radius:6px;padding:4px 8px;text-align:center;flex:1;cursor:help;">';
                     html += '<div style="font-family:monospace;font-size:19px;font-weight:bold;color:#fff;line-height:1;">' + (_t5 ? '🎯' : '') + x.num + '</div>';
-                    html += '<div style="font-size:8px;color:' + (_t5 ? '#f9a8d4' : '#fca5a5') + ';">' + x.score + ' señ.' + (_t5 ? ' · top-5 desp.' : '') + (_horR ? ' · <span style="color:#5eead4;font-weight:bold;">🕐 hor. salidor</span>' : '') + (_pdM ? ' · <span style="color:#7dd3fc;font-weight:bold;">📈 grupo dom.</span>' : '') + (_ctM ? ' · <span style="color:#fca5a5;font-weight:bold;">⚡ contagio</span>' : '') + '</div>';
+                    html += '<div style="font-size:8px;color:' + (_t5 ? '#f9a8d4' : '#fca5a5') + ';">' + x.score + ' señ.' + (_t5 ? ' · top-5 desp.' : '') + (_horR ? ' · <span style="color:#5eead4;font-weight:bold;">🕐 núm. salidor</span>' : '') + (_grpR ? ' · <span style="color:#fde68a;font-weight:bold;">📁 grupo salidor</span>' : '') + (_pegR ? ' · <span style="color:#fca5a5;font-weight:bold;">🚨 grupo pegado</span>' : '') + (_pdM ? ' · <span style="color:#7dd3fc;font-weight:bold;">📈 grupo dom.</span>' : '') + (_ctM ? ' · <span style="color:#fca5a5;font-weight:bold;">⚡ contagio</span>' : '') + '</div>';
                     if (_par9) html += '<div style="font-size:9px;font-weight:bold;color:#0c4a6e;background:#67e8f9;border-radius:4px;padding:0 4px;margin-top:2px;">↔ con ' + _rv9 + '</div>'; // V46.9.286
                     html += '</div>';
                 });
@@ -41788,11 +41811,12 @@ function senalesDe(nn) {
                             var _tuvoGrpX = false, _tuvoHorX = false;
                             if (gpX[g]) { scoreL += 1; _tuvoGrpX = true; tiposL.push('📁 ' + g + ' pend. ' + gpX[g].dias + 'd'); }
                             var hsX = _ngpHorarioSalidor(L, nn);
-                            if (hsX && hsX.faltaHoy) { scoreL += 2; _tuvoHorX = true; tiposL.push('🕐 más salidor ' + hsX.horaFmt + ' (x' + hsX.veces + ') — FALTA HOY'); }
+                            if (hsX && hsX.esProx) { scoreL += 2; _tuvoHorX = true; tiposL.push('🕐 más salidor ' + hsX.horaFmt + ' (x' + hsX.veces + ') — ES EL PRÓXIMO SORTEO'); } // V46.9.305: sólo el próximo sorteo
+                            else if (hsX && hsX.faltaHoy) { tiposL.push('🕐 más salidor ' + hsX.horaFmt + ' (x' + hsX.veces + ') — hoy más tarde: suma cuando sea el próximo sorteo'); }
                             else if (hsX) { tiposL.push('🕐 más salidor ' + hsX.horaFmt + ' (x' + hsX.veces + ')'); }
                             // V46.9.170 (pedido de Leo): GRUPO más salidor del PRÓXIMO sorteo (+2)
                             var gsX = _ngpGrupoSalidorHorario(L);
-                            if (gsX && gsX.grupo === g) { scoreL += 2; _tuvoHorX = true; tiposL.push('🕐📁 ' + g + ' MÁS salidor del próx. sorteo ' + gsX.horaFmt + ' (x' + gsX.veces + ')'); }
+                            if (gsX && gsX.grupo === g) { scoreL += 2; _tuvoHorX = true; tiposL.push('🕐📁 GRUPO SALIDOR DEL PRÓXIMO SORTEO (+2): a las ' + gsX.horaFmt + ' el ' + g + ' es el grupo que más se carga a esa hora acá (x' + gsX.veces + ', ' + (gsX.idx ? gsX.idx.toFixed(2) : '?') + '× su peso normal) — cuenta por el grupo, no por el número'); }
                             if (_tuvoGrpX && _tuvoHorX) tiposL.push('🔥 CRUCE: grupo pendiente + horario salidor');
                         } catch (eGH2) {}
                         candidatos.push({ num: nn, pos: pos, score: scoreL, tipos: tiposL, sn: sn, ultEnL: ultEnL });
