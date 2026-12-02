@@ -4507,7 +4507,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 </head>
 <body>
     <div class="container">
-        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.307</span></h1>
+        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.309</span></h1>
         
         <button id="tabMgrBtn" onclick="tabMgrOpen()">
             &#9881;&#65039; Administrar Pesta&#241;as
@@ -9235,7 +9235,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 
         <!-- ═══ V46.9.31: PESTAÑA DON JORGE — Decenas y Terminaciones ═══ -->
         <div id="don_jorge" class="content">
-            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.307</span></h2>
+            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.309</span></h2>
             <div style="background:linear-gradient(135deg,#042f2e,#065f46);border:1px solid rgba(45,212,191,0.4);border-radius:12px;padding:14px;margin-bottom:16px;color:#ccfbf1;font-size:12px;line-height:1.6;">
                 Analiza qué <strong>decena</strong> (primer dígito) y qué <strong>terminación</strong> (segundo dígito) están más rezagadas o más "pegadas". Para la <strong>🎰 Tómbola Tica</strong>, combina Tica + Megareventados + Monazos como una sola fuente (salen de las mismas tómbolas): cada momento de sorteo (mediodía, tarde, noche) es un evento, y una decena/terminación cuenta como salida si apareció en cualquiera de las tres. Para los Monazos de 3 dígitos se toman los <strong>dos primeros</strong> (325 → decena 3, terminación 2). <strong>Importante:</strong> los martes, viernes y domingo, la Tica de las 7:30 PM sale de otras tómbolas, así que ese número de Tica se excluye (pero Mega y Monazos de esa noche sí cuentan). Para <strong>Nicaragua</strong>, el sorteo de los <strong>martes 6:00 PM</strong> se excluye <strong>solo a partir del 15-06-2026</strong>, porque desde esa fecha lo realizan con otra tómbola (los martes 6:00 PM anteriores al 15-06-2026 sí cuentan, igual que los demás sorteos del martes). El <strong>rango</strong> define desde cuándo se considera pendiente; las <strong>estadísticas</strong> usan todo el historial.
             </div>
@@ -17232,7 +17232,7 @@ ${groups.map((g,i)=>`
         // nuevo de SISTEMA.html; si lo hay, lee el archivo por la API (sin caché),
         // compara la versión y, si es más nueva, recarga solo con un ?v= que salta
         // todas las cachés. Con archivo local (file://) no hace nada.
-        var _NGP_VERSION = 'v46.9.307';
+        var _NGP_VERSION = 'v46.9.309';
         function _ngpVerNum(v) { var m = /v(\d+)\.(\d+)\.(\d+)/.exec(v || ''); return m ? (parseInt(m[1], 10) * 1000000 + parseInt(m[2], 10) * 10000 + parseInt(m[3], 10)) : 0; }
         function _ngpAutoActualizar() {
             try {
@@ -31764,6 +31764,16 @@ ${groups.map((g,i)=>`
                     var vv4 = (typeof getVibrationNumbers === 'function') ? getVibrationNumbers(_dPas2) : null;
                     if (vv4) { (Array.isArray(vv4) ? vv4 : (vv4.allNumbers || vv4.numbers || [])).forEach(function(x4) { _vibPas2[String(x4).padStart(2, '0').substring(0, 2)] = true; }); }
                 } catch (e) {}
+                // V46.9.308 (pedido de Leo): vibración en 4 y en 5 días (informativas)
+                var _vibPas3 = {}, _vibPas4 = {};
+                [[4, _vibPas3], [5, _vibPas4]].forEach(function(px) {
+                    try {
+                        var _dPx = _fEstudio ? new Date(_fEstudio + 'T12:00:00') : new Date();
+                        _dPx.setDate(_dPx.getDate() + px[0]);
+                        var vvx = (typeof getVibrationNumbers === 'function') ? getVibrationNumbers(_dPx) : null;
+                        if (vvx) { (Array.isArray(vvx) ? vvx : (vvx.allNumbers || vvx.numbers || [])).forEach(function(xx) { px[1][String(xx).padStart(2, '0').substring(0, 2)] = true; }); }
+                    } catch (e) {}
+                });
                 // último número por lotería (para "después de")
                 var _ultNumLot = {};
                 serie.forEach(function(e) { _ultNumLot[e.lot] = e.n; });
@@ -34901,7 +34911,7 @@ function senalesDe(nn) {
                     ultPorNumLot: ultPorNumLot, difDias: difDias, hoyStr: hoyStr, porNum: porNum, serie: serie,
                     rankRezagoLot: rankRezagoLot, rankRezagoPrevLot: rankRezagoPrevLot,
                     jaleDe: _jaleDeAyer, decTermHoy: _decTermHoy, efvCalcular: _efvCalcular,
-                    resumenCalc: _resumenCalc, efvTop10Calc: _efvTop10Calc, efvT3Calc: _efvT3Calc, efvG5Calc: _efvG5Calc, resultadosDeFecha: _resultadosDeFecha, predominioHoy: _ngpPredominioHoy, topsDia: _ngpTopsDia, cadNum: _ngpCadNumDe, esperaDe: _ngpEsperaDe, cierreDia: _ngpCierreDia, gruposPromedio: _ngpGruposPromedio, grpPromDe: _ngpGrpPromDe, vibHoy: _vibHoy, vibManana: _vibMan, vibAdelanto: _ngpVibAdelanto, vibAdelantoPas: _ngpVibAdelantoPas, vibPasado: _vibPas, vibPasado2: _vibPas2, propensosHoy: _ngpPropensosHoy, grupoDelDia: _grupoDelDiaNums, despuesDeNum: _ngpDespuesDeNum, despuesDeNumFull: _ngpDespuesDeNumFull, ultimoDeLot: _ngpUltimoDeLot, crucePegadoDom: _ngpCrucePegadoDom, termRepite: _ngpTermRepite, sum9Fechas: _ngpSum9Fechas, fam2882: _ngpFam2882, fam2882Back: _ngpFam2882Back, flotRez: _ngpFlotRez, grpExcBack: _ngpGrpExcBack, grpMaxSeq: _ngpGrpMaxSeqDe, activadorDe: _ngpActivadorDe, topMes: _ngpTopMes, frios: _ngpFrios, ausencia: _ngpAusencia, candidatosDe: _candidatosDeL
+                    resumenCalc: _resumenCalc, efvTop10Calc: _efvTop10Calc, efvT3Calc: _efvT3Calc, efvG5Calc: _efvG5Calc, resultadosDeFecha: _resultadosDeFecha, predominioHoy: _ngpPredominioHoy, topsDia: _ngpTopsDia, cadNum: _ngpCadNumDe, esperaDe: _ngpEsperaDe, cierreDia: _ngpCierreDia, gruposPromedio: _ngpGruposPromedio, grpPromDe: _ngpGrpPromDe, vibHoy: _vibHoy, vibManana: _vibMan, vibAdelanto: _ngpVibAdelanto, vibAdelantoPas: _ngpVibAdelantoPas, vibPasado: _vibPas, vibPasado2: _vibPas2, vibPasado3: _vibPas3, vibPasado4: _vibPas4, propensosHoy: _ngpPropensosHoy, grupoDelDia: _grupoDelDiaNums, despuesDeNum: _ngpDespuesDeNum, despuesDeNumFull: _ngpDespuesDeNumFull, ultimoDeLot: _ngpUltimoDeLot, crucePegadoDom: _ngpCrucePegadoDom, termRepite: _ngpTermRepite, sum9Fechas: _ngpSum9Fechas, fam2882: _ngpFam2882, fam2882Back: _ngpFam2882Back, flotRez: _ngpFlotRez, grpExcBack: _ngpGrpExcBack, grpMaxSeq: _ngpGrpMaxSeqDe, activadorDe: _ngpActivadorDe, topMes: _ngpTopMes, frios: _ngpFrios, ausencia: _ngpAusencia, candidatosDe: _candidatosDeL
                 };
                 // V46.9.241: durante el cálculo del 2º/3º premio (datos ampliados)
                 // NO se guarda la foto, para no contaminar el histórico de efectividad.
@@ -38426,6 +38436,8 @@ function senalesDe(nn) {
             if (F.vibManana && F.vibManana[n]) cual.push('de MAÑANA');
             if (F.vibPasado && F.vibPasado[n]) cual.push('de PASADO MAÑANA');
             if (F.vibPasado2 && F.vibPasado2[n]) cual.push('de dentro de 3 días'); // V46.9.302
+            if (F.vibPasado3 && F.vibPasado3[n]) cual.push('de dentro de 4 días'); // V46.9.308
+            if (F.vibPasado4 && F.vibPasado4[n]) cual.push('de dentro de 5 días'); // V46.9.308
             var R = _ngpVibLista(n), lista = R.lista;
             var h = '<div style="font-size:15px;font-weight:bold;color:#fff;margin-bottom:3px;"><span style="font-family:monospace;font-size:24px;color:#fde68a;">' + n + '</span> — ¿dónde jugarlo?</div>';
             h += '<div style="font-size:10px;color:#fed7aa;margin-bottom:5px;">Vibración ' + (cual.join(' y ') || '—') + (R.salHoy.length ? ' · <b style="color:#86efac;">ya salió hoy en ' + R.salHoy.map(function(s) { return s.lot + ' ' + h12(s.time); }).join(', ') + '</b>' : ' · todavía no sale hoy') + '</div>';
@@ -41334,6 +41346,24 @@ function senalesDe(nn) {
                                     html += '<span style="font-size:9px;font-weight:bold;color:#94a3b8;background:rgba(148,163,184,0.10);border:1px dotted #94a3b8;border-radius:5px;padding:2px 7px;">ℹ️ solo informativa (no suma señal)</span>';
                                 }
                             } catch (eVb4) {}
+                            // V46.9.308 (pedido de Leo): vibración en 4 y en 5 días (informativas)
+                            [[4, 'vibPasado3'], [5, 'vibPasado4']].forEach(function(pz) {
+                                try {
+                                    var VZ = F[pz[1]] || {}, kz = Object.keys(VZ).sort();
+                                    if (!kz.length) return;
+                                    var dVz = new Date(dV.getTime()); dVz.setDate(dVz.getDate() + pz[0]);
+                                    var salz = {}, totz = 0;
+                                    (F.serie || []).forEach(function(sz) { if (sz.date === F.hoyStr && VZ[sz.n]) { (salz[sz.n] = salz[sz.n] || []).push({ l: sz.lot, time: sz.time }); totz++; } });
+                                    html += '<span style="flex-basis:100%;height:0;"></span>';
+                                    html += '<span style="font-size:11px;font-weight:bold;color:#94a3b8;">🔮 y en ' + pz[0] + ' DÍAS — ' + DIAS_V[dVz.getDay()] + ' ' + dVz.getDate() + ' de ' + MES_V[dVz.getMonth()] + ':</span>';
+                                    html += _vibBadge(totz, '#94a3b8', 'Vibración de dentro de ' + pz[0] + ' días');
+                                    kz.forEach(function(vz) {
+                                        if (salz[vz]) { html += _vibChipSal(vz, salz[vz], 13); return; }
+                                        html += '<span class="ngp-vib-n" data-n="' + vz + '" style="font-family:monospace;font-size:13px;font-weight:bold;color:#cbd5e1;background:rgba(148,163,184,0.10);border:1px dotted #94a3b8;border-radius:6px;padding:2px 7px;cursor:pointer;opacity:0.85;position:relative;display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;">' + vz + _ngpVibChipExtra(vz, true) + '</span>';
+                                    });
+                                    html += '<span style="font-size:9px;font-weight:bold;color:#94a3b8;background:rgba(148,163,184,0.10);border:1px dotted #94a3b8;border-radius:5px;padding:2px 7px;">ℹ️ solo informativa (no suma señal)</span>';
+                                } catch (eVbz) {}
+                            });
                             // V46.9.303 (pedido de Leo): 🔮🔮 DOBLE / TRIPLE / CUÁDRUPLE — según en cuántas de las 4 líneas está
                             try {
                                 var _lin = [['hoy', F.vibHoy], ['mañana', F.vibManana], ['pasado mañana', F.vibPasado], ['en 3 días', F.vibPasado2]];
@@ -41353,6 +41383,41 @@ function senalesDe(nn) {
                                     html += '</span>';
                                 }
                             } catch (eVb5) {}
+                            // V46.9.309 (pedido de Leo): % de ADELANTO por día
+                            try {
+                                var _lnA = [['HOY', F.vibHoy, 0], ['mañana', F.vibManana, 1], ['pasado mañana', F.vibPasado, 2], ['en 3 días', F.vibPasado2, 3], ['en 4 días', F.vibPasado3, 4], ['en 5 días', F.vibPasado4, 5]];
+                                var _hoyA = (F.serie || []).filter(function(sA) { return sA.date === F.hoyStr && /^\d\d$/.test(sA.n); });
+                                var _setHoyA = {}; _hoyA.forEach(function(sA) { _setHoyA[sA.n] = (_setHoyA[sA.n] || 0) + 1; });
+                                var _normA = 100 * (1 - Math.pow(0.99, _hoyA.length)); // % de números que saldrían por azar con estos sorteos
+                                var _filasA = [];
+                                _lnA.forEach(function(lA) {
+                                    var kA = Object.keys(lA[1] || {}); if (!kA.length) return;
+                                    var salA = kA.filter(function(n) { return _setHoyA[n]; }), vecA = 0; salA.forEach(function(n) { vecA += _setHoyA[n]; });
+                                    var dA = new Date(dV.getTime()); dA.setDate(dA.getDate() + lA[2]);
+                                    _filasA.push({ et: lA[0], fe: DIAS_V[dA.getDay()] + ' ' + dA.getDate(), tot: kA.length, sal: salA.length, vec: vecA, pct: 100 * salA.length / kA.length, off: lA[2] });
+                                });
+                                if (_filasA.length && _hoyA.length) {
+                                    var _fut = _filasA.filter(function(fA) { return fA.off > 0; });
+                                    var _max = _fut.slice().sort(function(a, b) { return (b.pct - a.pct) || (b.vec - a.vec); })[0];
+                                    html += '<span style="flex-basis:100%;height:0;"></span>';
+                                    html += '<span style="display:block;width:100%;background:rgba(0,0,0,0.3);border:1.5px solid #fdba74;border-radius:8px;padding:6px 10px;">';
+                                    html += '<span style="display:block;font-size:11px;font-weight:bold;color:#fdba74;margin-bottom:4px;">📈 ¿CUÁNTO SE ESTÁ ADELANTANDO CADA DÍA? <span style="font-weight:normal;color:#fed7aa;">(% de sus números que ya salieron hoy en alguna lotería · con ' + _hoyA.length + ' sorteos de hoy lo normal es ~' + _normA.toFixed(0) + '%)</span></span>';
+                                    html += '<span style="display:flex;gap:6px;flex-wrap:wrap;">';
+                                    _filasA.forEach(function(fA) {
+                                        var esMax = (_max && fA === _max && fA.sal > 0), sobre = fA.pct > _normA * 1.3 && fA.sal >= 2;
+                                        var colA = fA.off === 0 ? '#fb923c' : esMax ? '#4ade80' : sobre ? '#fde68a' : '#94a3b8';
+                                        html += '<span style="display:inline-flex;flex-direction:column;align-items:center;min-width:92px;background:rgba(0,0,0,0.35);border:' + (esMax ? '2.5px' : '1.5px') + ' solid ' + colA + ';border-radius:8px;padding:3px 9px;line-height:1.2;">';
+                                        html += '<span style="font-size:9px;color:#fed7aa;">' + (fA.off === 0 ? 'HOY (referencia)' : fA.et) + ' · ' + fA.fe + '</span>';
+                                        html += '<b style="font-size:20px;color:' + colA + ';font-family:system-ui,sans-serif;">' + fA.pct.toFixed(0) + '%</b>';
+                                        html += '<span style="font-size:9px;color:#e2e8f0;">' + fA.sal + ' de ' + fA.tot + ' números' + (fA.vec > fA.sal ? ' · ' + fA.vec + ' salidas' : '') + '</span>';
+                                        if (esMax) html += '<span style="font-size:9px;font-weight:bold;color:#4ade80;">🏆 el que más se adelanta</span>';
+                                        html += '</span>';
+                                    });
+                                    html += '</span>';
+                                    if (_max && _max.sal > 0) html += '<span style="display:block;font-size:10px;color:#fde68a;margin-top:4px;">👉 La que más se está adelantando es la vibración de <b style="color:#fff;">' + _max.et + ' (' + _max.fe + ')</b>: ' + _max.sal + ' de ' + _max.tot + ' números ya salieron hoy (' + _max.pct.toFixed(0) + '% vs ~' + _normA.toFixed(0) + '% normal).</span>';
+                                    html += '</span>';
+                                }
+                            } catch (eVbA) {}
                         }
                     } catch (eVb2) {}
                     html += '</div>';
