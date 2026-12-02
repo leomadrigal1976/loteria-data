@@ -37357,6 +37357,7 @@ function senalesDe(nn) {
                 var cel = function(o) { if (!o || !o.c) return '—'; var i = o.e > 0 ? o.h / o.e : 0; return o.h + ' de ' + o.c + ' · azar ' + o.e.toFixed(1) + (o.e > 0 ? ' · <b style="color:' + (i >= 1.3 ? '#4ade80' : i >= 1 ? '#fde68a' : '#fca5a5') + ';">×' + i.toFixed(2) + '</b>' : ''); };
                 _NGP_OBS_PX.forEach(function(cf) { var st = _ngpObsPXStat(cf); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">' + (cf.tipo === 'vuelta' ? '🔁' : '🔗') + ' ' + cf.A + ' → ' + cf.B + ' (' + _ngpObsTipoTxt(cf.tipo) + ', siguiente sorteo)</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">' + cel(st.y12) + '</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; });
                 _NGP_OBS_MD.forEach(function(rl) { var st = _ngpObsMDStat(rl); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">🎯 ' + rl.L + ' ' + rl.n + ' → ' + rl.obj.join('/') + ' (' + rl.et + ', resto del día)</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">—</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; });
+                _NGP_TRI.forEach(function(L3) { var st = _ngpTriStat(L3); var o2 = _NGP_TRI.filter(function(x) { return x !== L3; }).join(' + '); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">📐 Triángulo: ' + o2 + ' → ' + L3 + ' (grupo en el siguiente sorteo, desde ' + _ngpObsFD(_NGP_TRI_DESDE) + ')</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">' + cel(st.y12) + '</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; }); // V46.9.307
                 _NGP_OBS_GF.forEach(function(rl) { var st = _ngpObsGFStat(rl); var c2 = function(o) { if (!o || !o.c) return '—'; var i = o.e > 0 ? o.h / o.e : 0; return o.h + ' salidas en ' + o.c + ' sorteos · azar ' + o.e.toFixed(1) + (o.e > 0 ? ' · <b style="color:' + (i >= 1.3 ? '#4ade80' : i >= 1 ? '#fde68a' : '#fca5a5') + ';">×' + i.toFixed(2) + '</b>' : ''); }; h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">📅 ' + rl.g + ' en fecha ' + String(rl.dia).padStart(2, '0') + ' (todas las loterías, desde ' + _ngpObsFD(rl.desde) + ')</td><td style="padding:3px;">' + c2(st.all) + '</td><td style="padding:3px;">—</td><td style="padding:3px;">' + c2(st.live) + '</td></tr>'; }); // V46.9.304
                 h += '</table><div style="font-size:8px;color:#94a3b8;margin-top:3px;">"Azar" = cuántas veces se habría dado mirando la misma lotería en otros días (7/14/21/28 días antes, mismo horario). ×1,00 = igual que el azar. Si con el tiempo se sostiene por encima, se valora darle puntos.</div>';
                 h += '</details></div>';
@@ -37593,6 +37594,89 @@ function senalesDe(nn) {
             _ngpVistaClaraAplicar();
         }
         setTimeout(function() { try { _ngpVistaClaraAplicar(); } catch (e) {} }, 0);
+        // ═══ V46.9.307 (pedido de Leo): 📐 TRIÁNGULO Tica–Nica–Honduras (en observación, sin puntos) ═══
+        var _NGP_TRI = ['Tica', 'Nicaragua', 'Honduras'], _NGP_TRI_DESDE = '2026-12-02';
+        function _ngpTriGrpDe() {
+            var F = window._ngpFiltro, m = {};
+            Object.keys(F.NUMBER_GROUPS || {}).forEach(function(g) { (F.NUMBER_GROUPS[g] || []).forEach(function(n) { if (!m[n]) m[n] = g; }); });
+            return m;
+        }
+        // eventos de un día: grupo presente en A y B (al momento del 2º) y pendiente en L3 hasta ese momento
+        function _ngpTriEventosDia(d, L3, gOf) {
+            var out = [], otras = _NGP_TRI.filter(function(x) { return x !== L3; });
+            var PA = _ngpObsPorDia(otras[0])[d] || [], PB = _ngpObsPorDia(otras[1])[d] || [], P3 = _ngpObsPorDia(L3)[d] || [];
+            var primero = function(arr) { var o = {}; arr.forEach(function(s) { var g = gOf[s.n]; if (g && !o[g]) o[g] = s; }); return o; };
+            var fa = primero(PA), fb = primero(PB), f3 = primero(P3);
+            Object.keys(fa).forEach(function(g) {
+                if (!fb[g]) return;
+                var sa = fa[g], sb = fb[g], t = sa.time > sb.time ? sa.time : sb.time;
+                if (f3[g] && f3[g].time <= t) return; // en la 3ª ya había salido
+                out.push({ g: g, d: d, t: t, a: { L: otras[0], s: sa }, b: { L: otras[1], s: sb } });
+            });
+            return out;
+        }
+        function _ngpTriStat(L3) {
+            var F = window._ngpFiltro;
+            var key = L3 + '|' + _ngpDV() + '|' + F.hoyStr;
+            window._ngpTriCache = window._ngpTriCache || {};
+            if (window._ngpTriCache[key]) return window._ngpTriCache[key];
+            var gOf = _ngpTriGrpDe(), S3 = _ngpObsSerie(L3), P3 = _ngpObsPorDia(L3), d12 = _ngpRegFechaMas(F.hoyStr, -365);
+            var out = { all: { h: 0, e: 0, c: 0 }, y12: { h: 0, e: 0, c: 0 }, live: { h: 0, e: 0, c: 0 } };
+            var dias = {}; _NGP_TRI.forEach(function(L) { Object.keys(_ngpObsPorDia(L)).forEach(function(d) { dias[d] = 1; }); });
+            Object.keys(dias).forEach(function(d) {
+                if (d >= F.hoyStr) return;
+                _ngpTriEventosDia(d, L3, gOf).forEach(function(ev) {
+                    var nx = _ngpObsNext(S3, d, ev.t); if (!nx) return;
+                    var cs = [];
+                    [-14, -7, 7, 14].forEach(function(w) {
+                        var dc = _ngpRegFechaMas(d, w), arr = P3[dc] || [];
+                        if (arr.some(function(s) { return gOf[s.n] === ev.g && s.time <= ev.t; })) return; // también pendiente
+                        var x = _ngpObsNext(S3, dc, ev.t); if (x) cs.push(gOf[x.n] === ev.g ? 1 : 0);
+                    });
+                    if (!cs.length) return;
+                    var hit = gOf[nx.n] === ev.g ? 1 : 0, e = cs.reduce(function(a, b) { return a + b; }, 0) / cs.length;
+                    [out.all].concat(d >= d12 ? [out.y12] : []).concat(d >= _NGP_TRI_DESDE ? [out.live] : []).forEach(function(o) { o.c++; o.h += hit; o.e += e; });
+                });
+            });
+            window._ngpTriCache[key] = out;
+            return out;
+        }
+        function _ngpTriAlertaHTML(L3) {
+            try {
+                var F = window._ngpFiltro; if (!F || _NGP_TRI.indexOf(L3) < 0) return '';
+                var gOf = _ngpTriGrpDe(), S3 = _ngpObsSerie(L3), ayer = _ngpRegFechaMas(F.hoyStr, -1);
+                var evs = [];
+                _ngpTriEventosDia(F.hoyStr, L3, gOf).forEach(function(ev) { evs.push(ev); });
+                // eventos de ayer cuyo siguiente sorteo en la 3ª es hoy (o aún no se juega)
+                _ngpTriEventosDia(ayer, L3, gOf).forEach(function(ev) { var nx = _ngpObsNext(S3, ayer, ev.t); if (!nx || nx.date === F.hoyStr) evs.push(ev); });
+                if (!evs.length) return '';
+                var st = _ngpTriStat(L3), sc = _ngpFlotScores(L3) || {};
+                var rest = (typeof _ngpMDRestantes === 'function') ? _ngpMDRestantes(L3) : [];
+                var cort = function(L) { return L === 'Nicaragua' ? 'Nica' : L; };
+                var h = '<div style="background:linear-gradient(135deg,#134e4a,#1e3a8a);border:2px solid #5eead4;border-radius:10px;padding:7px 11px;margin:7px 0;color:#ccfbf1;">';
+                h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:13px;font-weight:bold;color:#fff;">📐 TRIÁNGULO TICA–NICA–HONDURAS → ' + L3.toUpperCase() + '</span><span style="font-size:8px;font-weight:bold;background:rgba(250,204,21,0.15);border:1px solid #facc15;border-radius:4px;padding:1px 6px;color:#fde047;">EN OBSERVACIÓN · SIN PUNTOS</span></div>';
+                evs.forEach(function(ev) {
+                    var nx = _ngpObsNext(S3, ev.d, ev.t);
+                    var nums = ((F.NUMBER_GROUPS || {})[ev.g] || []).slice().sort(function(a, b) { return ((sc[b] && sc[b].score) || 0) - ((sc[a] && sc[a].score) || 0); });
+                    h += '<div style="background:rgba(0,0,0,0.25);border-radius:7px;padding:5px 8px;margin-top:5px;font-size:11px;line-height:1.5;">';
+                    h += '<b style="color:#fff;">' + ev.g + '</b>: ' + (ev.d !== F.hoyStr ? 'ayer ' : '') + 'salió en <b style="color:#fff;">' + cort(ev.a.L) + '</b> (' + ev.a.s.n + ', ' + _ngpObsH12(ev.a.s.time) + ') y en <b style="color:#fff;">' + cort(ev.b.L) + '</b> (' + ev.b.s.n + ', ' + _ngpObsH12(ev.b.s.time) + ') → seguía pendiente en ' + cort(L3);
+                    if (nx) {
+                        var ok = gOf[nx.n] === ev.g;
+                        h += ' · siguiente sorteo de ' + cort(L3) + ' (' + _ngpObsH12(nx.time) + '): ' + (ok ? '<span style="background:#16a34a;border:1.5px solid #86efac;border-radius:5px;padding:0 7px;font-weight:bold;color:#fff;">✅ ¡SE DIO! salió el ' + nx.n + '</span>' : '<span style="background:rgba(148,163,184,0.2);border:1px solid #94a3b8;border-radius:5px;padding:0 7px;">❌ no se dio (salió el ' + nx.n + ')</span>');
+                    } else {
+                        h += ' · <b style="color:#fde68a;">vigilá el grupo en el PRÓXIMO sorteo' + (rest.length ? ' (' + rest[0] + ')' : ' (mañana)') + '</b>';
+                        h += '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">' + nums.map(function(n) { var s9 = sc[n] ? sc[n].score : 0; return '<span style="display:inline-flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.3);border:1px solid #5eead4;border-radius:6px;padding:1px 7px;line-height:1.1;"><b style="font-family:monospace;font-size:16px;color:#fff;">' + n + '</b><small style="font-size:8px;color:#99f6e4;">' + s9 + ' señ.</small></span>'; }).join('') + '</div>';
+                    }
+                    h += '</div>';
+                });
+                var otras = _NGP_TRI.filter(function(x) { return x !== L3; }).map(cort).join(' + ');
+                h += '<div style="font-size:10px;margin-top:5px;color:#99f6e4;">📊 ' + _ngpObsStatTxt(st.all, 'Historial ' + otras + ' → ' + cort(L3) + ' (sale el grupo en el siguiente sorteo)') + (st.y12.c ? ' · ' + _ngpObsStatTxt(st.y12, 'últimos 12 meses') : '') + '</div>';
+                h += '<div style="font-size:10px;color:#fef3c7;">👀 Seguimiento desde ' + _ngpObsFD(_NGP_TRI_DESDE) + ': ' + (st.live.c ? _ngpObsStatTxt(st.live, 'se dio') : 'todavía sin casos') + '</div>';
+                h += '<div style="font-size:8px;color:#94a3b8;margin-top:2px;">Estudio (2022–2026): el efecto aparece sólo en el SIGUIENTE sorteo de la lotería pendiente y fue más claro cuando la pendiente es Tica o Nica (con Honduras, igual al azar); después se diluye. Chips ordenados por señales del DDG.</div>';
+                h += '</div>';
+                return h;
+            } catch (e) { console.error('[TRI]', e); return ''; }
+        }
         function _ngpMDGlobalHTML() {
             try {
                 var out = '';
@@ -39104,6 +39188,7 @@ function senalesDe(nn) {
                     html += '</div>';
                 });
                 html += '</div>';
+                try { html += _ngpTriAlertaHTML(rk.lot); } catch (eTri) {} // V46.9.307: 📐 triángulo Tica–Nica–Honduras, debajo del TOP 5
                 if (rk.top.some(function(x) { var r9 = x.num.split('').reverse().join(''); return r9 !== x.num && _t5n[r9]; })) html += '<div style="font-size:9px;color:#67e8f9;margin-top:3px;">↔ Contorno celeste = el número y su vuelta están los dos en el TOP 5 de señales.</div>'; // V46.9.286
                 // V46.9.174 (pedido de Leo, maqueta aprobada): TOP 5 DE CADA GRUPO —
                 // una fila por grupo con sus 5 mejores números por señales (mayor → menor).
@@ -80570,7 +80655,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r239 · v46.9.306</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r240 · v46.9.307</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {
