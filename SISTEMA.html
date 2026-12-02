@@ -4507,7 +4507,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 </head>
 <body>
     <div class="container">
-        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.309</span></h1>
+        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.310</span></h1>
         
         <button id="tabMgrBtn" onclick="tabMgrOpen()">
             &#9881;&#65039; Administrar Pesta&#241;as
@@ -9235,7 +9235,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 
         <!-- ═══ V46.9.31: PESTAÑA DON JORGE — Decenas y Terminaciones ═══ -->
         <div id="don_jorge" class="content">
-            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.309</span></h2>
+            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.310</span></h2>
             <div style="background:linear-gradient(135deg,#042f2e,#065f46);border:1px solid rgba(45,212,191,0.4);border-radius:12px;padding:14px;margin-bottom:16px;color:#ccfbf1;font-size:12px;line-height:1.6;">
                 Analiza qué <strong>decena</strong> (primer dígito) y qué <strong>terminación</strong> (segundo dígito) están más rezagadas o más "pegadas". Para la <strong>🎰 Tómbola Tica</strong>, combina Tica + Megareventados + Monazos como una sola fuente (salen de las mismas tómbolas): cada momento de sorteo (mediodía, tarde, noche) es un evento, y una decena/terminación cuenta como salida si apareció en cualquiera de las tres. Para los Monazos de 3 dígitos se toman los <strong>dos primeros</strong> (325 → decena 3, terminación 2). <strong>Importante:</strong> los martes, viernes y domingo, la Tica de las 7:30 PM sale de otras tómbolas, así que ese número de Tica se excluye (pero Mega y Monazos de esa noche sí cuentan). Para <strong>Nicaragua</strong>, el sorteo de los <strong>martes 6:00 PM</strong> se excluye <strong>solo a partir del 15-06-2026</strong>, porque desde esa fecha lo realizan con otra tómbola (los martes 6:00 PM anteriores al 15-06-2026 sí cuentan, igual que los demás sorteos del martes). El <strong>rango</strong> define desde cuándo se considera pendiente; las <strong>estadísticas</strong> usan todo el historial.
             </div>
@@ -17232,7 +17232,7 @@ ${groups.map((g,i)=>`
         // nuevo de SISTEMA.html; si lo hay, lee el archivo por la API (sin caché),
         // compara la versión y, si es más nueva, recarga solo con un ?v= que salta
         // todas las cachés. Con archivo local (file://) no hace nada.
-        var _NGP_VERSION = 'v46.9.309';
+        var _NGP_VERSION = 'v46.9.310';
         function _ngpVerNum(v) { var m = /v(\d+)\.(\d+)\.(\d+)/.exec(v || ''); return m ? (parseInt(m[1], 10) * 1000000 + parseInt(m[2], 10) * 10000 + parseInt(m[3], 10)) : 0; }
         function _ngpAutoActualizar() {
             try {
@@ -38442,6 +38442,7 @@ function senalesDe(nn) {
             var h = '<div style="font-size:15px;font-weight:bold;color:#fff;margin-bottom:3px;"><span style="font-family:monospace;font-size:24px;color:#fde68a;">' + n + '</span> — ¿dónde jugarlo?</div>';
             h += '<div style="font-size:10px;color:#fed7aa;margin-bottom:5px;">Vibración ' + (cual.join(' y ') || '—') + (R.salHoy.length ? ' · <b style="color:#86efac;">ya salió hoy en ' + R.salHoy.map(function(s) { return s.lot + ' ' + h12(s.time); }).join(', ') + '</b>' : ' · todavía no sale hoy') + '</div>';
             var t5 = _ngpVibTop5(n);
+            try { var _rdT = _ngpRepDiaTxt(n); if (_rdT) h += '<div style="font-size:10px;color:#e2e8f0;margin-bottom:5px;">' + _rdT + '</div>'; } catch (eRd) {} // V46.9.310
             if (t5.length) h += '<div style="font-size:11px;font-weight:bold;color:#fff;background:#111827;border:1.5px solid #facc15;border-radius:6px;padding:2px 8px;margin-bottom:5px;display:inline-block;"><span style="color:#facc15;">★</span> Está en el TOP 5 de señales de: ' + t5.join(', ') + '</div>';
             if (!lista.length) return h + '<div style="font-size:11px;color:#cbd5e1;">No quedan loterías por jugar.</div>';
             if (!R.hoyAun) h += '<div style="font-size:10px;color:#fbbf24;margin-bottom:4px;">Hoy ya no quedan sorteos: se muestra cómo está en cada lotería para mañana.</div>';
@@ -38740,6 +38741,98 @@ function senalesDe(nn) {
                 h += '</div>';
                 return h;
             } catch (e) { console.error('[TRI]', e); return ''; }
+        }
+        // ═══ V46.9.310 (pedido de Leo): historial de vibraciones y REPETICIÓN el mismo día ═══
+        var _NGP_VIBH_DESDE = '2025-10-21'; // desde que están todas las loterías
+        function _ngpVibDias() {
+            var F = window._ngpFiltro, key = _ngpDV() + '|' + F.hoyStr;
+            if (window._ngpVibDiasC && window._ngpVibDiasC.k === key) return window._ngpVibDiasC.v;
+            var m = {};
+            (F.serie || []).forEach(function(s) { if (s.date >= _NGP_VIBH_DESDE && s.date < F.hoyStr && /^\d\d$/.test(s.n)) (m[s.date] = m[s.date] || []).push(s); });
+            Object.keys(m).forEach(function(d) { m[d].sort(function(a, b) { return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; }); });
+            window._ngpVibDiasC = { k: key, v: m };
+            return m;
+        }
+        function _ngpVibSetFecha(ds, off) {
+            try {
+                var p = ds.split('-'), d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10), 12);
+                d.setDate(d.getDate() + off);
+                var vv = getVibrationNumbers(d), o = {};
+                (vv.allNumbers || []).forEach(function(x) { o[String(x).padStart(2, '0').substring(0, 2)] = true; });
+                return o;
+            } catch (e) { return {}; }
+        }
+        // ¿cada cuánto se ve un % igual o mayor con los primeros D sorteos del día?
+        function _ngpVibPctRaro(off, D, pct) {
+            var F = window._ngpFiltro, key = off + '|' + D + '|' + _ngpDV() + '|' + F.hoyStr;
+            window._ngpVibRaroC = window._ngpVibRaroC || {};
+            var arr = window._ngpVibRaroC[key];
+            if (!arr) {
+                arr = []; var M = _ngpVibDias();
+                Object.keys(M).forEach(function(d) {
+                    var S = _ngpVibSetFecha(d, off), k = Object.keys(S).length; if (!k || M[d].length < D) return;
+                    var vis = {}; M[d].slice(0, D).forEach(function(s) { if (S[s.n]) vis[s.n] = 1; });
+                    arr.push(100 * Object.keys(vis).length / k);
+                });
+                window._ngpVibRaroC[key] = arr;
+            }
+            if (!arr.length) return null;
+            var ge = arr.filter(function(x) { return x >= pct - 1e-9; }).length;
+            return { frac: ge / arr.length, n: arr.length };
+        }
+        // repetición el mismo día: tras su primera salida del día, ¿vuelve a salir ese día?
+        function _ngpRepDiaStats() {
+            var F = window._ngpFiltro, key = _ngpDV() + '|' + F.hoyStr;
+            if (window._ngpRepDiaC && window._ngpRepDiaC.k === key) return window._ngpRepDiaC.v;
+            var M = _ngpVibDias(), freq = {}, tot = 0, out = {};
+            Object.keys(M).forEach(function(d) { M[d].forEach(function(s) { freq[s.n] = (freq[s.n] || 0) + 1; tot++; }); });
+            for (var i = 0; i < 100; i++) out[String(i).padStart(2, '0')] = { h: 0, e: 0, c: 0 };
+            Object.keys(M).forEach(function(d) {
+                var arr = M[d], primero = {}, veces = {};
+                arr.forEach(function(s, i) { if (primero[s.n] === undefined) primero[s.n] = i; veces[s.n] = (veces[s.n] || 0) + 1; });
+                Object.keys(primero).forEach(function(n) {
+                    var R = arr.length - primero[n] - 1; if (R <= 0 || !out[n]) return;
+                    var p = (freq[n] || 0) / tot;
+                    out[n].c++; out[n].h += (veces[n] > 1 ? 1 : 0); out[n].e += 1 - Math.pow(1 - p, R);
+                });
+            });
+            window._ngpRepDiaC = { k: key, v: out };
+            return out;
+        }
+        function _ngpRepDiaTxt(n) {
+            try {
+                var r = _ngpRepDiaStats()[n]; if (!r || !r.c) return '';
+                var i = r.e > 0 ? r.h / r.e : 0;
+                return '🔁 Repite el mismo día: <b style="color:#fff;">' + r.h + ' de ' + r.c + '</b> días en que salió (lo normal ~' + r.e.toFixed(0) + ', <b style="color:' + (i >= 1.15 ? '#4ade80' : i >= 0.95 ? '#fde68a' : '#fca5a5') + ';">×' + i.toFixed(2) + '</b>)';
+            } catch (e) { return ''; }
+        }
+        // desplegable con gráfico de barras de los números de vibración que más repiten el mismo día
+        function _ngpVibRepHTML() {
+            try {
+                var F = window._ngpFiltro; if (!F) return '';
+                var R = _ngpRepDiaStats(), lineas = [['hoy', F.vibHoy], ['mañana', F.vibManana], ['pasado', F.vibPasado], ['3 días', F.vibPasado2], ['4 días', F.vibPasado3], ['5 días', F.vibPasado4]];
+                var en = {}; lineas.forEach(function(l) { Object.keys(l[1] || {}).forEach(function(n) { (en[n] = en[n] || []).push(l[0]); }); });
+                var salHoy = {}; (F.serie || []).forEach(function(s) { if (s.date === F.hoyStr) salHoy[s.n] = (salHoy[s.n] || 0) + 1; });
+                var fil = Object.keys(en).filter(function(n) { return R[n] && R[n].c >= 10 && R[n].e > 0; }).map(function(n) { return { n: n, h: R[n].h, c: R[n].c, e: R[n].e, i: R[n].h / R[n].e, en: en[n], hoy: salHoy[n] || 0 }; });
+                fil.sort(function(a, b) { return b.i - a.i; });
+                if (!fil.length) return '';
+                var maxI = Math.max(1.6, fil[0].i), W = 260;
+                var h = '<details style="background:rgba(0,0,0,0.25);border:1.5px solid #fb923c;border-radius:9px;padding:6px 10px;margin:-4px 0 10px;">';
+                h += '<summary style="cursor:pointer;font-size:12px;font-weight:bold;color:#fdba74;">🔁 ¿Qué números de las vibraciones tienden a REPETIR el mismo día? <span style="font-weight:normal;color:#fed7aa;">(tocá para abrir · más fuertes: ' + fil.slice(0, 3).map(function(x) { return x.n + ' ×' + x.i.toFixed(2); }).join(', ') + ')</span></summary>';
+                h += '<div style="font-size:10px;color:#fed7aa;margin:6px 0;">Para cada número: de los días en que salió, en cuántos <b>volvió a salir ese mismo día</b> en otro sorteo, contra lo normal para su frecuencia y los sorteos que quedaban. Historial desde 21/10/2025 (todas las loterías). La línea vertical es "igual al azar" (×1,00).</div>';
+                h += '<div style="display:grid;grid-template-columns:auto auto 1fr;gap:3px 8px;align-items:center;">';
+                fil.forEach(function(x) {
+                    var w = Math.max(2, Math.round(W * x.i / maxI)), base = Math.round(W * 1 / maxI);
+                    var col = x.i >= 1.15 ? '#4ade80' : x.i >= 0.95 ? '#fbbf24' : '#94a3b8';
+                    h += '<span class="ngp-vib-n" data-n="' + x.n + '" style="font-family:monospace;font-size:15px;font-weight:bold;color:#fff;cursor:pointer;">' + x.n + (x.hoy ? ' <span style="font-size:9px;color:#86efac;font-family:system-ui,sans-serif;">✓hoy' + (x.hoy > 1 ? '×' + x.hoy : '') + '</span>' : '') + '</span>';
+                    h += '<span style="position:relative;display:block;height:14px;width:' + W + 'px;max-width:100%;background:rgba(255,255,255,0.05);border-radius:3px;"><span style="position:absolute;left:0;top:0;bottom:0;width:' + w + 'px;background:' + col + ';border-radius:3px;"></span><span style="position:absolute;left:' + base + 'px;top:-2px;bottom:-2px;width:2px;background:#fff;opacity:0.8;"></span></span>';
+                    h += '<span style="font-size:10px;color:#e2e8f0;white-space:nowrap;"><b style="color:' + col + ';">×' + x.i.toFixed(2) + '</b> · ' + x.h + ' de ' + x.c + ' días (normal ~' + x.e.toFixed(0) + ') · <span style="color:#fdba74;">' + x.en.join(', ') + '</span></span>';
+                });
+                h += '</div>';
+                h += '<div style="font-size:9px;color:#94a3b8;margin-top:6px;">Verde = repite más de lo normal (×1,15 o más) · amarillo = normal · gris = menos. Ojo: con 100 números siempre habrá algunos arriba por casualidad; en conjunto la repetición del mismo día es igual al azar (×1,01). Tocá un número para ver dónde jugarlo.</div>';
+                h += '</details>';
+                return h;
+            } catch (e) { console.error('[VIBREP]', e); return ''; }
         }
         function _ngpMDGlobalHTML() {
             try {
@@ -41409,6 +41502,7 @@ function senalesDe(nn) {
                                         html += '<span style="display:inline-flex;flex-direction:column;align-items:center;min-width:92px;background:rgba(0,0,0,0.35);border:' + (esMax ? '2.5px' : '1.5px') + ' solid ' + colA + ';border-radius:8px;padding:3px 9px;line-height:1.2;">';
                                         html += '<span style="font-size:9px;color:#fed7aa;">' + (fA.off === 0 ? 'HOY (referencia)' : fA.et) + ' · ' + fA.fe + '</span>';
                                         html += '<b style="font-size:20px;color:' + colA + ';font-family:system-ui,sans-serif;">' + fA.pct.toFixed(0) + '%</b>';
+                                        try { var _rr = _ngpVibPctRaro(fA.off, _hoyA.length, fA.pct); if (_rr && fA.sal > 0) html += '<span style="font-size:9px;color:' + (_rr.frac <= 0.1 ? '#4ade80' : '#cbd5e1') + ';">' + (_rr.frac <= 0 ? 'nunca visto' : _rr.frac >= 0.5 ? 'pasa seguido (' + Math.round(100 * _rr.frac) + '% de los días)' : 'pasa 1 de cada ' + Math.max(2, Math.round(1 / _rr.frac)) + ' días') + '</span>'; } catch (eRr) {} // V46.9.310
                                         html += '<span style="font-size:9px;color:#e2e8f0;">' + fA.sal + ' de ' + fA.tot + ' números' + (fA.vec > fA.sal ? ' · ' + fA.vec + ' salidas' : '') + '</span>';
                                         if (esMax) html += '<span style="font-size:9px;font-weight:bold;color:#4ade80;">🏆 el que más se adelanta</span>';
                                         html += '</span>';
@@ -41421,6 +41515,7 @@ function senalesDe(nn) {
                         }
                     } catch (eVb2) {}
                     html += '</div>';
+                    try { html += _ngpVibRepHTML(); } catch (eVR) {} // V46.9.310: desplegable de repetición
                 }
             } catch (eVib) {}
             try { html += _ngpMDGlobalHTML(); } catch (eMDg) {} // V46.9.287: 🔂 patrón mismo día (banner)
