@@ -4507,7 +4507,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 </head>
 <body>
     <div class="container">
-        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.310</span></h1>
+        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.311</span></h1>
         
         <button id="tabMgrBtn" onclick="tabMgrOpen()">
             &#9881;&#65039; Administrar Pesta&#241;as
@@ -9235,7 +9235,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 
         <!-- ═══ V46.9.31: PESTAÑA DON JORGE — Decenas y Terminaciones ═══ -->
         <div id="don_jorge" class="content">
-            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.310</span></h2>
+            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.311</span></h2>
             <div style="background:linear-gradient(135deg,#042f2e,#065f46);border:1px solid rgba(45,212,191,0.4);border-radius:12px;padding:14px;margin-bottom:16px;color:#ccfbf1;font-size:12px;line-height:1.6;">
                 Analiza qué <strong>decena</strong> (primer dígito) y qué <strong>terminación</strong> (segundo dígito) están más rezagadas o más "pegadas". Para la <strong>🎰 Tómbola Tica</strong>, combina Tica + Megareventados + Monazos como una sola fuente (salen de las mismas tómbolas): cada momento de sorteo (mediodía, tarde, noche) es un evento, y una decena/terminación cuenta como salida si apareció en cualquiera de las tres. Para los Monazos de 3 dígitos se toman los <strong>dos primeros</strong> (325 → decena 3, terminación 2). <strong>Importante:</strong> los martes, viernes y domingo, la Tica de las 7:30 PM sale de otras tómbolas, así que ese número de Tica se excluye (pero Mega y Monazos de esa noche sí cuentan). Para <strong>Nicaragua</strong>, el sorteo de los <strong>martes 6:00 PM</strong> se excluye <strong>solo a partir del 15-06-2026</strong>, porque desde esa fecha lo realizan con otra tómbola (los martes 6:00 PM anteriores al 15-06-2026 sí cuentan, igual que los demás sorteos del martes). El <strong>rango</strong> define desde cuándo se considera pendiente; las <strong>estadísticas</strong> usan todo el historial.
             </div>
@@ -17232,7 +17232,7 @@ ${groups.map((g,i)=>`
         // nuevo de SISTEMA.html; si lo hay, lee el archivo por la API (sin caché),
         // compara la versión y, si es más nueva, recarga solo con un ?v= que salta
         // todas las cachés. Con archivo local (file://) no hace nada.
-        var _NGP_VERSION = 'v46.9.310';
+        var _NGP_VERSION = 'v46.9.311';
         function _ngpVerNum(v) { var m = /v(\d+)\.(\d+)\.(\d+)/.exec(v || ''); return m ? (parseInt(m[1], 10) * 1000000 + parseInt(m[2], 10) * 10000 + parseInt(m[3], 10)) : 0; }
         function _ngpAutoActualizar() {
             try {
@@ -38419,6 +38419,7 @@ function senalesDe(nn) {
                 var cel = function(o) { if (!o || !o.c) return '—'; var i = o.e > 0 ? o.h / o.e : 0; return o.h + ' de ' + o.c + ' · azar ' + o.e.toFixed(1) + (o.e > 0 ? ' · <b style="color:' + (i >= 1.3 ? '#4ade80' : i >= 1 ? '#fde68a' : '#fca5a5') + ';">×' + i.toFixed(2) + '</b>' : ''); };
                 _NGP_OBS_PX.forEach(function(cf) { var st = _ngpObsPXStat(cf); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">' + (cf.tipo === 'vuelta' ? '🔁' : '🔗') + ' ' + cf.A + ' → ' + cf.B + ' (' + _ngpObsTipoTxt(cf.tipo) + ', siguiente sorteo)</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">' + cel(st.y12) + '</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; });
                 _NGP_OBS_MD.forEach(function(rl) { var st = _ngpObsMDStat(rl); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">🎯 ' + rl.L + ' ' + rl.n + ' → ' + rl.obj.join('/') + ' (' + rl.et + ', resto del día)</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">—</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; });
+                try { var _s50 = _ngpVib50Stat(); var c50 = function(o) { if (!o || !o.ev) return '—'; var i = o.e > 0 ? o.h / o.e : 0; return o.h + ' salidas en ' + o.ev + ' casos · azar ' + o.e.toFixed(1) + ' · <b style="color:' + (i >= 1.3 ? '#4ade80' : i >= 1 ? '#fde68a' : '#fca5a5') + ';">×' + i.toFixed(2) + '</b>'; }; h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">🔥 Vibración sobre 50 %: sus pendientes en el resto del día (desde ' + _ngpObsFD(_NGP_V50_DESDE) + ')</td><td style="padding:3px;">' + c50(_s50.all) + '</td><td style="padding:3px;">—</td><td style="padding:3px;">' + c50(_s50.live) + '</td></tr>'; } catch (e50) {} // V46.9.311
                 _NGP_TRI.forEach(function(L3) { var st = _ngpTriStat(L3); var o2 = _NGP_TRI.filter(function(x) { return x !== L3; }).join(' + '); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">📐 Triángulo: ' + o2 + ' → ' + L3 + ' (grupo en el siguiente sorteo, desde ' + _ngpObsFD(_NGP_TRI_DESDE) + ')</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">' + cel(st.y12) + '</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; }); // V46.9.307
                 _NGP_OBS_GF.forEach(function(rl) { var st = _ngpObsGFStat(rl); var c2 = function(o) { if (!o || !o.c) return '—'; var i = o.e > 0 ? o.h / o.e : 0; return o.h + ' salidas en ' + o.c + ' sorteos · azar ' + o.e.toFixed(1) + (o.e > 0 ? ' · <b style="color:' + (i >= 1.3 ? '#4ade80' : i >= 1 ? '#fde68a' : '#fca5a5') + ';">×' + i.toFixed(2) + '</b>' : ''); }; h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">📅 ' + rl.g + ' en fecha ' + String(rl.dia).padStart(2, '0') + ' (todas las loterías, desde ' + _ngpObsFD(rl.desde) + ')</td><td style="padding:3px;">' + c2(st.all) + '</td><td style="padding:3px;">—</td><td style="padding:3px;">' + c2(st.live) + '</td></tr>'; }); // V46.9.304
                 h += '</table><div style="font-size:8px;color:#94a3b8;margin-top:3px;">"Azar" = cuántas veces se habría dado mirando la misma lotería en otros días (7/14/21/28 días antes, mismo horario). ×1,00 = igual que el azar. Si con el tiempo se sostiene por encima, se valora darle puntos.</div>';
@@ -38833,6 +38834,32 @@ function senalesDe(nn) {
                 h += '</details>';
                 return h;
             } catch (e) { console.error('[VIBREP]', e); return ''; }
+        }
+        // ═══ V46.9.311 (pedido de Leo): 🔥 DÍA ATÍPICO DE VIBRACIÓN (≥50 %), en observación ═══
+        var _NGP_V50_DESDE = '2026-12-03';
+        function _ngpVib50Stat() {
+            var F = window._ngpFiltro, key = _ngpDV() + '|' + F.hoyStr;
+            if (window._ngpV50C && window._ngpV50C.k === key) return window._ngpV50C.v;
+            var M = _ngpVibDias(), out = { all: { h: 0, e: 0, c: 0, ev: 0 }, live: { h: 0, e: 0, c: 0, ev: 0 } };
+            Object.keys(M).forEach(function(d) {
+                var arr = M[d];
+                for (var off = 0; off <= 5; off++) {
+                    var S = _ngpVibSetFecha(d, off), k = Object.keys(S).length; if (!k) continue;
+                    var vis = {}, nv = 0, cruce = -1;
+                    for (var i = 0; i < arr.length; i++) { if (S[arr[i].n] && !vis[arr[i].n]) { vis[arr[i].n] = 1; nv++; } if (nv / k > 0.5) { cruce = i; break; } }
+                    if (cruce < 0) continue;
+                    var pend = Object.keys(S).filter(function(n) { return !vis[n]; }), rest = arr.slice(cruce + 1), tC = arr[cruce].time;
+                    if (!pend.length || !rest.length) continue;
+                    var P = {}; pend.forEach(function(n) { P[n] = 1; });
+                    var cs = [];
+                    [-14, -7, 7, 14].forEach(function(w) { var dd = M[_ngpRegFechaMas(d, w)]; if (!dd) return; var rr = dd.filter(function(s) { return s.time > tC; }); if (rr.length) cs.push(rr.filter(function(s) { return P[s.n]; }).length / rr.length); });
+                    if (!cs.length) continue;
+                    var h = rest.filter(function(s) { return P[s.n]; }).length, e = rest.length * cs.reduce(function(a, b) { return a + b; }, 0) / cs.length;
+                    [out.all].concat(d >= _NGP_V50_DESDE ? [out.live] : []).forEach(function(o) { o.h += h; o.e += e; o.c += rest.length; o.ev++; });
+                }
+            });
+            window._ngpV50C = { k: key, v: out };
+            return out;
         }
         function _ngpMDGlobalHTML() {
             try {
@@ -41509,6 +41536,26 @@ function senalesDe(nn) {
                                     });
                                     html += '</span>';
                                     if (_max && _max.sal > 0) html += '<span style="display:block;font-size:10px;color:#fde68a;margin-top:4px;">👉 La que más se está adelantando es la vibración de <b style="color:#fff;">' + _max.et + ' (' + _max.fe + ')</b>: ' + _max.sal + ' de ' + _max.tot + ' números ya salieron hoy (' + _max.pct.toFixed(0) + '% vs ~' + _normA.toFixed(0) + '% normal).</span>';
+                                    // V46.9.311 (pedido de Leo): 🔥 DÍA ATÍPICO — líneas sobre el 50 % (en observación, sin puntos)
+                                    try {
+                                        var _sob = _filasA.filter(function(fA) { return fA.pct > 50; });
+                                        if (_sob.length) {
+                                            var _st50 = _ngpVib50Stat();
+                                            html += '<span style="display:block;margin-top:6px;background:linear-gradient(90deg,#7c2d12,#b45309);border:2px solid #fdba74;border-radius:8px;padding:6px 10px;color:#fff7ed;">';
+                                            html += '<span style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><b style="font-size:12px;color:#fff;">🔥 DÍA ATÍPICO DE VIBRACIÓN — ' + _sob.length + ' línea' + (_sob.length > 1 ? 's' : '') + ' sobre el 50 %</b><span style="font-size:8px;font-weight:bold;background:rgba(250,204,21,0.15);border:1px solid #facc15;border-radius:4px;padding:1px 6px;color:#fde047;">EN OBSERVACIÓN · SIN PUNTOS</span></span>';
+                                            _sob.forEach(function(fA) {
+                                                var lin = [F.vibHoy, F.vibManana, F.vibPasado, F.vibPasado2, F.vibPasado3, F.vibPasado4][fA.off] || {};
+                                                var pend = Object.keys(lin).filter(function(n) { return !_setHoyA[n]; }).sort();
+                                                var rr5 = null; try { rr5 = _ngpVibPctRaro(fA.off, _hoyA.length, fA.pct); } catch (eR5) {}
+                                                html += '<span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:11px;"><b>' + (fA.off === 0 ? 'HOY' : fA.et) + ' (' + fA.fe + '): ' + fA.pct.toFixed(0) + '%</b>' + (rr5 ? ' <span style="color:#fed7aa;">(' + (rr5.frac >= 0.5 ? 'pasa seguido' : 'pasa 1 de cada ' + Math.max(2, Math.round(1 / Math.max(rr5.frac, 0.001))) + ' días') + ')</span>' : '') + ' → pendientes:';
+                                                pend.forEach(function(n) { html += '<span class="ngp-vib-n" data-n="' + n + '" style="font-family:monospace;font-size:15px;font-weight:bold;background:rgba(0,0,0,0.3);border:1px solid #fdba74;border-radius:5px;padding:0 7px;cursor:pointer;">' + n + '</span>'; });
+                                                if (!pend.length) html += '<span style="color:#fed7aa;">ya salieron todos</span>';
+                                                html += '</span>';
+                                            });
+                                            html += '<span style="display:block;font-size:9px;color:#fed7aa;margin-top:4px;">📊 Historial (desde 21/10/2025): después de pasar el 50 %, sus pendientes salieron ' + _st50.all.h + ' veces vs ~' + _st50.all.e.toFixed(0) + ' normal' + (_st50.all.e > 0 ? ' (×' + (_st50.all.h / _st50.all.e).toFixed(2) + ')' : '') + ' en ' + _st50.all.ev + ' casos · 👀 Seguimiento desde ' + _ngpObsFD(_NGP_V50_DESDE) + ': ' + (_st50.live.ev ? _st50.live.h + ' vs ~' + _st50.live.e.toFixed(1) + ' (×' + (_st50.live.e > 0 ? (_st50.live.h / _st50.live.e).toFixed(2) : '—') + ', ' + _st50.live.ev + ' casos)' : 'todavía sin casos') + '. Sin puntos: hasta ahora no se comprobó que suban.</span>';
+                                            html += '</span>';
+                                        }
+                                    } catch (eV50) {}
                                     html += '</span>';
                                 }
                             } catch (eVbA) {}
