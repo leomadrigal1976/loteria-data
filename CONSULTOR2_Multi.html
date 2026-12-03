@@ -37809,6 +37809,53 @@ function senalesDe(nn) {
             window._ngpV50C = { k: key, v: out };
             return out;
         }
+        // ═══ V46.9.312 (pedido de Leo): 🔥 GRUPOS MUY EXCEDIDOS (2× o más) — todas las loterías ═══
+        function _ngpExcGrpHTML() {
+            var F = window._ngpFiltro; if (!F || !F.grpPromDe) return '';
+            var h12 = function(t) { try { return convertTo12Hour(t); } catch (e) { return t; } };
+            var fD = function(d) { if (!d) return '—'; var p = d.split('-'); return p[2] + '/' + p[1]; };
+            var lista = [];
+            (F.lotsActivas || []).forEach(function(L) {
+                var gp = F.grpPromDe(L) || {};
+                Object.keys(gp).forEach(function(g) { var x = gp[g]; if (x && x.excedido !== null && x.excedido !== undefined && x.excedido >= 2) lista.push({ L: L, g: g, exc: x.excedido, sin: x.sinSalir, cada: x.cada, ult: x.ult }); });
+            });
+            if (!lista.length) return '';
+            lista.sort(function(a, b) { return b.exc - a.exc; });
+            var hoyS = (F.serie || []).filter(function(s) { return s.date === F.hoyStr; });
+            var h = '<div style="background:linear-gradient(135deg,#3b0d12,#1e1b4b);border:2px solid #f87171;border-radius:11px;padding:9px 12px;margin-bottom:14px;color:#fee2e2;">';
+            h += '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;"><span style="font-size:14px;font-weight:bold;color:#fff;">🔥 GRUPOS MUY EXCEDIDOS (2× o más su promedio) — todas las loterías</span><span style="font-size:10px;color:#fecaca;">' + lista.length + ' grupos · de mayor a menor</span></div>';
+            h += '<div style="font-size:10px;color:#fecaca;margin:3px 0 7px;">🟡 2–3× buena alternativa · 🟠 3–4× muy buena · 🔴 4× o más, extendido al máximo. Los números de cada grupo van ordenados por sus señales del DDG en esa lotería (pasá el cursor para ver cuáles).</div>';
+            lista.forEach(function(x) {
+                var tier = x.exc >= 4 ? ['🔴', '#f87171', 'EXTENDIDO AL MÁXIMO'] : x.exc >= 3 ? ['🟠', '#fb923c', 'MUY BUENA ALTERNATIVA'] : ['🟡', '#fbbf24', 'BUENA ALTERNATIVA'];
+                var sc = {}; try { sc = _ngpFlotScores(x.L) || {}; } catch (eS) {}
+                var nums = ((F.NUMBER_GROUPS || {})[x.g] || []).map(function(n) { return { n: n, s: sc[n] ? sc[n].score : 0, t: sc[n] ? (sc[n].tipos || []) : [] }; }).sort(function(a, b) { return b.s - a.s; });
+                var top3 = nums.slice(0, 3), prom3 = top3.reduce(function(a, b) { return a + b.s; }, 0) / Math.max(1, top3.length);
+                var mx = null; try { mx = (F.grpMaxSeq(x.L) || {})[x.g]; } catch (eM) {}
+                var rest = []; try { rest = _ngpMDRestantes(x.L); } catch (eR) {}
+                var gN = {}; ((F.NUMBER_GROUPS || {})[x.g] || []).forEach(function(n) { gN[n] = 1; });
+                var otras = hoyS.filter(function(s) { return s.lot !== x.L && gN[s.n]; });
+                var ultD = x.ult ? (x.ult.d || x.ult.date || (typeof x.ult === 'string' ? x.ult : null)) : null;
+                var dias = null; try { if (ultD && F.difDias) dias = F.difDias(ultD, F.hoyStr); } catch (eD) {}
+                var fuerza = prom3 >= 9 ? ['ALTA', '#4ade80'] : prom3 >= 6 ? ['MEDIA', '#fde68a'] : ['BAJA', '#cbd5e1'];
+                h += '<div style="display:grid;grid-template-columns:150px 1fr;gap:10px;background:rgba(0,0,0,0.3);border:1.5px solid ' + tier[1] + ';border-left:5px solid ' + tier[1] + ';border-radius:8px;padding:6px 9px;margin-bottom:6px;">';
+                h += '<div><div style="font-size:13px;font-weight:bold;color:#fff;">' + tier[0] + ' ' + x.L + '</div><div style="font-size:12px;color:#fff;">' + x.g + '</div><div style="font-size:22px;font-weight:900;color:' + tier[1] + ';line-height:1.1;">' + x.exc.toFixed(1) + '×</div><div style="font-size:9px;font-weight:bold;color:' + tier[1] + ';">' + tier[2] + '</div></div>';
+                h += '<div style="font-size:10.5px;line-height:1.55;">';
+                h += 'lleva <b style="color:#fff;">' + x.sin + ' sorteos</b>' + (dias !== null ? ' y <b style="color:#fff;">' + dias + ' día' + (dias === 1 ? '' : 's') + '</b>' : '') + ' sin salir (últ. ' + fD(ultD) + ') · pega cada <b style="color:#fff;">~' + Math.round(x.cada || 0) + ' sorteos</b>' + (mx && mx.max ? ' · récord <b style="color:#fff;">' + mx.max + ' sorteos</b> (' + Math.round(100 * x.sin / mx.max) + '% del récord' + (x.sin >= mx.max ? ' — ya lo superó' : '') + ')' : '') + ' · próximo sorteo <b style="color:#7dd3fc;">' + (rest[0] || 'mañana') + '</b>';
+                if (otras.length) h += '<br><span style="color:#7dd3fc;">📈 hoy ya salió en otras: ' + otras.slice(0, 4).map(function(s) { return s.lot + ' ' + s.n + ' ' + h12(s.time); }).join(', ') + (otras.length > 4 ? ' +' + (otras.length - 4) : '') + '</span>';
+                h += '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;align-items:center;"><span style="font-size:10px;">Fuerza por señales: <b style="color:' + fuerza[1] + ';">' + fuerza[0] + '</b> (top 3 promedian ' + prom3.toFixed(1) + ' señ.) →</span>';
+                nums.slice(0, 8).forEach(function(z, i) { h += '<span title="' + (z.n + ': ' + z.t.join(' · ')).replace(/"/g, '') + '" style="display:inline-flex;flex-direction:column;align-items:center;background:' + (i < 3 ? 'rgba(34,197,94,0.18)' : 'rgba(255,255,255,0.05)') + ';border:1px solid ' + (i < 3 ? '#4ade80' : 'rgba(248,113,113,0.4)') + ';border-radius:6px;padding:1px 7px;line-height:1.1;cursor:help;"><b style="font-family:monospace;font-size:15px;color:#fff;">' + z.n + '</b><small style="font-size:8px;color:#d1fae5;">' + z.s + ' señ.</small></span>'; });
+                if (top3[0] && top3[0].t.length) h += '<span style="font-size:9px;color:#a7f3d0;">mejor: ' + top3[0].n + ' → ' + top3[0].t.slice(0, 4).map(function(t) { return t.split(':')[0].split(' — ')[0]; }).join(' · ') + '</span>';
+                h += '</div></div></div>';
+            });
+            h += '<div style="font-size:9px;color:#fca5a5;margin-top:3px;">Recordá: en el historial, estar 2×, 3× o 4× excedido no cambia por sí solo la probabilidad del siguiente sorteo (×1,02 / ×1,01 / ×0,99); por eso se combina con las señales del DDG.</div>';
+            h += '</div>';
+            return h;
+        }
+        function _ngpExcGrpRender() {
+            var bx = document.querySelectorAll('[id="ngpExcGrpBox"]'); if (!bx.length) return;
+            var h = ''; try { h = _ngpExcGrpHTML(); } catch (e) { console.error('[EXCGRP]', e); }
+            bx.forEach(function(b) { b.innerHTML = h; });
+        }
         function _ngpMDGlobalHTML() {
             try {
                 var out = '';
@@ -79748,6 +79795,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
                 html += _tcdBatchPanelDDG(fecha, tcdDdg, loteriasSel);
                 html += _dcdBatchPanelDDG(fecha, dcdDdg, loteriasSel); // V46.9.172 (pedido de Leo)
 
+                html += '<div id="ngpExcGrpBox"></div>'; // V46.9.312: grupos muy excedidos (se llena al terminar el cálculo)
                 // ── SECCIÓN: TOP COINCIDENCIAS ENTRE LOTERÍAS ──
                 if (conCoinc.length > 0) {
                     html += '<div style="background:linear-gradient(135deg,#003322,#001f1a);border:2px solid #00ffcc;border-radius:14px;padding:14px;margin-bottom:14px;">';
@@ -80461,6 +80509,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
                 try { html += '<div id="ngpContagioWrap">' + _ngpContagioHTML() + '</div>'; } catch (eCg2) { console.error('[NGP-CONTAGIO]', eCg2); }
 
                 out.innerHTML = html;
+                setTimeout(function() { try { _ngpExcGrpRender(); } catch (eEG) {} }, 30); // V46.9.312
             }, 50);
         }
 
@@ -80862,7 +80911,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r244 · v46.9.311</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r245 · v46.9.312</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {
