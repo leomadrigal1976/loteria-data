@@ -37325,6 +37325,7 @@ function senalesDe(nn) {
                     }
                     h += '</div>';
                 });
+                try { h += _ngpObsHoraHTML(L, compacto); } catch (eHo) {} // V46.9.313
                 _NGP_OBS_MD.forEach(function(rl) {
                     if (rl.L !== L) return;
                     var hy = _ngpObsMDHoy(rl); if (!hy) return;
@@ -37368,6 +37369,7 @@ function senalesDe(nn) {
                 _NGP_OBS_PX.forEach(function(cf) { var st = _ngpObsPXStat(cf); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">' + (cf.tipo === 'vuelta' ? '🔁' : '🔗') + ' ' + cf.A + ' → ' + cf.B + ' (' + _ngpObsTipoTxt(cf.tipo) + ', siguiente sorteo)</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">' + cel(st.y12) + '</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; });
                 _NGP_OBS_MD.forEach(function(rl) { var st = _ngpObsMDStat(rl); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">🎯 ' + rl.L + ' ' + rl.n + ' → ' + rl.obj.join('/') + ' (' + rl.et + ', resto del día)</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">—</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; });
                 try { var _s50 = _ngpVib50Stat(); var c50 = function(o) { if (!o || !o.ev) return '—'; var i = o.e > 0 ? o.h / o.e : 0; return o.h + ' salidas en ' + o.ev + ' casos · azar ' + o.e.toFixed(1) + ' · <b style="color:' + (i >= 1.3 ? '#4ade80' : i >= 1 ? '#fde68a' : '#fca5a5') + ';">×' + i.toFixed(2) + '</b>'; }; h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">🔥 Vibración sobre 50 %: sus pendientes en el resto del día (desde ' + _ngpObsFD(_NGP_V50_DESDE) + ')</td><td style="padding:3px;">' + c50(_s50.all) + '</td><td style="padding:3px;">—</td><td style="padding:3px;">' + c50(_s50.live) + '</td></tr>'; } catch (e50) {} // V46.9.311
+                _NGP_OBS_HORA.forEach(function(rl) { var st = _ngpObsHoraStat(rl); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">⏰ Hora cerrada: ' + rl.L + ' ' + _ngpObsH12(rl.hora) + ' → ' + rl.n + ' (desde ' + _ngpObsFD(rl.desde) + ')</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">—</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; }); // V46.9.313
                 _NGP_TRI.forEach(function(L3) { var st = _ngpTriStat(L3); var o2 = _NGP_TRI.filter(function(x) { return x !== L3; }).join(' + '); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">📐 Triángulo: ' + o2 + ' → ' + L3 + ' (grupo en el siguiente sorteo, desde ' + _ngpObsFD(_NGP_TRI_DESDE) + ')</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">' + cel(st.y12) + '</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; }); // V46.9.307
                 _NGP_OBS_GF.forEach(function(rl) { var st = _ngpObsGFStat(rl); var c2 = function(o) { if (!o || !o.c) return '—'; var i = o.e > 0 ? o.h / o.e : 0; return o.h + ' salidas en ' + o.c + ' sorteos · azar ' + o.e.toFixed(1) + (o.e > 0 ? ' · <b style="color:' + (i >= 1.3 ? '#4ade80' : i >= 1 ? '#fde68a' : '#fca5a5') + ';">×' + i.toFixed(2) + '</b>' : ''); }; h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">📅 ' + rl.g + ' en fecha ' + String(rl.dia).padStart(2, '0') + ' (todas las loterías, desde ' + _ngpObsFD(rl.desde) + ')</td><td style="padding:3px;">' + c2(st.all) + '</td><td style="padding:3px;">—</td><td style="padding:3px;">' + c2(st.live) + '</td></tr>'; }); // V46.9.304
                 h += '</table><div style="font-size:8px;color:#94a3b8;margin-top:3px;">"Azar" = cuántas veces se habría dado mirando la misma lotería en otros días (7/14/21/28 días antes, mismo horario). ×1,00 = igual que el azar. Si con el tiempo se sostiene por encima, se valora darle puntos.</div>';
@@ -37855,6 +37857,45 @@ function senalesDe(nn) {
             var bx = document.querySelectorAll('[id="ngpExcGrpBox"]'); if (!bx.length) return;
             var h = ''; try { h = _ngpExcGrpHTML(); } catch (e) { console.error('[EXCGRP]', e); }
             bx.forEach(function(b) { b.innerHTML = h; });
+        }
+        // ═══ V46.9.313 (pedido de Leo): "HORA CERRADA" en observación ═══
+        var _NGP_OBS_HORA = [{ L: 'Anguila', hora: '09:55', n: '09', desde: '2026-12-04' }];
+        function _ngpObsHoraStat(rl) {
+            var F = window._ngpFiltro, key = rl.L + '|' + rl.hora + '|' + _ngpDV() + '|' + F.hoyStr;
+            window._ngpObsHoraC = window._ngpObsHoraC || {};
+            if (window._ngpObsHoraC[key]) return window._ngpObsHoraC[key];
+            var S = _ngpObsSerie(rl.L), otros = 0, otrosN = 0, out = { all: { h: 0, e: 0, c: 0 }, live: { h: 0, e: 0, c: 0 }, ult: [] };
+            S.forEach(function(s) { if (s.time !== rl.hora) { otros++; if (s.n === rl.n) otrosN++; } });
+            var p = otros ? otrosN / otros : 0.01;
+            S.forEach(function(s) {
+                if (s.time !== rl.hora || s.date >= F.hoyStr) return;
+                var hit = s.n === rl.n ? 1 : 0;
+                [out.all].concat(s.date >= rl.desde ? [out.live] : []).forEach(function(o) { o.c++; o.h += hit; o.e += p; });
+                if (hit) out.ult.push(s.date);
+            });
+            window._ngpObsHoraC[key] = out;
+            return out;
+        }
+        function _ngpObsHoraHTML(L, compacto) {
+            var F = window._ngpFiltro, h = '';
+            _NGP_OBS_HORA.forEach(function(rl) {
+                if (rl.L !== L) return;
+                var hoyS = _ngpObsSerie(L).filter(function(s) { return s.date === F.hoyStr && s.time === rl.hora; })[0] || null;
+                var rest = []; try { rest = _ngpMDRestantes(L); } catch (e) {}
+                var hFmt = _ngpObsH12(rl.hora);
+                if (!hoyS && rest.indexOf(hFmt) < 0) return; // hoy no se juega o ya pasó sin captura
+                var st = _ngpObsHoraStat(rl);
+                h += '<div style="background:linear-gradient(135deg,#1e3a8a,#312e81);border:2px solid #93c5fd;border-radius:10px;padding:' + (compacto ? '5px 10px' : '7px 11px') + ';margin-bottom:8px;color:#dbeafe;">';
+                h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:' + (compacto ? 12 : 13) + 'px;font-weight:bold;color:#fff;">⏰ HORA CERRADA — ' + L.toUpperCase() + ' ' + hFmt + ' → ' + rl.n + '</span><span style="font-size:8px;font-weight:bold;background:rgba(250,204,21,0.15);border:1px solid #facc15;border-radius:4px;padding:1px 6px;color:#fde047;">EN OBSERVACIÓN · SIN PUNTOS</span></div>';
+                if (hoyS) h += '<div style="font-size:11px;margin-top:4px;">Hoy a las ' + hFmt + ': ' + (hoyS.n === rl.n ? '<span style="background:#16a34a;border:1.5px solid #86efac;border-radius:5px;padding:0 7px;font-weight:bold;color:#fff;">✅ ¡SE DIO! salió el ' + rl.n + '</span>' : '<span style="background:rgba(148,163,184,0.2);border:1px solid #94a3b8;border-radius:5px;padding:0 7px;">❌ salió el ' + hoyS.n + '</span>') + '</div>';
+                else h += '<div style="font-size:11px;margin-top:4px;">En el sorteo de las <b style="color:#fff;">' + hFmt + '</b> vigilá el <b style="font-family:monospace;font-size:17px;color:#fff;background:rgba(0,0,0,0.3);border:1px solid #93c5fd;border-radius:5px;padding:0 7px;">' + rl.n + '</b> (la hora cerrada del sorteo).</div>';
+                if (!compacto) {
+                    h += '<div style="font-size:10px;color:#bfdbfe;">📊 Historial: ' + st.all.h + ' de ' + st.all.c + ' sorteos de las ' + hFmt + ' (lo normal ~' + st.all.e.toFixed(1) + (st.all.e > 0 ? ', ×' + (st.all.h / st.all.e).toFixed(2) : '') + ')' + (st.ult.length ? ' · últimas: ' + st.ult.slice(-4).map(_ngpObsFD).join(', ') : '') + '</div>';
+                    h += '<div style="font-size:10px;color:#fef3c7;">👀 Seguimiento desde ' + _ngpObsFD(rl.desde) + ': ' + (st.live.c ? st.live.h + ' de ' + st.live.c + ' (lo normal ~' + st.live.e.toFixed(1) + ')' : 'todavía sin casos') + '</div>';
+                }
+                h += '</div>';
+            });
+            return h;
         }
         function _ngpMDGlobalHTML() {
             try {
@@ -80911,7 +80952,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r245 · v46.9.312</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r246 · v46.9.313</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {
