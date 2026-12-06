@@ -4507,7 +4507,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 </head>
 <body>
     <div class="container">
-        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.315</span></h1>
+        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.316</span></h1>
         
         <button id="tabMgrBtn" onclick="tabMgrOpen()">
             &#9881;&#65039; Administrar Pesta&#241;as
@@ -9235,7 +9235,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 
         <!-- ═══ V46.9.31: PESTAÑA DON JORGE — Decenas y Terminaciones ═══ -->
         <div id="don_jorge" class="content">
-            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.315</span></h2>
+            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.316</span></h2>
             <div style="background:linear-gradient(135deg,#042f2e,#065f46);border:1px solid rgba(45,212,191,0.4);border-radius:12px;padding:14px;margin-bottom:16px;color:#ccfbf1;font-size:12px;line-height:1.6;">
                 Analiza qué <strong>decena</strong> (primer dígito) y qué <strong>terminación</strong> (segundo dígito) están más rezagadas o más "pegadas". Para la <strong>🎰 Tómbola Tica</strong>, combina Tica + Megareventados + Monazos como una sola fuente (salen de las mismas tómbolas): cada momento de sorteo (mediodía, tarde, noche) es un evento, y una decena/terminación cuenta como salida si apareció en cualquiera de las tres. Para los Monazos de 3 dígitos se toman los <strong>dos primeros</strong> (325 → decena 3, terminación 2). <strong>Importante:</strong> los martes, viernes y domingo, la Tica de las 7:30 PM sale de otras tómbolas, así que ese número de Tica se excluye (pero Mega y Monazos de esa noche sí cuentan). Para <strong>Nicaragua</strong>, el sorteo de los <strong>martes 6:00 PM</strong> se excluye <strong>solo a partir del 15-06-2026</strong>, porque desde esa fecha lo realizan con otra tómbola (los martes 6:00 PM anteriores al 15-06-2026 sí cuentan, igual que los demás sorteos del martes). El <strong>rango</strong> define desde cuándo se considera pendiente; las <strong>estadísticas</strong> usan todo el historial.
             </div>
@@ -17232,7 +17232,7 @@ ${groups.map((g,i)=>`
         // nuevo de SISTEMA.html; si lo hay, lee el archivo por la API (sin caché),
         // compara la versión y, si es más nueva, recarga solo con un ?v= que salta
         // todas las cachés. Con archivo local (file://) no hace nada.
-        var _NGP_VERSION = 'v46.9.315';
+        var _NGP_VERSION = 'v46.9.316';
         function _ngpVerNum(v) { var m = /v(\d+)\.(\d+)\.(\d+)/.exec(v || ''); return m ? (parseInt(m[1], 10) * 1000000 + parseInt(m[2], 10) * 10000 + parseInt(m[3], 10)) : 0; }
         function _ngpAutoActualizar() {
             try {
@@ -39260,6 +39260,16 @@ function senalesDe(nn) {
                 var numC = function(n, extra) { return '<span style="display:inline-block;font-family:monospace;font-size:15px;font-weight:bold;color:#fff;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.35);border-radius:5px;padding:0 6px;margin:1px 3px 1px 0;">' + n + (extra || '') + '</span>'; };
                 var refTxt = (cfg.lot === '__TODAS__' ? 'todas las loterías' : cfg.lot) + (cfg.hora ? ' · ' + (function() { try { return convertTo12Hour(cfg.hora); } catch (e) { return cfg.hora; } })() : '');
                 var h = '<div style="font-size:12px;font-weight:bold;color:#fef08a;margin-bottom:6px;">🎯 Estimación para el sorteo del ' + fTxt(dF) + ' ' + dF.getFullYear() + ' · vibraciones de ' + _nA + ' día(s) antes y ' + _nD + ' después · referencia histórica: ' + refTxt + '</div>';
+                // V46.9.316 (reporte de Leo): huella para comparar entre computadoras
+                try {
+                    var _ultR = null; (capturedResults || []).forEach(function(r) { if (r && r.date) { var k9 = r.date + ' ' + ('' + (r.time || '')).substring(0, 5); if (!_ultR || k9 > _ultR.k) _ultR = { k: k9, r: r }; } });
+                    var _ptDef = { grupo: 2, decena: 1, familia: 2, vibDia: 3, vibAdel: 2, vibOtra: 1, repVib: 1, cruce: 3, sem: 1, d20: 1, nav: 1, vibMes: 2 };
+                    var _ptCamb = Object.keys(_ptDef).filter(function(k9) { return PT[k9] !== _ptDef[k9]; });
+                    var _esStd = (cfg.lot === 'Tica' && !cfg.hora && _nA === 3 && _nD === 5 && !_ptCamb.length);
+                    h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;background:rgba(0,0,0,0.3);border:1px dashed ' + (_esStd ? '#4ade80' : '#facc15') + ';border-radius:7px;padding:4px 9px;margin-bottom:7px;font-size:10px;color:#e2e8f0;">';
+                    h += '<span>🧾 <b>Huella de este cálculo</b>: <b>' + (capturedResults || []).length.toLocaleString() + '</b> registros' + (_ultR ? ' · último dato ' + _ultR.r.date.split('-').reverse().join('/') + ' ' + _ultR.k.slice(11) + ' ' + _ultR.r.lottery : '') + ' · referencia <b>' + (cfg.lot === '__TODAS__' ? 'todas' : cfg.lot) + '</b> · horario <b>' + (cfg.hora ? refTxt.split(' · ')[1] || cfg.hora : 'todos') + '</b> · vibraciones <b>' + _nA + ' antes / ' + _nD + ' después</b> · puntos <b>' + (_ptCamb.length ? 'personalizados (' + _ptCamb.join(', ') + ')' : 'estándar') + '</b>' + (_esStd ? ' <span style="color:#4ade80;">✓ configuración estándar</span>' : ' <span style="color:#fde68a;">⚠ distinta a la estándar</span>') + '</span>';
+                    h += '<button onclick="try{localStorage.removeItem(\'ngpNavCfg\');localStorage.removeItem(\'ngpNavPT\');}catch(e){};_ngpNavRender()" title="Tica · todos los horarios · 3 días antes y 5 después · puntos por defecto (la fecha vuelve al 20/12)" style="font-size:10px;padding:2px 8px;border-radius:5px;cursor:pointer;">↺ Configuración estándar</button></div>';
+                } catch (eHu) {}
                 // bloque 1: lo que dice la fecha
                 h += '<div style="display:flex;gap:8px;flex-wrap:wrap;">';
                 h += '<div style="flex:1;min-width:260px;background:rgba(0,0,0,0.3);border:1px solid #38bdf8;border-radius:8px;padding:6px 9px;font-size:10px;color:#e0f2fe;"><b style="color:#7dd3fc;">📅 La fecha ' + dd + '</b><br>Grupo de la fecha: <b style="color:#fff;">' + (gFecha || '—') + '</b> → ' + (gFecha ? NUMBER_GROUPS[gFecha].map(function(x) { return numC(x); }).join('') : '') + '<br>Decena ' + dd[0] + 'x → ' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function(x) { return numC(dd[0] + x); }).join('') + '<br>Familia del ' + dd + ' (vuelta y la directa ' + mas1 + '): ' + Object.keys(famFecha).sort().map(function(x) { return numC(x); }).join('') + '</div>';
