@@ -4507,7 +4507,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 </head>
 <body>
     <div class="container">
-        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.313</span></h1>
+        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.314</span></h1>
         
         <button id="tabMgrBtn" onclick="tabMgrOpen()">
             &#9881;&#65039; Administrar Pesta&#241;as
@@ -9235,7 +9235,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 
         <!-- ═══ V46.9.31: PESTAÑA DON JORGE — Decenas y Terminaciones ═══ -->
         <div id="don_jorge" class="content">
-            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.313</span></h2>
+            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.314</span></h2>
             <div style="background:linear-gradient(135deg,#042f2e,#065f46);border:1px solid rgba(45,212,191,0.4);border-radius:12px;padding:14px;margin-bottom:16px;color:#ccfbf1;font-size:12px;line-height:1.6;">
                 Analiza qué <strong>decena</strong> (primer dígito) y qué <strong>terminación</strong> (segundo dígito) están más rezagadas o más "pegadas". Para la <strong>🎰 Tómbola Tica</strong>, combina Tica + Megareventados + Monazos como una sola fuente (salen de las mismas tómbolas): cada momento de sorteo (mediodía, tarde, noche) es un evento, y una decena/terminación cuenta como salida si apareció en cualquiera de las tres. Para los Monazos de 3 dígitos se toman los <strong>dos primeros</strong> (325 → decena 3, terminación 2). <strong>Importante:</strong> los martes, viernes y domingo, la Tica de las 7:30 PM sale de otras tómbolas, así que ese número de Tica se excluye (pero Mega y Monazos de esa noche sí cuentan). Para <strong>Nicaragua</strong>, el sorteo de los <strong>martes 6:00 PM</strong> se excluye <strong>solo a partir del 15-06-2026</strong>, porque desde esa fecha lo realizan con otra tómbola (los martes 6:00 PM anteriores al 15-06-2026 sí cuentan, igual que los demás sorteos del martes). El <strong>rango</strong> define desde cuándo se considera pendiente; las <strong>estadísticas</strong> usan todo el historial.
             </div>
@@ -17232,7 +17232,7 @@ ${groups.map((g,i)=>`
         // nuevo de SISTEMA.html; si lo hay, lee el archivo por la API (sin caché),
         // compara la versión y, si es más nueva, recarga solo con un ?v= que salta
         // todas las cachés. Con archivo local (file://) no hace nada.
-        var _NGP_VERSION = 'v46.9.313';
+        var _NGP_VERSION = 'v46.9.314';
         function _ngpVerNum(v) { var m = /v(\d+)\.(\d+)\.(\d+)/.exec(v || ''); return m ? (parseInt(m[1], 10) * 1000000 + parseInt(m[2], 10) * 10000 + parseInt(m[3], 10)) : 0; }
         function _ngpAutoActualizar() {
             try {
@@ -38949,6 +38949,75 @@ function senalesDe(nn) {
             });
             return h;
         }
+        // ═══ V46.9.314 (pedido de Leo): TOP 5 ALTERNATIVO con +4 a una línea de vibración ═══
+        var _NGP_VIBSIM_PTS = 4;
+        function _ngpVibSimLinea(off) {
+            var F = window._ngpFiltro;
+            var L6 = [F.vibHoy, F.vibManana, F.vibPasado, F.vibPasado2, F.vibPasado3, F.vibPasado4];
+            var et = ['HOY', 'MAÑANA', 'PASADO MAÑANA', 'EN 3 DÍAS', 'EN 4 DÍAS', 'EN 5 DÍAS'][off];
+            return { set: L6[off] || {}, et: et };
+        }
+        function _ngpVibSim(off) {
+            var ps = document.querySelectorAll('[id="ngpVibSimPanel"]');
+            if (!ps.length) return;
+            var abierto = ps[0].getAttribute('data-off');
+            if (abierto === String(off) && ps[0].innerHTML) { ps.forEach(function(p) { p.innerHTML = ''; p.setAttribute('data-off', ''); }); return; }
+            var h = '';
+            try { h = _ngpVibSimHTML(off); } catch (e) { console.error('[VIBSIM]', e); }
+            ps.forEach(function(p) { p.innerHTML = h; p.setAttribute('data-off', String(off)); });
+            try { var v = null; ps.forEach(function(p) { if (!v && p.offsetParent !== null) v = p; }); if (v) v.scrollIntoView({ behavior: 'auto', block: 'start' }); } catch (e2) {}
+        }
+        function _ngpVibSimHTML(off) {
+            var F = window._ngpFiltro; if (!F) return '';
+            var LN = _ngpVibSimLinea(off), SET = LN.set, P = _NGP_VIBSIM_PTS;
+            var nums = Object.keys(SET).sort();
+            var dV = new Date(F.hoyStr + 'T12:00:00'); dV.setDate(dV.getDate() + off);
+            var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+            var salHoy = {}; (F.serie || []).forEach(function(s) { if (s.date === F.hoyStr) (salHoy[s.lot] = salHoy[s.lot] || {})[s.n] = 1; });
+            try { _ngpFlotScores((F.lotsActivas || [])[0] || ''); } catch (e0) {}
+            var rc = (window._ngpResumenUltimo || {}).rc || {}, topNorm = {};
+            var topObj = {};
+            (rc.ranking || []).forEach(function(r) { topNorm[r.lot] = (r.top || []).map(function(x) { return x.num; }); topObj[r.lot] = r.top || []; });
+            var filas = [], global = [];
+            (F.lotsActivas || []).forEach(function(L) {
+                var rest = _ngpVibRestDe(L); if (!rest.length) return;
+                var sc = _ngpFlotScores(L) || {}, ya = salHoy[L] || {};
+                // el TOP 5 normal + los números de la vibración con +4 (los demás ya estaban por debajo del TOP 5)
+                var arr = [], visto = {};
+                (topObj[L] || []).forEach(function(x, i) { var ex = (SET[x.num] && !ya[x.num]) ? P : 0; visto[x.num] = 1; arr.push({ n: x.num, b: x.score, a: x.score + ex, v: ex > 0, o: i }); });
+                nums.forEach(function(n) { if (visto[n] || ya[n]) return; var b = sc[n] ? sc[n].score : 0; arr.push({ n: n, b: b, a: b + P, v: true, o: 99 }); });
+                arr.sort(function(x, y) { return (y.a - x.a) || (x.o - y.o) || (y.b - x.b); });
+                var top = arr.slice(0, 5), norm = topNorm[L] || [];
+                filas.push({ L: L, prox: rest[0], top: top, norm: norm, mejor: top.length ? top[0].a : 0 });
+                arr.filter(function(x) { return x.v; }).forEach(function(x) { global.push({ L: L, prox: rest[0], n: x.n, a: x.a, b: x.b }); });
+            });
+            filas.sort(function(x, y) { return y.mejor - x.mejor; });
+            global.sort(function(x, y) { return y.a - x.a; });
+            var h = '<div style="background:linear-gradient(135deg,#042f2e,#1e1b4b);border:2px solid #2dd4bf;border-radius:11px;padding:9px 12px;margin:-4px 0 10px;color:#ccfbf1;">';
+            h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:13px;font-weight:bold;color:#fff;">🎯 TOP 5 ALTERNATIVO — vibración de ' + LN.et + ' (' + DIAS[dV.getDay()] + ' ' + dV.getDate() + ') con +' + P + '</span><button onclick="_ngpVibSim(' + off + ')" style="background:rgba(0,0,0,0.3);border:1px solid #5eead4;color:#ccfbf1;border-radius:6px;padding:2px 10px;font-size:10px;cursor:pointer;">✕ Cerrar</button></div>';
+            h += '<div style="font-size:10px;color:#99f6e4;margin:3px 0 7px;">Mismas señales del DDG + <b>' + P + ' puntos</b> a los números de esta vibración que aún no salieron hoy en cada lotería (' + nums.join(' · ') + '). <b>Es solo una simulación: el TOP 5 normal de las tarjetas no cambia.</b> Naranja = recibió +' + P + ' · ★ = no estaba en el TOP 5 normal.</div>';
+            if (global.length) {
+                h += '<div style="font-size:11px;font-weight:bold;color:#fde68a;margin-bottom:4px;">🏆 Las 10 mejores jugadas de esta vibración (todas las loterías):</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">';
+                global.slice(0, 10).forEach(function(x, i) { h += '<span style="display:inline-flex;flex-direction:column;align-items:center;background:rgba(251,146,60,0.18);border:1.5px solid #fb923c;border-radius:7px;padding:2px 8px;line-height:1.15;"><b style="font-family:monospace;font-size:17px;color:#fff;">' + x.n + '</b><small style="font-size:9px;color:#fed7aa;">' + x.L + ' ' + x.prox + '</small><small style="font-size:9px;color:#fde68a;">' + x.b + ' + ' + P + ' = ' + x.a + ' señ.</small></span>'; });
+                h += '</div>';
+            }
+            h += '<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;">';
+            filas.forEach(function(f) {
+                h += '<div style="font-size:11px;"><b style="color:#fff;">' + f.L + '</b><br><span style="font-size:9px;color:#99f6e4;">próx. ' + f.prox + '</span></div><div style="display:flex;flex-wrap:wrap;gap:4px;">';
+                f.top.forEach(function(x) {
+                    var nuevo = x.v && f.norm.indexOf(x.n) < 0;
+                    h += '<span title="' + x.n + ': ' + x.b + ' señales del sistema' + (x.v ? ' + ' + P + ' por la vibración' : '') + (nuevo ? ' · no estaba en el TOP 5 normal' : '') + '" style="display:inline-flex;flex-direction:column;align-items:center;min-width:46px;background:' + (x.v ? 'rgba(251,146,60,0.2)' : 'rgba(255,255,255,0.05)') + ';border:1.5px solid ' + (x.v ? '#fb923c' : 'rgba(94,234,212,0.4)') + ';border-radius:6px;padding:1px 6px;line-height:1.1;cursor:help;"><b style="font-family:monospace;font-size:15px;color:#fff;">' + x.n + (nuevo ? '<sup style="color:#facc15;font-size:9px;">★</sup>' : '') + '</b><small style="font-size:8px;color:' + (x.v ? '#fed7aa' : '#99f6e4') + ';">' + x.a + ' señ.' + (x.v ? ' (+' + P + ')' : '') + '</small></span>';
+                });
+                var salen = f.norm.filter(function(n) { return !f.top.some(function(x) { return x.n === n; }); });
+                if (salen.length) h += '<span style="font-size:9px;color:#94a3b8;align-self:center;">sale del TOP 5: ' + salen.join(', ') + '</span>';
+                h += '</div>';
+            });
+            h += '</div>';
+            if (!filas.length) h += '<div style="font-size:11px;color:#cbd5e1;">Hoy ya no quedan sorteos por jugar.</div>';
+            h += '<div style="font-size:9px;color:#94a3b8;margin-top:6px;">Recordá: en el historial la vibración sale como el azar; este cálculo sirve para ver qué cambiaría si le das más peso en un día en que sobresale.</div>';
+            h += '</div>';
+            return h;
+        }
         function _ngpMDGlobalHTML() {
             try {
                 var out = '';
@@ -41478,6 +41547,7 @@ function senalesDe(nn) {
                             html += '<span class="ngp-vib-n" data-n="' + vk + '" style="font-family:monospace;font-size:18px;font-weight:bold;color:#fff;background:rgba(249,115,22,0.25);border:1px solid #fdba74;border-radius:6px;padding:3px 10px;cursor:pointer;position:relative;display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;">' + vk + _ngpVibChipExtra(vk, true) + '</span>';
                         }
                     });
+                    html += '<button class="ngp-vibsim-btn" onclick="_ngpVibSim(0)" title="Arma un TOP 5 alternativo por lotería sumando +4 a los números de esta vibración (el TOP 5 normal no cambia)" style="background:linear-gradient(135deg,#0f766e,#14b8a6);border:1.5px solid #99f6e4;color:#fff;border-radius:7px;padding:3px 10px;font-size:10px;font-weight:bold;cursor:pointer;white-space:nowrap;">🎯 Calcular con esta vibración (+4)</button>'; // V46.9.314
                     try {
                         var _vhNums = Object.keys(_vhSal).sort(), _vhPend = _vibKeys.filter(function(k9) { return !_vhSal[k9]; });
                         if (_vhTot) {
@@ -41504,6 +41574,7 @@ function senalesDe(nn) {
                                 if (_salM[vk2] && _salM[vk2].length) { html += _vibChipSal(vk2, _salM[vk2], 15); return; }
                                 html += '<span class="ngp-vib-n" data-n="' + vk2 + '" style="font-family:monospace;font-size:15px;font-weight:bold;color:#fecdd3;background:rgba(244,63,94,0.15);border:1px dashed #fb7185;border-radius:6px;padding:2px 8px;cursor:pointer;position:relative;display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;">' + vk2 + _ngpVibChipExtra(vk2, true) + '</span>';
                             });
+                            html += '<button class="ngp-vibsim-btn" onclick="_ngpVibSim(1)" title="Arma un TOP 5 alternativo por lotería sumando +4 a los números de esta vibración (el TOP 5 normal no cambia)" style="background:linear-gradient(135deg,#0f766e,#14b8a6);border:1.5px solid #99f6e4;color:#fff;border-radius:7px;padding:3px 10px;font-size:10px;font-weight:bold;cursor:pointer;white-space:nowrap;">🎯 Calcular con esta vibración (+4)</button>'; // V46.9.314
                             // V46.9.224 (corrección de Leo): la alerta de MAÑANA va EN ESTE renglón
                             try {
                                 var vaB = (F.vibAdelanto) ? F.vibAdelanto() : null;
@@ -41528,6 +41599,7 @@ function senalesDe(nn) {
                                         if (_salP[vk3] && _salP[vk3].length) { html += _vibChipSal(vk3, _salP[vk3], 13); return; }
                                         html += '<span class="ngp-vib-n" data-n="' + vk3 + '" style="font-family:monospace;font-size:13px;font-weight:bold;color:#ddd6fe;background:rgba(139,92,246,0.10);border:1px dotted #a78bfa;border-radius:6px;padding:2px 7px;cursor:pointer;opacity:0.85;position:relative;display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;">' + vk3 + _ngpVibChipExtra(vk3, true) + '</span>';
                                     });
+                                    html += '<button class="ngp-vibsim-btn" onclick="_ngpVibSim(2)" title="Arma un TOP 5 alternativo por lotería sumando +4 a los números de esta vibración (el TOP 5 normal no cambia)" style="background:linear-gradient(135deg,#0f766e,#14b8a6);border:1.5px solid #99f6e4;color:#fff;border-radius:7px;padding:3px 10px;font-size:10px;font-weight:bold;cursor:pointer;white-space:nowrap;">🎯 Calcular con esta vibración (+4)</button>'; // V46.9.314
                                     // V46.9.223 (pedido de Leo): ahora es señal — alerta si se adelanta (3+ salidas)
                                     var vpB = (F.vibAdelantoPas) ? F.vibAdelantoPas() : null;
                                     if (vpB && vpB.activa) {
@@ -41551,6 +41623,7 @@ function senalesDe(nn) {
                                         if (_sal4[vk4]) { html += _vibChipSal(vk4, _sal4[vk4], 13); return; }
                                         html += '<span class="ngp-vib-n" data-n="' + vk4 + '" style="font-family:monospace;font-size:13px;font-weight:bold;color:#cbd5e1;background:rgba(148,163,184,0.10);border:1px dotted #94a3b8;border-radius:6px;padding:2px 7px;cursor:pointer;opacity:0.85;position:relative;display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;">' + vk4 + _ngpVibChipExtra(vk4, true) + '</span>';
                                     });
+                                    html += '<button class="ngp-vibsim-btn" onclick="_ngpVibSim(3)" title="Arma un TOP 5 alternativo por lotería sumando +4 a los números de esta vibración (el TOP 5 normal no cambia)" style="background:linear-gradient(135deg,#0f766e,#14b8a6);border:1.5px solid #99f6e4;color:#fff;border-radius:7px;padding:3px 10px;font-size:10px;font-weight:bold;cursor:pointer;white-space:nowrap;">🎯 Calcular con esta vibración (+4)</button>'; // V46.9.314
                                     html += '<span style="font-size:9px;font-weight:bold;color:#94a3b8;background:rgba(148,163,184,0.10);border:1px dotted #94a3b8;border-radius:5px;padding:2px 7px;">ℹ️ solo informativa (no suma señal)</span>';
                                 }
                             } catch (eVb4) {}
@@ -41569,6 +41642,7 @@ function senalesDe(nn) {
                                         if (salz[vz]) { html += _vibChipSal(vz, salz[vz], 13); return; }
                                         html += '<span class="ngp-vib-n" data-n="' + vz + '" style="font-family:monospace;font-size:13px;font-weight:bold;color:#cbd5e1;background:rgba(148,163,184,0.10);border:1px dotted #94a3b8;border-radius:6px;padding:2px 7px;cursor:pointer;opacity:0.85;position:relative;display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;">' + vz + _ngpVibChipExtra(vz, true) + '</span>';
                                     });
+                                    html += '<button class="ngp-vibsim-btn" onclick="_ngpVibSim(' + pz[0] + ')" title="Arma un TOP 5 alternativo por lotería sumando +4 a los números de esta vibración (el TOP 5 normal no cambia)" style="background:linear-gradient(135deg,#0f766e,#14b8a6);border:1.5px solid #99f6e4;color:#fff;border-radius:7px;padding:3px 10px;font-size:10px;font-weight:bold;cursor:pointer;white-space:nowrap;">🎯 Calcular con esta vibración (+4)</button>'; // V46.9.314
                                     html += '<span style="font-size:9px;font-weight:bold;color:#94a3b8;background:rgba(148,163,184,0.10);border:1px dotted #94a3b8;border-radius:5px;padding:2px 7px;">ℹ️ solo informativa (no suma señal)</span>';
                                 } catch (eVbz) {}
                             });
@@ -41650,6 +41724,7 @@ function senalesDe(nn) {
                         }
                     } catch (eVb2) {}
                     html += '</div>';
+                    html += '<div id="ngpVibSimPanel" data-off=""></div>'; // V46.9.314
                     try { html += _ngpVibRepHTML(); } catch (eVR) {} // V46.9.310: desplegable de repetición
                 }
             } catch (eVib) {}
