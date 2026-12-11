@@ -37046,7 +37046,7 @@ function senalesDe(nn) {
             var st = _ngpMDStat(L, d3);
             return (st && st.c >= 50 && st.idx >= 1.4 && st.z >= 2) ? st : null;
         }
-        function _ngpMDRestantes(L) {
+        function _ngpMDRestantes(L, raw) { // V46.9.320: raw = horas en 24 h
             try {
                 var F = window._ngpFiltro, tsP = null;
                 for (var i = 0; i < LOTTERIES.length; i++) { if (LOTTERIES[i].name === L) { tsP = LOTTERIES[i].times || []; break; } }
@@ -37065,7 +37065,7 @@ function senalesDe(nn) {
                     if (capt[hh]) return false;
                     var pp = hh.split(':'), hm = parseInt(pp[0], 10) * 60 + parseInt(pp[1], 10);
                     return !esHoy || hm >= nowMin - 45;
-                }).map(function(hh) { try { return (typeof convertTo12Hour === 'function') ? convertTo12Hour(hh) : hh; } catch (e) { return hh; } });
+                }).map(function(hh) { if (raw) return hh; try { return (typeof convertTo12Hour === 'function') ? convertTo12Hour(hh) : hh; } catch (e) { return hh; } });
             } catch (e) { return []; }
         }
         function _ngpMDAlertaHTML(L, compacto) {
@@ -37953,10 +37953,7 @@ function senalesDe(nn) {
                 var rest = _ngpVibRestDe(L); if (!rest.length) return;
                 var sc = _ngpFlotScores(L) || {}, ya = salHoy[L] || {};
                 // el TOP 5 normal + los números de la vibración con +4 (los demás ya estaban por debajo del TOP 5)
-                var arr = [], visto = {};
-                (topObj[L] || []).forEach(function(x, i) { var ex = (SET[x.num] && !ya[x.num]) ? P : 0; visto[x.num] = 1; arr.push({ n: x.num, b: x.score, a: x.score + ex, v: ex > 0, o: i }); });
-                nums.forEach(function(n) { if (visto[n] || ya[n]) return; var b = sc[n] ? sc[n].score : 0; arr.push({ n: n, b: b, a: b + P, v: true, o: 99 }); });
-                arr.sort(function(x, y) { return (y.a - x.a) || (x.o - y.o) || (y.b - x.b); });
+                var arr = _ngpVibAltArr(L, SET, topObj[L], sc, ya, P); // V46.9.320: misma regla que el auditor
                 var top = arr.slice(0, 5), norm = topNorm[L] || [];
                 filas.push({ L: L, prox: rest[0], top: top, norm: norm, mejor: top.length ? top[0].a : 0 });
                 arr.filter(function(x) { return x.v; }).forEach(function(x) { global.push({ L: L, prox: rest[0], n: x.n, a: x.a, b: x.b }); });
@@ -37965,7 +37962,7 @@ function senalesDe(nn) {
             global.sort(function(x, y) { return y.a - x.a; });
             var h = '<div style="background:linear-gradient(135deg,#042f2e,#1e1b4b);border:2px solid #2dd4bf;border-radius:11px;padding:9px 12px;margin:-4px 0 10px;color:#ccfbf1;">';
             h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:13px;font-weight:bold;color:#fff;">🎯 TOP 5 ALTERNATIVO — vibración de ' + LN.et + ' (' + DIAS[dV.getDay()] + ' ' + dV.getDate() + ') con +' + P + '</span><button onclick="_ngpVibSim(' + off + ')" style="background:rgba(0,0,0,0.3);border:1px solid #5eead4;color:#ccfbf1;border-radius:6px;padding:2px 10px;font-size:10px;cursor:pointer;">✕ Cerrar</button></div>';
-            h += '<div style="font-size:10px;color:#99f6e4;margin:3px 0 7px;">Mismas señales del DDG + <b>' + P + ' puntos</b> a los números de esta vibración que aún no salieron hoy en cada lotería (' + nums.join(' · ') + '). <b>Es solo una simulación: el TOP 5 normal de las tarjetas no cambia.</b> Naranja = recibió +' + P + ' · ★ = no estaba en el TOP 5 normal.</div>';
+            h += '<div style="font-size:10px;color:#99f6e4;margin:3px 0 7px;">Mismas señales del DDG + <b>' + P + ' puntos</b> a TODOS los números de esta vibración en cada lotería, también a los que ya salieron hoy ahí (pueden repetir, marcados 🔁) (' + nums.join(' · ') + '). <b>Es solo una simulación: el TOP 5 normal de las tarjetas no cambia.</b> Naranja = recibió +' + P + ' · ★ = no estaba en el TOP 5 normal.</div>';
             if (global.length) {
                 // V46.9.317 (pedido de Leo): una tarjeta por NÚMERO (sin repetir), con su mejor lotería y las demás donde rinde
                 var porNum = {}, ordenN = [];
@@ -37982,7 +37979,7 @@ function senalesDe(nn) {
                 h += '<div style="font-size:11px;"><b style="color:#fff;">' + f.L + '</b><br><span style="font-size:9px;color:#99f6e4;">próx. ' + f.prox + '</span></div><div style="display:flex;flex-wrap:wrap;gap:4px;">';
                 f.top.forEach(function(x) {
                     var nuevo = x.v && f.norm.indexOf(x.n) < 0;
-                    h += '<span title="' + x.n + ': ' + x.b + ' señales del sistema' + (x.v ? ' + ' + P + ' por la vibración' : '') + (nuevo ? ' · no estaba en el TOP 5 normal' : '') + '" style="display:inline-flex;flex-direction:column;align-items:center;min-width:46px;background:' + (x.v ? 'rgba(251,146,60,0.2)' : 'rgba(255,255,255,0.05)') + ';border:1.5px solid ' + (x.v ? '#fb923c' : 'rgba(94,234,212,0.4)') + ';border-radius:6px;padding:1px 6px;line-height:1.1;cursor:help;"><b style="font-family:monospace;font-size:15px;color:#fff;">' + x.n + (nuevo ? '<sup style="color:#facc15;font-size:9px;">★</sup>' : '') + '</b><small style="font-size:8px;color:' + (x.v ? '#fed7aa' : '#99f6e4') + ';">' + x.a + ' señ.' + (x.v ? ' (+' + P + ')' : '') + '</small></span>';
+                    h += '<span title="' + x.n + ': ' + x.b + ' señales del sistema' + (x.v ? ' + ' + P + ' por la vibración' : '') + (nuevo ? ' · no estaba en el TOP 5 normal' : '') + '" style="display:inline-flex;flex-direction:column;align-items:center;min-width:46px;background:' + (x.v ? 'rgba(251,146,60,0.2)' : 'rgba(255,255,255,0.05)') + ';border:1.5px solid ' + (x.v ? '#fb923c' : 'rgba(94,234,212,0.4)') + ';border-radius:6px;padding:1px 6px;line-height:1.1;cursor:help;"><b style="font-family:monospace;font-size:15px;color:#fff;">' + x.n + (nuevo ? '<sup style="color:#facc15;font-size:9px;">★</sup>' : '') + (x.rep ? '<sup style="font-size:8px;">🔁</sup>' : '') + '</b><small style="font-size:8px;color:' + (x.v ? '#fed7aa' : '#99f6e4') + ';">' + x.a + ' señ.' + (x.v ? ' (+' + P + ')' : '') + '</small></span>';
                 });
                 var salen = f.norm.filter(function(n) { return !f.top.some(function(x) { return x.n === n; }); });
                 if (salen.length) h += '<span style="font-size:9px;color:#94a3b8;align-self:center;">sale del TOP 5: ' + salen.join(', ') + '</span>';
@@ -37994,6 +37991,165 @@ function senalesDe(nn) {
             h += '</div>';
             return h;
         }
+        // ═══ V46.9.319 (pedido de Leo): VIBRACIÓN QUE MÁS PESA HOY ═══
+        function _ngpVibLider() {
+            var F = window._ngpFiltro; if (!F) return null;
+            var hoyS = (F.serie || []).filter(function(s) { return s.date === F.hoyStr && /^\d\d$/.test(s.n); });
+            var key = _ngpDV() + '|' + F.hoyStr + '|' + hoyS.length;
+            if (window._ngpVibLidC && window._ngpVibLidC.k === key) return window._ngpVibLidC.v;
+            var cnt = {}; hoyS.forEach(function(s) { cnt[s.n] = (cnt[s.n] || 0) + 1; });
+            var L6 = [F.vibHoy, F.vibManana, F.vibPasado, F.vibPasado2, F.vibPasado3, F.vibPasado4];
+            var ET = ['HOY', 'MAÑANA', 'PASADO MAÑANA', 'EN 3 DÍAS', 'EN 4 DÍAS', 'EN 5 DÍAS'];
+            var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+            var norm = 100 * (1 - Math.pow(0.99, hoyS.length)), lineas = [];
+            L6.forEach(function(S, off) {
+                var k = Object.keys(S || {}); if (!k.length) return;
+                var sal = k.filter(function(n) { return cnt[n]; }), vec = 0; sal.forEach(function(n) { vec += cnt[n]; });
+                var d = new Date(F.hoyStr + 'T12:00:00'); d.setDate(d.getDate() + off);
+                lineas.push({ off: off, et: ET[off], fe: DIAS[d.getDay()] + ' ' + d.getDate(), set: S, nums: k.sort(), sal: sal.length, tot: k.length, vec: vec, pct: 100 * sal.length / k.length });
+            });
+            if (!lineas.length || !hoyS.length) { window._ngpVibLidC = { k: key, v: null }; return null; }
+            lineas.sort(function(a, b) { return (b.pct - a.pct) || (b.vec - a.vec); });
+            var L0 = lineas[0];
+            var raro = null; try { raro = _ngpVibPctRaro(L0.off, hoyS.length, L0.pct); } catch (e) {}
+            var v = { lider: L0, segunda: lineas[1] || null, norm: norm, draws: hoyS.length, raro: raro, sobresale: (L0.pct >= norm * 1.3 && L0.sal >= 3), cnt: cnt };
+            window._ngpVibLidC = { k: key, v: v };
+            return v;
+        }
+        function _ngpVibLiderAlertaHTML(L) {
+            try {
+                var F = window._ngpFiltro, V = _ngpVibLider(); if (!V || !V.lider || !V.lider.sal) return '';
+                var rest = _ngpVibRestDe(L); if (!rest.length) return '';
+                var li = V.lider, sc = _ngpFlotScores(L) || {}, P = _NGP_VIBSIM_PTS;
+                var hoyL = {}, otras = {};
+                (F.serie || []).forEach(function(s) { if (s.date !== F.hoyStr || !li.set[s.n]) return; if (s.lot === L) hoyL[s.n] = 1; else (otras[s.n] = otras[s.n] || []).push(s.lot); });
+                var nums = li.nums.map(function(n) { var b = sc[n] ? sc[n].score : 0; return { n: n, b: b, a: b + P, aca: !!hoyL[n], otras: otras[n] || [] }; }).sort(function(x, y) { return (y.a - x.a) || (x.n < y.n ? -1 : 1); });
+                var col = V.sobresale ? '#facc15' : '#94a3b8';
+                var h = '<div style="background:linear-gradient(135deg,#422006,#1e1b4b);border:2px solid ' + col + ';border-radius:10px;padding:7px 11px;margin-bottom:8px;color:#fef9c3;">';
+                h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:13px;font-weight:bold;color:#fff;">⚖️ VIBRACIÓN QUE MÁS PESA HOY: ' + li.et + ' <span style="font-size:11px;color:#fde68a;">(' + li.fe + ')</span></span>';
+                h += '<span style="font-size:11px;"><b style="font-size:18px;color:' + col + ';">' + li.pct.toFixed(0) + '%</b> ' + li.sal + ' de ' + li.tot + ' · normal ~' + V.norm.toFixed(0) + '%' + (V.raro && V.raro.frac < 0.5 ? ' · pasa 1 de cada ' + Math.max(2, Math.round(1 / Math.max(V.raro.frac, 0.001))) + ' días' : '') + (V.sobresale ? ' · <b style="color:#facc15;">SOBRESALE</b>' : ' · <span style="color:#cbd5e1;">todavía no sobresale</span>') + (V.segunda ? ' · le sigue ' + V.segunda.et.toLowerCase() + ' ' + V.segunda.pct.toFixed(0) + '%' : '') + '</span></div>';
+                h += '<div style="font-size:10px;color:#fde68a;margin:4px 0 3px;">Sus números en <b style="color:#fff;">' + L + '</b> (próx. ' + rest[0] + '), ordenados por señales + ' + P + ' — 🔁 = ya salió acá hoy (puede repetir) · ✓ = salió hoy en otras:</div><div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">';
+                nums.forEach(function(x, i) {
+                    h += '<span title="' + x.n + ': ' + x.b + ' señales + ' + P + ' = ' + x.a + (x.aca ? ' · ya salió hoy acá' : '') + (x.otras.length ? ' · hoy salió en ' + x.otras.join(', ') : '') + '" style="display:inline-flex;flex-direction:column;align-items:center;min-width:42px;background:' + (i < 3 ? 'rgba(250,204,21,0.2)' : 'rgba(0,0,0,0.3)') + ';border:1px solid ' + (i < 3 ? '#facc15' : 'rgba(253,230,138,0.35)') + ';border-radius:6px;padding:1px 6px;line-height:1.1;cursor:help;"><b style="font-family:monospace;font-size:15px;color:#fff;">' + x.n + (x.aca ? '<sup style="font-size:8px;">🔁</sup>' : '') + (x.otras.length ? '<sup style="font-size:8px;color:#86efac;">✓</sup>' : '') + '</b><small style="font-size:8px;color:#fde68a;">' + x.a + ' señ.</small></span>';
+                });
+                h += '<button onclick="_ngpVibSim(' + li.off + ')" style="background:linear-gradient(135deg,#0f766e,#14b8a6);border:1.5px solid #99f6e4;color:#fff;border-radius:7px;padding:3px 10px;font-size:10px;font-weight:bold;cursor:pointer;margin-left:4px;">🎯 TOP 5 alternativo de todas las loterías</button></div>';
+                h += '<div style="font-size:8px;color:#94a3b8;margin-top:3px;">Ayuda visual sin puntos: en el historial, que una vibración pese más en el día no hizo que sus números salieran más en el resto del día (×0,96–1,02).</div>';
+                h += '</div>';
+                return h;
+            } catch (e) { console.error('[VIBLID]', e); return ''; }
+        }
+        // ═══ V46.9.320 (pedido de Leo): AUDITOR — TOP 5 normal vs alternativo (vibración que más pesa +4) ═══
+        var _NGP_AUD_KEY = 'ngpAudVib', _NGP_AUD_DESDE = '2026-12-11';
+        var _NGP_AUD_RETRO = { txt: 'simulada por Claude el 11/12 recalculando el DDG cada 1–2 horas · 21/11 y 01–10/12 · <b>530 sorteos</b>: normal <b>21</b> (4,0%) · alternativo <b>29</b> (5,5%) · duelos solo alternativo <b>16</b> vs solo normal <b>8</b> (p=0,15): <b>inclina al alternativo pero todavía puede ser azar</b>' }; // V46.9.320
+        function _ngpAudLeer() { try { var o = JSON.parse(localStorage.getItem(_NGP_AUD_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; } }
+        function _ngpAudGuardar(o) {
+            try { var lim = _ngpRegFechaMas(getLocalDateString(), -90); Object.keys(o).forEach(function(k) { if ((k.split('|')[1] || '') < lim) delete o[k]; }); } catch (e0) {}
+            try { localStorage.setItem(_NGP_AUD_KEY, JSON.stringify(o)); } catch (e) {}
+            window._ngpAudC = null;
+        }
+        function _ngpAudUnir(nube) {
+            if (!nube || typeof nube !== 'object') return false;
+            var o = _ngpAudLeer(), c = false;
+            Object.keys(nube).forEach(function(k) { var x = nube[k]; if (!x || !x.n || !x.a) return; if (!o[k] || (x.t || 0) > (o[k].t || 0)) { o[k] = x; c = true; } });
+            if (c) _ngpAudGuardar(o);
+            return c;
+        }
+        // TOP 5 normal + los números de la vibración con +P (misma regla que "Calcular con esta vibración")
+        function _ngpVibAltArr(L, SET, topList, sc, ya, P) {
+            var arr = [], visto = {}, nums = Object.keys(SET || {}).sort();
+            (topList || []).forEach(function(x, i) { var ex = SET[x.num] ? P : 0; visto[x.num] = 1; arr.push({ n: x.num, b: x.score, a: x.score + ex, v: ex > 0, o: i, rep: !!ya[x.num] }); });
+            nums.forEach(function(n) { if (visto[n]) return; var b = sc[n] ? sc[n].score : 0; arr.push({ n: n, b: b, a: b + P, v: true, o: 99, rep: !!ya[n] }); });
+            arr.sort(function(x, y) { return (y.a - x.a) || (x.o - y.o) || (y.b - x.b); });
+            return arr;
+        }
+        function _ngpAudSnap() {
+            try {
+                var F = window._ngpFiltro; if (!F || F.hoyStr !== getLocalDateString()) return 0;
+                var V = _ngpVibLider(); if (!V || !V.lider || !V.lider.sal) return 0;
+                try { _ngpFlotScores((F.lotsActivas || [])[0] || ''); } catch (e0) {}
+                var rc = (window._ngpResumenUltimo || {}).rc || {}; if (!rc.ranking || !rc.ranking.length) return 0;
+                var salHoy = {}; (F.serie || []).forEach(function(s) { if (s.date === F.hoyStr) (salHoy[s.lot] = salHoy[s.lot] || {})[s.n] = 1; });
+                var ah = new Date(), nowMin = ah.getHours() * 60 + ah.getMinutes(), o = _ngpAudLeer(), n = 0, t = Date.now();
+                rc.ranking.forEach(function(r) {
+                    var L = r.lot, top = r.top || []; if (top.length < 5) return;
+                    var hh = (_ngpMDRestantes(L, true) || []).filter(function(x) { var p = x.split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10) > nowMin; })[0];
+                    if (!hh) return;
+                    var arr = _ngpVibAltArr(L, V.lider.set, top, _ngpFlotScores(L) || {}, salHoy[L] || {}, _NGP_VIBSIM_PTS);
+                    o[L + '|' + F.hoyStr + '|' + hh] = { t: t, off: V.lider.off, pct: Math.round(V.lider.pct), sob: V.sobresale ? 1 : 0, n: top.slice(0, 5).map(function(x) { return x.num; }).join(','), a: arr.slice(0, 5).map(function(x) { return x.n; }).join(',') };
+                    n++;
+                });
+                if (n) _ngpAudGuardar(o);
+                return n;
+            } catch (e) { console.error('[AUD]', e); return 0; }
+        }
+        function _ngpAudBinP(k, n) { // binomial bilateral p=0.5
+            if (!n) return 1; var lg = [0]; for (var i = 1; i <= n; i++) lg[i] = lg[i - 1] + Math.log(i);
+            var pr = function(j) { return Math.exp(lg[n] - lg[j] - lg[n - j] - n * Math.LN2); };
+            var m = Math.min(k, n - k), s = 0; for (var j = 0; j <= m; j++) s += pr(j);
+            return Math.min(1, 2 * s);
+        }
+        function _ngpAudStats(o) {
+            var res = {}; (capturedResults || []).forEach(function(r) { if (!r || !r.lottery || !r.date || !r.number) return; var nn = String(r.number).substring(0, 2); if (!/^\d\d$/.test(nn)) return; res[r.lottery + '|' + r.date + '|' + String(r.time || '').substring(0, 5)] = nn; });
+            var hoy = getLocalDateString(), ev = [], pend = 0;
+            Object.keys(o).forEach(function(k) {
+                var x = o[k], p = k.split('|'), nn = res[k];
+                if (!nn) { if (p[1] >= hoy) pend++; return; }
+                var N = x.n.split(','), A = x.a.split(',');
+                ev.push({ L: p[0], d: p[1], h: p[2], nn: nn, hn: N.indexOf(nn) >= 0, ha: A.indexOf(nn) >= 0, off: x.off, pct: x.pct, sob: x.sob, dif: N.slice().sort().join() !== A.slice().sort().join(), N: N, A: A });
+            });
+            ev.sort(function(a, b) { return (a.d + a.h) < (b.d + b.h) ? 1 : -1; });
+            var agg = function(lst) { var s = { tot: lst.length, n: 0, a: 0, soloN: 0, soloA: 0, ambos: 0, dif: 0 }; lst.forEach(function(e) { if (e.hn) s.n++; if (e.ha) s.a++; if (e.hn && e.ha) s.ambos++; else if (e.hn) s.soloN++; else if (e.ha) s.soloA++; if (e.dif) s.dif++; }); s.p = _ngpAudBinP(s.soloA, s.soloA + s.soloN); return s; };
+            var dias = {}; ev.forEach(function(e) { (dias[e.d] = dias[e.d] || []).push(e); });
+            return { ev: ev, pend: pend, tot: agg(ev), sob: agg(ev.filter(function(e) { return e.sob; })), nosob: agg(ev.filter(function(e) { return !e.sob; })), dias: dias, agg: agg };
+        }
+        function _ngpAudHTML() {
+            try {
+                var o = _ngpAudLeer(), ck = Object.keys(o).length + '|' + _ngpDV();
+                var S = (window._ngpAudC && window._ngpAudC.k === ck) ? window._ngpAudC.v : null;
+                if (!S) { S = _ngpAudStats(o); window._ngpAudC = { k: ck, v: S }; }
+                var T = S.tot, pc = function(a, b) { return b ? (100 * a / b).toFixed(1) + '%' : '—'; };
+                var fd = function(d) { var p = d.split('-'); return p[2] + '/' + p[1]; };
+                var ET = ['hoy', 'mañana', 'pasado mañana', 'en 3 días', 'en 4 días', 'en 5 días'];
+                var abierto = window._ngpAudAbierto ? ' open' : '';
+                var h = '<details' + abierto + ' ontoggle="window._ngpAudAbierto=this.open" style="background:linear-gradient(135deg,#0c4a6e,#1e1b4b);border:2px solid #38bdf8;border-radius:10px;padding:6px 11px;margin:8px 0;color:#e0f2fe;">';
+                h += '<summary style="cursor:pointer;font-size:12px;font-weight:bold;color:#fff;list-style:none;">🧪 AUDITOR · TOP 5 normal vs TOP 5 alternativo (vibración que más pesa +' + _NGP_VIBSIM_PTS + ')';
+                if (T.tot) h += ' <span style="font-weight:normal;color:#bae6fd;">— ' + T.tot + ' sorteos auditados · normal <b style="color:#fff;">' + T.n + '</b> (' + pc(T.n, T.tot) + ') · alternativo <b style="color:#fdba74;">' + T.a + '</b> (' + pc(T.a, T.tot) + ') · azar 5%</span>';
+                else h += ' <span style="font-weight:normal;color:#bae6fd;">— empieza a registrar desde hoy' + (S.pend ? ' · ' + S.pend + ' sorteos esperando resultado' : '') + '</span>';
+                h += ' <span style="font-size:10px;color:#7dd3fc;">▸ ver detalle</span></summary>';
+                h += '<div style="font-size:10px;color:#bae6fd;margin:5px 0;">Cada vez que calculás el DDG con la fecha de hoy, se guarda para el <b>próximo sorteo</b> de cada lotería lo que decía el TOP 5 normal y lo que decía el alternativo (si calculás de nuevo antes del sorteo, se actualiza). Al salir el resultado se compara. Se comparte por la nube entre las máquinas. ' + (S.pend ? '<b>' + S.pend + '</b> sorteo(s) de hoy esperando resultado.' : '') + '</div>';
+                if (T.tot) {
+                    var ver;
+                    var disc = T.soloA + T.soloN;
+                    if (disc < 15) ver = '⏳ Todavía pocos casos donde uno acertó y el otro no (<b>' + disc + '</b>). Hacen falta al menos 15–20 para empezar a decir algo.';
+                    else if (T.p < 0.05) ver = (T.soloA > T.soloN ? '✅ El <b>alternativo</b> va mejor de forma clara' : '✅ El <b>normal</b> va mejor de forma clara') + ' (' + T.soloA + ' vs ' + T.soloN + ', p=' + T.p.toFixed(3) + ').';
+                    else ver = '⚖️ Van parejos: la diferencia (' + T.soloA + ' vs ' + T.soloN + ') está dentro de lo que da el azar (p=' + T.p.toFixed(2) + ').';
+                    h += '<div style="background:rgba(0,0,0,0.3);border-radius:7px;padding:5px 8px;font-size:12px;color:#fff;margin-bottom:6px;"><b>Veredicto:</b> ' + ver + '</div>';
+                    var cel = function(t, c, al) { return '<div style="padding:3px 6px;text-align:' + (al || 'center') + ';color:' + (c || '#e0f2fe') + ';border-top:1px solid rgba(125,211,252,0.2);">' + t + '</div>'; };
+                    var fila = function(tit, s) { return cel(tit, '#e0f2fe', 'left') + cel(s.tot) + cel('<b>' + s.n + '</b> <small>(' + pc(s.n, s.tot) + ')</small>', '#fff') + cel('<b>' + s.a + '</b> <small>(' + pc(s.a, s.tot) + ')</small>', '#fdba74') + cel(s.ambos) + cel('<b>' + s.soloN + '</b>', '#fff') + cel('<b>' + s.soloA + '</b>', '#fdba74') + cel(s.dif, '#94a3b8'); };
+                    h += '<div style="display:grid;grid-template-columns:minmax(150px,2fr) repeat(7,minmax(60px,1fr));font-size:11px;background:rgba(0,0,0,0.25);border-radius:7px;overflow:hidden;">';
+                    ['Caso', 'Sorteos', 'Acertó normal', 'Acertó alternativo', 'Ambos', 'Solo normal', 'Solo alternativo', 'TOP distinto'].forEach(function(t, i) { h += '<div style="padding:3px 6px;font-size:10px;font-weight:bold;color:#7dd3fc;text-align:' + (i ? 'center' : 'left') + ';">' + t + '</div>'; });
+                    h += fila('Todos', T) + fila('Cuando la vibración SOBRESALE', S.sob) + fila('Cuando no sobresale', S.nosob);
+                    h += '</div>';
+                    // por día
+                    var ds = Object.keys(S.dias).sort().reverse().slice(0, 14);
+                    h += '<div style="font-size:10px;color:#7dd3fc;margin:7px 0 2px;font-weight:bold;">POR DÍA</div><div style="display:flex;flex-wrap:wrap;gap:4px;">';
+                    ds.forEach(function(d) { var s = S.agg(S.dias[d]), l = S.dias[d][0]; h += '<span title="vibración líder: ' + ET[l.off] + ' (' + l.pct + '%)" style="background:rgba(0,0,0,0.3);border:1px solid rgba(125,211,252,0.35);border-radius:6px;padding:2px 7px;font-size:10px;"><b style="color:#fff;">' + fd(d) + '</b> · ' + s.tot + ' sort. · N <b style="color:#fff;">' + s.n + '</b> · A <b style="color:#fdba74;">' + s.a + '</b> <small style="color:#94a3b8;">(' + ET[l.off] + ')</small></span>'; });
+                    h += '</div>';
+                    // últimos casos donde difieren
+                    var dd = S.ev.filter(function(e) { return e.hn !== e.ha; }).slice(0, 15);
+                    if (dd.length) {
+                        h += '<div style="font-size:10px;color:#7dd3fc;margin:7px 0 2px;font-weight:bold;">ÚLTIMOS SORTEOS DONDE UNO ACERTÓ Y EL OTRO NO</div><div style="display:flex;flex-wrap:wrap;gap:4px;">';
+                        dd.forEach(function(e) { var hA = e.ha; h += '<span title="Normal: ' + e.N.join(' ') + ' · Alternativo: ' + e.A.join(' ') + '" style="background:' + (hA ? 'rgba(251,146,60,0.22)' : 'rgba(255,255,255,0.08)') + ';border:1px solid ' + (hA ? '#fb923c' : '#94a3b8') + ';border-radius:6px;padding:2px 7px;font-size:10px;cursor:help;">' + fd(e.d) + ' ' + e.L + ' ' + _ngpObsH12(e.h) + ' → <b style="font-family:monospace;font-size:12px;color:#fff;">' + e.nn + '</b> ' + (hA ? '<b style="color:#fdba74;">lo tenía el alternativo</b>' : '<b style="color:#fff;">lo tenía el normal</b>') + '</span>'; });
+                        h += '</div>';
+                    }
+                }
+                if (_NGP_AUD_RETRO) h += '<div style="font-size:10px;color:#cbd5e1;margin-top:7px;border-top:1px dashed rgba(125,211,252,0.35);padding-top:4px;">🔙 <b>Prueba hacia atrás</b> (' + _NGP_AUD_RETRO.txt + ')</div>';
+                h += '<div style="font-size:9px;color:#94a3b8;margin-top:4px;">Azar: un TOP 5 acierta ~5% de los sorteos. "Solo normal / solo alternativo" es lo que decide: si uno gana claramente esos duelos con suficientes casos, vale la pena darle puntos.</div>';
+                h += '</details>';
+                return h;
+            } catch (e) { console.error('[AUD-HTML]', e); return ''; }
+        }
+        function _ngpAudRender() { var h = _ngpAudHTML(); document.querySelectorAll('[id="ngpAudBox"]').forEach(function(b) { b.innerHTML = h; }); }
         function _ngpMDGlobalHTML() {
             try {
                 var out = '';
@@ -39308,6 +39464,13 @@ function senalesDe(nn) {
                         var col = alto ? '#4ade80' : bajo ? '#94a3b8' : '#fde68a';
                         return '<span title="' + nHit + ' de ' + nTot + ' números de esta vibración ya salieron hoy · con ' + _vibDrawsHoy + ' sorteos lo normal es ~' + _vibNormPct.toFixed(0) + '%" style="display:inline-flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.4);border:2px solid ' + col + ';border-radius:9px;padding:1px 9px;line-height:1.1;cursor:help;"><b style="font-size:17px;color:' + col + ';font-family:system-ui,sans-serif;">' + pc.toFixed(0) + '%</b><span style="font-size:8px;color:#e2e8f0;white-space:nowrap;">' + nHit + ' de ' + nTot + ' · normal ~' + _vibNormPct.toFixed(0) + '%</span></span>';
                     };
+                    // V46.9.319: botón de cálculo (+4); el de la vibración que más pesa hoy va resaltado
+                    var _vibLid9 = null; try { _vibLid9 = _ngpVibLider(); } catch (eLd) {}
+                    var _vibSimBtn = function(off9) {
+                        var esL = !!(_vibLid9 && _vibLid9.lider && _vibLid9.lider.off === off9 && _vibLid9.lider.sal > 0);
+                        if (esL) return '<button class="ngp-vibsim-btn" onclick="_ngpVibSim(' + off9 + ')" title="Es la vibración que más está saliendo hoy (' + _vibLid9.lider.pct.toFixed(0) + '%). Arma un TOP 5 alternativo sumando +4 a sus números (el TOP 5 normal no cambia)" style="background:linear-gradient(135deg,#a16207,#facc15);border:2px solid #fef08a;color:#1c1917;border-radius:7px;padding:3px 10px;font-size:10px;font-weight:bold;cursor:pointer;white-space:nowrap;box-shadow:0 0 12px rgba(250,204,21,0.8);">👉 PESA MÁS HOY (' + _vibLid9.lider.pct.toFixed(0) + '%) · 🎯 Calcular (+4)</button>';
+                        return '<button class="ngp-vibsim-btn" onclick="_ngpVibSim(' + off9 + ')" title="Arma un TOP 5 alternativo por lotería sumando +4 a los números de esta vibración (el TOP 5 normal no cambia)" style="background:linear-gradient(135deg,#0f766e,#14b8a6);border:1.5px solid #99f6e4;color:#fff;border-radius:7px;padding:3px 10px;font-size:10px;font-weight:bold;cursor:pointer;white-space:nowrap;">🎯 Calcular con esta vibración (+4)</button>';
+                    };
                     var _vibChipSal = function(vk9, sal9, fs9) {
                         sal9 = sal9.slice().sort(function(a9, b9) { return ('' + a9.time) < ('' + b9.time) ? -1 : 1; });
                         var hh9 = function(t9) { try { return (typeof convertTo12Hour === 'function' && t9) ? convertTo12Hour(t9) : t9; } catch (e9) { return t9; } };
@@ -39323,7 +39486,7 @@ function senalesDe(nn) {
                             html += '<span class="ngp-vib-n" data-n="' + vk + '" style="font-family:monospace;font-size:18px;font-weight:bold;color:#fff;background:rgba(249,115,22,0.25);border:1px solid #fdba74;border-radius:6px;padding:3px 10px;cursor:pointer;position:relative;display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;">' + vk + _ngpVibChipExtra(vk, true) + '</span>';
                         }
                     });
-                    html += '<button class="ngp-vibsim-btn" onclick="_ngpVibSim(0)" title="Arma un TOP 5 alternativo por lotería sumando +4 a los números de esta vibración (el TOP 5 normal no cambia)" style="background:linear-gradient(135deg,#0f766e,#14b8a6);border:1.5px solid #99f6e4;color:#fff;border-radius:7px;padding:3px 10px;font-size:10px;font-weight:bold;cursor:pointer;white-space:nowrap;">🎯 Calcular con esta vibración (+4)</button>'; // V46.9.314
+                    html += _vibSimBtn(0); // V46.9.319
                     try {
                         var _vhNums = Object.keys(_vhSal).sort(), _vhPend = _vibKeys.filter(function(k9) { return !_vhSal[k9]; });
                         if (_vhTot) {
@@ -39350,7 +39513,7 @@ function senalesDe(nn) {
                                 if (_salM[vk2] && _salM[vk2].length) { html += _vibChipSal(vk2, _salM[vk2], 15); return; }
                                 html += '<span class="ngp-vib-n" data-n="' + vk2 + '" style="font-family:monospace;font-size:15px;font-weight:bold;color:#fecdd3;background:rgba(244,63,94,0.15);border:1px dashed #fb7185;border-radius:6px;padding:2px 8px;cursor:pointer;position:relative;display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;">' + vk2 + _ngpVibChipExtra(vk2, true) + '</span>';
                             });
-                            html += '<button class="ngp-vibsim-btn" onclick="_ngpVibSim(1)" title="Arma un TOP 5 alternativo por lotería sumando +4 a los números de esta vibración (el TOP 5 normal no cambia)" style="background:linear-gradient(135deg,#0f766e,#14b8a6);border:1.5px solid #99f6e4;color:#fff;border-radius:7px;padding:3px 10px;font-size:10px;font-weight:bold;cursor:pointer;white-space:nowrap;">🎯 Calcular con esta vibración (+4)</button>'; // V46.9.314
+                            html += _vibSimBtn(1); // V46.9.319
                             // V46.9.224 (corrección de Leo): la alerta de MAÑANA va EN ESTE renglón
                             try {
                                 var vaB = (F.vibAdelanto) ? F.vibAdelanto() : null;
@@ -39375,7 +39538,7 @@ function senalesDe(nn) {
                                         if (_salP[vk3] && _salP[vk3].length) { html += _vibChipSal(vk3, _salP[vk3], 13); return; }
                                         html += '<span class="ngp-vib-n" data-n="' + vk3 + '" style="font-family:monospace;font-size:13px;font-weight:bold;color:#ddd6fe;background:rgba(139,92,246,0.10);border:1px dotted #a78bfa;border-radius:6px;padding:2px 7px;cursor:pointer;opacity:0.85;position:relative;display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;">' + vk3 + _ngpVibChipExtra(vk3, true) + '</span>';
                                     });
-                                    html += '<button class="ngp-vibsim-btn" onclick="_ngpVibSim(2)" title="Arma un TOP 5 alternativo por lotería sumando +4 a los números de esta vibración (el TOP 5 normal no cambia)" style="background:linear-gradient(135deg,#0f766e,#14b8a6);border:1.5px solid #99f6e4;color:#fff;border-radius:7px;padding:3px 10px;font-size:10px;font-weight:bold;cursor:pointer;white-space:nowrap;">🎯 Calcular con esta vibración (+4)</button>'; // V46.9.314
+                                    html += _vibSimBtn(2); // V46.9.319
                                     // V46.9.223 (pedido de Leo): ahora es señal — alerta si se adelanta (3+ salidas)
                                     var vpB = (F.vibAdelantoPas) ? F.vibAdelantoPas() : null;
                                     if (vpB && vpB.activa) {
@@ -39399,7 +39562,7 @@ function senalesDe(nn) {
                                         if (_sal4[vk4]) { html += _vibChipSal(vk4, _sal4[vk4], 13); return; }
                                         html += '<span class="ngp-vib-n" data-n="' + vk4 + '" style="font-family:monospace;font-size:13px;font-weight:bold;color:#cbd5e1;background:rgba(148,163,184,0.10);border:1px dotted #94a3b8;border-radius:6px;padding:2px 7px;cursor:pointer;opacity:0.85;position:relative;display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;">' + vk4 + _ngpVibChipExtra(vk4, true) + '</span>';
                                     });
-                                    html += '<button class="ngp-vibsim-btn" onclick="_ngpVibSim(3)" title="Arma un TOP 5 alternativo por lotería sumando +4 a los números de esta vibración (el TOP 5 normal no cambia)" style="background:linear-gradient(135deg,#0f766e,#14b8a6);border:1.5px solid #99f6e4;color:#fff;border-radius:7px;padding:3px 10px;font-size:10px;font-weight:bold;cursor:pointer;white-space:nowrap;">🎯 Calcular con esta vibración (+4)</button>'; // V46.9.314
+                                    html += _vibSimBtn(3); // V46.9.319
                                     html += '<span style="font-size:9px;font-weight:bold;color:#94a3b8;background:rgba(148,163,184,0.10);border:1px dotted #94a3b8;border-radius:5px;padding:2px 7px;">ℹ️ solo informativa (no suma señal)</span>';
                                 }
                             } catch (eVb4) {}
@@ -39418,7 +39581,7 @@ function senalesDe(nn) {
                                         if (salz[vz]) { html += _vibChipSal(vz, salz[vz], 13); return; }
                                         html += '<span class="ngp-vib-n" data-n="' + vz + '" style="font-family:monospace;font-size:13px;font-weight:bold;color:#cbd5e1;background:rgba(148,163,184,0.10);border:1px dotted #94a3b8;border-radius:6px;padding:2px 7px;cursor:pointer;opacity:0.85;position:relative;display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;">' + vz + _ngpVibChipExtra(vz, true) + '</span>';
                                     });
-                                    html += '<button class="ngp-vibsim-btn" onclick="_ngpVibSim(' + pz[0] + ')" title="Arma un TOP 5 alternativo por lotería sumando +4 a los números de esta vibración (el TOP 5 normal no cambia)" style="background:linear-gradient(135deg,#0f766e,#14b8a6);border:1.5px solid #99f6e4;color:#fff;border-radius:7px;padding:3px 10px;font-size:10px;font-weight:bold;cursor:pointer;white-space:nowrap;">🎯 Calcular con esta vibración (+4)</button>'; // V46.9.314
+                                    html += _vibSimBtn(pz[0]); // V46.9.319
                                     html += '<span style="font-size:9px;font-weight:bold;color:#94a3b8;background:rgba(148,163,184,0.10);border:1px dotted #94a3b8;border-radius:5px;padding:2px 7px;">ℹ️ solo informativa (no suma señal)</span>';
                                 } catch (eVbz) {}
                             });
@@ -39502,6 +39665,7 @@ function senalesDe(nn) {
                     html += '</div>';
                     html += '<div id="ngpVibSimPanel" data-off=""></div>'; // V46.9.314
                     try { html += _ngpVibRepHTML(); } catch (eVR) {} // V46.9.310: desplegable de repetición
+                    html += '<div id="ngpAudBox">' + (function() { try { return _ngpAudHTML(); } catch (eAu) { return ''; } })() + '</div>'; // V46.9.320: auditor
                 }
             } catch (eVib) {}
             try { html += _ngpMDGlobalHTML(); } catch (eMDg) {} // V46.9.287: 🔂 patrón mismo día (banner)
@@ -39604,6 +39768,7 @@ function senalesDe(nn) {
                 try { html += _ngpMDAlertaHTML(rk.lot); } catch (eMD) {} // V46.9.285: 🔂 mismo día
                 try { html += _ngpT47AlertaHTML(rk.lot); } catch (eT47) {} // V46.9.289: 🔁 terminación 4↔7
                 try { html += _ngpObsAlertaHTML(rk.lot); } catch (eObs) {} // V46.9.295: alertas en observación (sin puntos)
+                try { html += _ngpVibLiderAlertaHTML(rk.lot); } catch (eVL) {} // V46.9.319: vibración que más pesa hoy
                 try { html += _ngpRegAlertaHTML(rk.lot); } catch (eRg) {} // V46.9.280: regreso pendiente en esta lotería
                 try { html += _ngpRepAlertaHTML(rk.lot); } catch (eRp) {} // V46.9.277 (pedido de Leo): alerta 🔁 repite/vuelta (sin puntos)
                 try { html += _ngpVencidosHTML(rk.lot); } catch (eVc) {} // V46.9.269 (pedido de Leo): top 18 más vencidos antes del análisis
@@ -80700,6 +80865,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
 
                 out.innerHTML = html;
                 setTimeout(function() { try { _ngpExcGrpRender(); } catch (eEG) {} }, 30); // V46.9.312
+                setTimeout(function() { try { _ngpAudSnap(); _ngpAudRender(); } catch (eAu) {} }, 300); // V46.9.320: auditor
             }, 50);
         }
 
@@ -81005,6 +81171,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         _fetchTodasFuentes()
             .then(function(data) {
                 if (typeof capturedResults !== 'undefined') capturedResults = data.capturedResults || [];
+                try { if (typeof _ngpAudUnir === 'function') _ngpAudUnir(data.auditorVib); } catch (eAu) {} // V46.9.320
                 if (typeof sequenceHistory !== 'undefined') sequenceHistory = data.sequenceHistory || [];
                 // FIX r2: re-renderizar TODOS los paneles que se dibujaron al arranque
                 // con capturedResults vacío (en la máquina del consultor no hay IndexedDB
@@ -81101,7 +81268,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r251 · v46.9.318</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r253 · v46.9.320</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {
