@@ -35530,7 +35530,7 @@ function senalesDe(nn) {
                         }
                         s0 += '<div title="' + x0.n + ': salió ' + x0.veces + ' vez(ces) ' + etqTt + ' · última salida: ' + x0.ult + ' · lleva ' + x0.sinSalir + ' sorteos' + (_dss !== null ? ' (' + _dss + ' días)' : '') + ' sin salir en esta lotería' + _exTip9 + '" style="display:flex;align-items:center;gap:8px;padding:3px 6px;margin-bottom:3px;border-radius:6px;cursor:help;background:' + (xi === 0 ? cBorde + '2e' : 'rgba(255,255,255,0.04)') + ';' + (xi === 0 ? 'border:1px solid ' + cBorde + ';' : 'border:1px solid transparent;') + '">';
                         s0 += '<span style="font-family:monospace;font-size:18px;font-weight:bold;color:#fff;min-width:28px;text-align:center;">' + x0.n + '</span>';
-                        s0 += '<span style="font-size:10px;color:#cbd5e1;line-height:1.3;"><strong style="color:' + cTit + ';font-size:11px;">' + x0.sinSalir + '</strong> sorteos sin salir' + (_dss !== null ? ' · <strong style="color:' + cTit + ';font-size:11px;">' + _dss + 'd</strong>' : '') + '<br><span style="color:#94a3b8;">últ: ' + fmtF(x0.ult) + '</span>' + _exVis9 + '</span>';
+                        s0 += '<span style="font-size:10px;color:#cbd5e1;line-height:1.3;">' + (x0.vecesH ? '<strong style="color:#fff;font-size:11px;">' + x0.vecesH + ' veces</strong> a esa hora<br>' : '') + '<strong style="color:' + cTit + ';font-size:11px;">' + x0.sinSalir + '</strong> sorteos sin salir' + (_dss !== null ? ' · <strong style="color:' + cTit + ';font-size:11px;">' + _dss + 'd</strong>' : '') + '<br><span style="color:#94a3b8;">últ: ' + fmtF(x0.ult) + '</span>' + _exVis9 + '</span>';
                         s0 += '</div>';
                     });
                     s0 += (grpS9 || ''); // V46.9.249: pie con los grupos del contexto
@@ -35560,6 +35560,28 @@ function senalesDe(nn) {
                 // V46.9.235 (pedido de Leo): tarjeta de la VIBRACIÓN de la fecha en
                 // estudio — ordenada por rezago (los más vencidos primero).
                 h0 += col('🔮', 'Top de Vibración', td.vib || [], 'siendo de la vibración de la fecha en estudio (ordenado por rezago)', '#fb923c', 'rgba(67,20,7,0.5)', '#fdba74', grpStrip9(td.gVib, 'de la vibración de la fecha'));
+                // V46.9.318 (pedido de Leo): ⏰ TOP 5 del PRÓXIMO SORTEO (hora siguiente) de esta lotería
+                try {
+                    var _rst9 = (typeof _ngpMDRestantes === 'function') ? _ngpMDRestantes(L) : [];
+                    var _ts9 = []; try { LOTTERIES.forEach(function(l9) { if (l9.name === L) _ts9 = (l9.times || []).slice(); }); } catch (eT9) {}
+                    var _h24 = null, _manana9 = false;
+                    if (_rst9.length) { _ts9.forEach(function(t9) { var f9 = t9; try { f9 = convertTo12Hour(t9); } catch (eC9) {} if (!_h24 && f9 === _rst9[0]) _h24 = t9; }); }
+                    var _serH = _ngpObsSerie(L);
+                    if (!_h24) { var _uh = {}; _serH.slice(-400).forEach(function(s9) { _uh[s9.time] = 1; }); var _ks9 = Object.keys(_uh).sort(); _h24 = _ks9[0] || null; _manana9 = true; }
+                    if (_h24) {
+                        var _cntH = {}, _totH = 0, _ultH = {};
+                        _serH.forEach(function(s9) { if (s9.time !== _h24) return; _cntH[s9.n] = (_cntH[s9.n] || 0) + 1; _totH++; _ultH[s9.n] = s9.date; });
+                        var _lstH = Object.keys(_cntH).sort(function(a9, b9) { return _cntH[b9] - _cntH[a9]; }).slice(0, 5).map(function(n9) {
+                            var c9 = _cn9t[n9] || null, u9 = ((F0.ultPorNumLot || {})[n9] || {})[L] || null;
+                            return { n: n9, veces: _cntH[n9], vecesH: _cntH[n9], ult: u9, sinSalir: c9 ? c9.sin : '?' };
+                        });
+                        var _gH = {};
+                        _serH.forEach(function(s9) { if (s9.time !== _h24) return; var g9 = null; Object.keys(NUMBER_GROUPS).forEach(function(gg) { if (!g9 && NUMBER_GROUPS[gg].indexOf(s9.n) >= 0) g9 = gg; }); if (g9) _gH[g9] = (_gH[g9] || 0) + 1; });
+                        var _gLst = Object.keys(_gH).map(function(g9) { var pct = _gH[g9] / (_totH || 1), esp = (NUMBER_GROUPS[g9] || []).length / 100; return { g: g9, veces: _gH[g9], pct: pct, esp: esp, idx: esp ? pct / esp : 0 }; }).filter(function(x9) { return x9.veces >= 5; }).sort(function(a9, b9) { return b9.idx - a9.idx; }).slice(0, 3);
+                        var _hF9 = _h24; try { _hF9 = convertTo12Hour(_h24); } catch (eF9) {}
+                        h0 += col('⏰', 'Top del próximo sorteo · ' + (_manana9 ? 'mañana ' : '') + _hF9, _lstH, 'a las ' + _hF9 + ' en ' + L + ' (' + _totH + ' sorteos de ese horario)', '#22d3ee', 'rgba(8,51,68,0.55)', '#67e8f9', grpStrip9(_gLst, 'a las ' + _hF9));
+                    }
+                } catch (eTH9) {}
                 // V46.9.249 (pedido de Leo): tarjeta del GRUPO líder general de la lotería
                 if (td.lider) {
                     var ld9 = td.lider;
@@ -81079,7 +81101,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r250 · v46.9.317</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r251 · v46.9.318</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {
