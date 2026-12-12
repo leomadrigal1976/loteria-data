@@ -37392,6 +37392,7 @@ function senalesDe(nn) {
                 _NGP_OBS_MD.forEach(function(rl) { var st = _ngpObsMDStat(rl); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">🎯 ' + rl.L + ' ' + rl.n + ' → ' + rl.obj.join('/') + ' (' + rl.et + ', resto del día)</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">—</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; });
                 try { var _s50 = _ngpVib50Stat(); var c50 = function(o) { if (!o || !o.ev) return '—'; var i = o.e > 0 ? o.h / o.e : 0; return o.h + ' salidas en ' + o.ev + ' casos · azar ' + o.e.toFixed(1) + ' · <b style="color:' + (i >= 1.3 ? '#4ade80' : i >= 1 ? '#fde68a' : '#fca5a5') + ';">×' + i.toFixed(2) + '</b>'; }; h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">🔥 Vibración sobre 50 %: sus pendientes en el resto del día (desde ' + _ngpObsFD(_NGP_V50_DESDE) + ')</td><td style="padding:3px;">' + c50(_s50.all) + '</td><td style="padding:3px;">—</td><td style="padding:3px;">' + c50(_s50.live) + '</td></tr>'; } catch (e50) {} // V46.9.311
                 _NGP_OBS_HORA.forEach(function(rl) { var st = _ngpObsHoraStat(rl); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">⏰ Hora cerrada: ' + rl.L + ' ' + _ngpObsH12(rl.hora) + ' → ' + rl.n + ' (desde ' + _ngpObsFD(rl.desde) + ')</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">—</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; }); // V46.9.313
+                try { var _sv = _ngpSegVivo(); if (_sv) h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">🧲 Grupo rezagado que rompe: otro número del grupo dentro de su zona de alerta (todas las loterías, desde ' + _ngpObsFD(_NGP_SEG_DESDE) + (_sv.pend ? ' · ' + _sv.pend + ' en curso' : '') + ')</td><td style="padding:3px;">' + cel(_sv.all) + '</td><td style="padding:3px;">' + cel(_sv.y12) + '</td><td style="padding:3px;">' + cel(_sv.live) + '</td></tr>'; } catch (eSV) {} // V46.9.322
                 _NGP_TRI.forEach(function(L3) { var st = _ngpTriStat(L3); var o2 = _NGP_TRI.filter(function(x) { return x !== L3; }).join(' + '); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">📐 Triángulo: ' + o2 + ' → ' + L3 + ' (grupo en el siguiente sorteo, desde ' + _ngpObsFD(_NGP_TRI_DESDE) + ')</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">' + cel(st.y12) + '</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; }); // V46.9.307
                 _NGP_OBS_GF.forEach(function(rl) { var st = _ngpObsGFStat(rl); var c2 = function(o) { if (!o || !o.c) return '—'; var i = o.e > 0 ? o.h / o.e : 0; return o.h + ' salidas en ' + o.c + ' sorteos · azar ' + o.e.toFixed(1) + (o.e > 0 ? ' · <b style="color:' + (i >= 1.3 ? '#4ade80' : i >= 1 ? '#fde68a' : '#fca5a5') + ';">×' + i.toFixed(2) + '</b>' : ''); }; h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">📅 ' + rl.g + ' en fecha ' + String(rl.dia).padStart(2, '0') + ' (todas las loterías, desde ' + _ngpObsFD(rl.desde) + ')</td><td style="padding:3px;">' + c2(st.all) + '</td><td style="padding:3px;">—</td><td style="padding:3px;">' + c2(st.live) + '</td></tr>'; }); // V46.9.304
                 h += '</table><div style="font-size:8px;color:#94a3b8;margin-top:3px;">"Azar" = cuántas veces se habría dado mirando la misma lotería en otros días (7/14/21/28 días antes, mismo horario). ×1,00 = igual que el azar. Si con el tiempo se sostiene por encima, se valora darle puntos.</div>';
@@ -38150,6 +38151,181 @@ function senalesDe(nn) {
             } catch (e) { console.error('[AUD-HTML]', e); return ''; }
         }
         function _ngpAudRender() { var h = _ngpAudHTML(); document.querySelectorAll('[id="ngpAudBox"]').forEach(function(b) { b.innerHTML = h; }); }
+        // ═══ V46.9.321 (pedido de Leo): 🧲 SEGUIMIENTO DE GRUPOS REZAGADOS + JALE ═══
+        var _NGP_SEG_LOOK = 14, _NGP_SEG_DESDE = '2026-12-12'; // V46.9.322: seguimiento en vivo desde
+        function _ngpSegT() { try { var v = parseFloat(localStorage.getItem('ngpSegRezT') || '2'); return (v >= 1.5 && v <= 4) ? v : 2; } catch (e) { return 2; } }
+        function _ngpSegTSet(v) { try { localStorage.setItem('ngpSegRezT', String(v)); } catch (e) {} window._ngpSegC = null; _ngpSegRender(); }
+        function _ngpSegDD(a, b) { return Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 864e5); }
+        function _ngpSegStats(ev, K0) {
+            var n = ev.length; if (!n) return null;
+            var L = _NGP_SEG_LOOK, cum = [], k;
+            for (k = 0; k <= L; k++) cum.push(ev.filter(function(e) { return e.fut.some(function(f) { return f.d <= k; }); }).length / n);
+            var K = K0; if (K === undefined) { K = L; for (k = 0; k <= L; k++) { if (cum[k] >= 0.75) { K = k; break; } } }
+            var K90 = L; for (k = 0; k <= L; k++) { if (cum[k] >= 0.9) { K90 = k; break; } }
+            var idx = function(kk) {
+                var o = 0, ex = 0, va = 0;
+                ev.forEach(function(e) { if (e.fut.some(function(f) { return f.d <= kk; })) o++; var m = e.offs.filter(function(x) { return x <= kk; }).length, p = 1 - Math.pow(1 - e.p, m); ex += p; va += p * (1 - p); });
+                return { o: o, ex: ex, i: ex > 0 ? o / ex : 0, z: va > 0 ? (o - ex) / Math.sqrt(va) : 0 };
+            };
+            var dist = { d0: 0, d1: 0, d2: 0, d37: 0, d814: 0, nunca: 0 }, firsts = [];
+            ev.forEach(function(e) {
+                if (!e.fut.length) { dist.nunca++; return; }
+                var f0 = e.fut[0].d; firsts.push(f0);
+                if (f0 === 0) dist.d0++; else if (f0 === 1) dist.d1++; else if (f0 === 2) dist.d2++; else if (f0 <= 7) dist.d37++; else dist.d814++;
+            });
+            firsts.sort(function(a, b) { return a - b; });
+            var extra = 0, mismo = 0, otros = 0, expM = 0, nj = 0;
+            ev.forEach(function(e) { e.fut.forEach(function(f) { if (f.d > K) return; extra++; nj++; if (f.mismo) mismo++; else otros++; expM += 1 / (NUMBER_GROUPS[e.g] || [1]).length; }); });
+            return { n: n, cum: cum, K: K, K90: K90, dist: dist, med: firsts.length ? firsts[Math.floor(firsts.length / 2)] : null, extra: extra / n, mismo: mismo, otros: otros, pMismo: nj ? mismo / nj : 0, pMismoEsp: nj ? expM / nj : 0, i1: idx(1), i2: idx(2), iK: idx(K), desde: ev[0].date };
+        }
+        function _ngpSegCalc() {
+            var F = window._ngpFiltro; if (!F) return null;
+            var T = _ngpSegT(), key = _ngpDV() + '|' + F.hoyStr + '|' + T;
+            if (window._ngpSegC && window._ngpSegC.k === key) return window._ngpSegC.v;
+            var gOf = {}; Object.keys(NUMBER_GROUPS).forEach(function(g) { NUMBER_GROUPS[g].forEach(function(n) { gOf[n] = g; }); });
+            var por = {};
+            (F.serie || []).forEach(function(s) { if (!s || !/^\d\d$/.test(s.n) || !s.date || s.date > F.hoyStr) return; (por[s.lot] = por[s.lot] || []).push(s); });
+            var limHist = _ngpRegFechaMas(F.hoyStr, -_NGP_SEG_LOOK), d35 = _ngpRegFechaMas(F.hoyStr, -35), out = {};
+            Object.keys(por).forEach(function(L) {
+                var visto = {}, s = por[L].filter(function(x) { var k = x.date + '|' + ('' + x.time).substring(0, 5); if (visto[k]) return false; visto[k] = 1; return true; });
+                s.sort(function(a, b) { var ka = a.date + ('' + a.time).substring(0, 5), kb = b.date + ('' + b.time).substring(0, 5); return ka < kb ? -1 : ka > kb ? 1 : 0; });
+                var N = s.length; if (N < 200) return;
+                var cnt = {}; s.forEach(function(x) { var g = gOf[x.n]; if (g) cnt[g] = (cnt[g] || 0) + 1; });
+                var last = {}, ev = [], porG = {}, ultRup = {}, rec = 0, vivo = [];
+                for (var i = 0; i < N; i++) {
+                    var x = s[i], g = gOf[x.n]; if (!g) continue;
+                    if (x.date >= d35) rec++;
+                    if (last[g] !== undefined) {
+                        var gap = i - last[g] - 1, cad = N / cnt[g];
+                        if (gap >= T * cad) {
+                            var e = { g: g, n: x.n, date: x.date, time: ('' + x.time).substring(0, 5), gap: gap, cad: cad, exc: gap / cad, p: cnt[g] / N, dGap: _ngpSegDD(s[last[g]].date, x.date), fut: [], offs: [] };
+                            for (var j = i + 1; j < N; j++) {
+                                var dj = _ngpSegDD(x.date, s[j].date); if (dj > _NGP_SEG_LOOK) break;
+                                e.offs.push(dj);
+                                if (gOf[s[j].n] === g) e.fut.push({ d: dj, n: s[j].n, date: s[j].date, time: ('' + s[j].time).substring(0, 5), mismo: s[j].n === x.n });
+                            }
+                            if (x.date <= limHist) { ev.push(e); (porG[g] = porG[g] || []).push(e); }
+                            ultRup[g] = e;
+                            if (x.date >= _NGP_SEG_DESDE) vivo.push(e); // V46.9.322
+                        }
+                    }
+                    last[g] = i;
+                }
+                var dpd = rec / 35;
+                var st = _ngpSegStats(ev);
+                var Kg = {};
+                Object.keys(NUMBER_GROUPS).forEach(function(g) {
+                    var lst = porG[g] || [];
+                    if (lst.length >= 20) { var sg = _ngpSegStats(lst); Kg[g] = { K: sg.K, K90: Math.max(sg.K, sg.K90), n: lst.length, emp: true }; }
+                    else {
+                        var p = (cnt[g] || 0) / N, K = _NGP_SEG_LOOK, K9 = _NGP_SEG_LOOK, k;
+                        for (k = _NGP_SEG_LOOK; k >= 0; k--) { var pk = 1 - Math.pow(1 - p, Math.max(dpd, 0.5) * (k + 0.5)); if (pk >= 0.75) K = k; if (pk >= 0.9) K9 = k; }
+                        Kg[g] = { K: Math.max(1, K), K90: Math.max(1, K, K9), n: lst.length, emp: false };
+                    }
+                    if (Kg[g].K < 1) Kg[g].K = 1;
+                });
+                out[L] = { N: N, ev: ev, st: st, Kg: Kg, ultRup: ultRup, dpd: dpd, vivo: vivo };
+            });
+            var v = { T: T, L: out };
+            window._ngpSegC = { k: key, v: v };
+            return v;
+        }
+        // V46.9.322: ¿salió otro del grupo dentro de su zona de alerta (3 de cada 4)? vs frecuencia normal
+        function _ngpSegVivo(Lsel) {
+            var F = window._ngpFiltro, C = _ngpSegCalc(); if (!C) return null;
+            var y12 = _ngpRegFechaMas(F.hoyStr, -365);
+            var z = function() { return { c: 0, h: 0, e: 0 }; }, R = { all: z(), y12: z(), live: z(), pend: 0, tot: 0, conJale: 0 };
+            var sumar = function(o, e, K) { o.c++; if (e.fut.some(function(f) { return f.d <= K; })) o.h++; o.e += 1 - Math.pow(1 - e.p, e.offs.filter(function(x) { return x <= K; }).length); };
+            Object.keys(C.L).forEach(function(L) {
+                if (Lsel && L !== Lsel) return;
+                var D = C.L[L];
+                D.ev.forEach(function(e) { var K = D.Kg[e.g].K; sumar(R.all, e, K); if (e.date >= y12) sumar(R.y12, e, K); });
+                (D.vivo || []).forEach(function(e) {
+                    var K = D.Kg[e.g].K, dias = _ngpSegDD(e.date, F.hoyStr);
+                    R.tot++; if (e.fut.some(function(f) { return f.d <= K; })) R.conJale++;
+                    if (dias > K) sumar(R.live, e, K); else R.pend++;
+                });
+            });
+            return R;
+        }
+        function _ngpSegActivos(L) {
+            var F = window._ngpFiltro, C = _ngpSegCalc(); if (!C || !C.L[L]) return [];
+            var D = C.L[L], arr = [];
+            Object.keys(D.ultRup).forEach(function(g) {
+                var e = D.ultRup[g], K = D.Kg[g].K, K90 = D.Kg[g].K90, dias = _ngpSegDD(e.date, F.hoyStr);
+                if (dias > K90) return;
+                arr.push({ e: e, K: K, K90: K90, kInfo: D.Kg[g], dias: dias, hasta: _ngpRegFechaMas(e.date, K90), fuerte: dias <= K });
+            });
+            arr.sort(function(a, b) { return (a.e.date + a.e.time) < (b.e.date + b.e.time) ? 1 : -1; });
+            return arr;
+        }
+        function _ngpSegHTML(L, scores) {
+            try {
+                var F = window._ngpFiltro, C = _ngpSegCalc(); if (!F || !C || !C.L[L]) return '';
+                window._ngpSegScores = window._ngpSegScores || {}; if (scores) window._ngpSegScores[L] = scores; else scores = window._ngpSegScores[L] || {};
+                var D = C.L[L], S = D.st, act = _ngpSegActivos(L), T = C.T;
+                var fd = function(d) { var p = d.split('-'); return p[2] + '/' + p[1]; };
+                var h12 = function(t) { try { return _ngpObsH12(t); } catch (e) { return t; } };
+                var pc = function(x) { return Math.round(100 * x) + '%'; };
+                var h = '<div data-ngpseg="' + L.replace(/"/g, '&quot;') + '" style="background:linear-gradient(135deg,#2e1065,#0f172a);border:2px solid #a78bfa;border-radius:10px;padding:7px 11px;margin:6px 0 8px;color:#ede9fe;">';
+                h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:13px;font-weight:bold;color:#fff;">🧲 SEGUIMIENTO DE GRUPOS REZAGADOS · ' + L + '</span><span style="font-size:9px;color:#c4b5fd;">rezago mínimo <select onchange="_ngpSegTSet(this.value)" style="font-size:9px;padding:0 2px;border-radius:4px;width:auto;min-width:0;display:inline-block;margin:0 2px;">' + [1.5, 2, 3].map(function(t) { return '<option value="' + t + '"' + (t === T ? ' selected' : '') + '>' + String(t).replace('.', ',') + '× su promedio</option>'; }).join('') + '</select> · en observación, sin puntos</span></div>';
+                if (!act.length) {
+                    h += '<div style="font-size:11px;color:#c4b5fd;margin:5px 0;">Ningún grupo que estuviera rezagado (' + String(T).replace('.', ',') + '× su promedio o más) rompió en los últimos días en ' + L + '. Cuando pase, aparece acá en alerta por jale.</div>';
+                } else {
+                    act.forEach(function(a) {
+                        var e = a.e, g = e.g, gN = g.replace('Grupo ', 'G');
+                        var pct = Math.min(100, Math.round(100 * (a.dias + 1) / (a.K90 + 1))), pctK = Math.min(100, Math.round(100 * (a.K + 1) / (a.K90 + 1)));
+                        h += '<div style="background:rgba(0,0,0,0.3);border:1px solid rgba(167,139,250,0.5);border-radius:8px;padding:6px 9px;margin:6px 0;">';
+                        h += '<div style="font-size:12px;color:#fff;"><b style="background:#7c3aed;border-radius:5px;padding:0 6px;">' + g + '</b> estuvo <b>' + e.gap + ' sorteos</b> (≈' + e.dGap + ' días) sin salir en ' + L + ' (<b>' + e.exc.toFixed(1).replace('.', ',') + '×</b> su promedio de ~' + Math.round(e.cad) + ') y rompió el <b>' + fd(e.date) + ' ' + h12(e.time) + '</b> con el <b style="font-family:monospace;font-size:14px;">' + e.n + '</b>.</div>';
+                        h += '<div style="font-size:11px;margin-top:3px;color:#ddd6fe;">' + (e.fut.length ? 'Desde entonces salieron del ' + gN + ': ' + e.fut.map(function(f) { return '<b style="color:#86efac;font-family:monospace;">' + f.n + '</b> (' + fd(f.date) + ' ' + h12(f.time) + (f.mismo ? ', repitió' : '') + ')'; }).join(' · ') : 'Desde entonces <b>ningún otro número del ' + gN + '</b> salió en ' + L + '.') + '</div>';
+                        h += '<div style="display:flex;align-items:center;gap:8px;margin:5px 0 3px;font-size:10px;"><span style="white-space:nowrap;color:' + (a.fuerte ? '#fde68a' : '#c4b5fd') + ';font-weight:bold;">' + (a.fuerte ? '🔥 día ' + a.dias + ' · zona de mayor probabilidad (hasta el día ' + a.K + ')' : '⏳ día ' + a.dias + ' · ya pasó el plazo típico, sigue en alerta') + ' · alerta hasta el ' + fd(a.hasta) + ' (día ' + a.K90 + ')</span><span style="flex:1;position:relative;height:7px;background:rgba(255,255,255,0.12);border-radius:3px;overflow:hidden;min-width:60px;"><span style="position:absolute;left:0;top:0;bottom:0;width:' + pctK + '%;background:rgba(245,158,11,0.25);"></span><span style="position:absolute;left:0;top:0;bottom:0;width:' + pct + '%;background:linear-gradient(90deg,#a78bfa,#f59e0b);"></span></span></div>';
+                        h += '<div style="font-size:9px;color:#c4b5fd;margin-bottom:4px;">' + (a.kInfo.emp ? 'En ' + L + ', tras romper un rezago del ' + gN + ' (' + a.kInfo.n + ' veces), otro número del grupo volvió a salir 3 de cada 4 veces en ' + a.K + ' día' + (a.K === 1 ? '' : 's') + ' o menos y 9 de cada 10 en ' + a.K90 + '.' : 'Pocas rupturas del ' + gN + ' en ' + L + ' (' + a.kInfo.n + '): los plazos salen de su frecuencia normal acá (3 de cada 4 veces sale en ' + a.K + ' días; 9 de cada 10 en ' + a.K90 + ').') + '</div>';
+                        var nums = (NUMBER_GROUPS[g] || []).map(function(n) { return { n: n, s: (scores[n] && scores[n].score) || 0, ya: e.fut.filter(function(f) { return f.n === n; }).length, rompio: n === e.n }; }).sort(function(x, y) { return (y.s - x.s) || (x.n < y.n ? -1 : 1); });
+                        h += '<div style="display:flex;flex-wrap:wrap;gap:4px;">';
+                        nums.forEach(function(x) {
+                            var bc = x.rompio ? '#f59e0b' : (x.ya ? '#22c55e' : 'rgba(196,181,253,0.45)');
+                            h += '<span title="' + x.n + ': ' + x.s + ' señales en ' + L + (x.rompio ? ' · fue el que rompió el rezago' : '') + (x.ya ? ' · ya salió después de la ruptura' : '') + '" style="display:inline-flex;flex-direction:column;align-items:center;min-width:40px;background:rgba(0,0,0,0.3);border:1.5px solid ' + bc + ';border-radius:6px;padding:1px 5px;line-height:1.1;cursor:help;"><b style="font-family:monospace;font-size:14px;color:#fff;">' + x.n + '</b><small style="font-size:8px;color:' + (x.rompio ? '#fde68a' : x.ya ? '#86efac' : '#c4b5fd') + ';">' + (x.rompio ? 'rompió' : x.ya ? '✓ salió' : x.s + ' señ.') + '</small></span>';
+                        });
+                        h += '</div></div>';
+                    });
+                }
+                // V46.9.322: seguimiento en vivo de esta lotería
+                try {
+                    var VV = _ngpSegVivo(L);
+                    if (VV) {
+                        var lv = VV.live, iv = lv.e > 0 ? lv.h / lv.e : 0;
+                        h += '<div style="font-size:10px;color:#fde68a;margin-top:5px;">📋 <b>En vivo desde ' + fd(_NGP_SEG_DESDE) + ' en ' + L + ':</b> ' + VV.tot + ' ruptura' + (VV.tot === 1 ? '' : 's') + ' de rezago' + (VV.tot ? ' · ' + VV.conJale + ' ya con jale' : '') + (lv.c ? ' · de las ' + lv.c + ' con su zona cerrada, ' + lv.h + ' tuvieron jale (azar ' + lv.e.toFixed(1).replace('.', ',') + ' · ×' + iv.toFixed(2).replace('.', ',') + ')' : '') + (VV.pend ? ' · ' + VV.pend + ' en curso' : '') + '.</div>';
+                    }
+                } catch (eVV) {}
+                // perfil del jale en esta lotería
+                if (S && S.n >= 15) {
+                    var dI = S.dist, n = S.n, iK = S.iK, i1 = S.i1;
+                    var ver = (Math.abs(iK.z) < 2 && Math.abs(i1.z) < 2) ? '<b style="color:#e2e8f0;">igual que lo normal</b>: después de romper, el grupo sale al mismo ritmo de siempre (no hay jale extra comprobado)' : (iK.z >= 2 || i1.z >= 2) ? '<b style="color:#86efac;">jala MÁS que lo normal</b>' : '<b style="color:#fca5a5;">sale MENOS que lo normal</b>';
+                    h += '<div style="font-size:10px;color:#ddd6fe;margin-top:5px;border-top:1px dashed rgba(167,139,250,0.4);padding-top:4px;line-height:1.5;"><b style="color:#fff;">Cómo jala ' + L + '</b> (' + n + ' rupturas de rezago desde ' + fd(S.desde) + '/' + S.desde.substring(2, 4) + '): el siguiente número del grupo salió <b>el mismo día ' + pc(dI.d0 / n) + '</b> · al día siguiente ' + pc(dI.d1 / n) + ' · a los 2 días ' + pc(dI.d2 / n) + ' · de 3 a 7 días ' + pc(dI.d37 / n) + ' · de 8 a 14 días ' + pc(dI.d814 / n) + ' · no salió en 14 días ' + pc(dI.nunca / n) + '. Plazo típico: <b>' + (S.med === null ? '—' : S.med + ' día' + (S.med === 1 ? '' : 's')) + '</b> (la mitad de las veces). Plazo de alerta: <b>' + S.K + ' días</b> cubren 3 de cada 4 jales y <b>' + S.K90 + '</b> cubren 9 de cada 10. En ' + S.K + ' días llegan en promedio <b>' + S.extra.toFixed(1).replace('.', ',') + '</b> números más del grupo; de esos, repite el mismo número ' + pc(S.pMismo) + ' (lo normal para el tamaño del grupo: ' + pc(S.pMismoEsp) + ') y el resto son otros números del grupo.<br>Comparado con la frecuencia normal del grupo: ×' + i1.i.toFixed(2).replace('.', ',') + ' al día siguiente, ×' + iK.i.toFixed(2).replace('.', ',') + ' en ' + S.K + ' días → ' + ver + '.</div>';
+                } else {
+                    h += '<div style="font-size:10px;color:#c4b5fd;margin-top:5px;">Todavía hay pocas rupturas de rezago registradas en ' + L + ' para medir su jale.</div>';
+                }
+                // ranking de loterías
+                var rows = Object.keys(C.L).map(function(L2) { return { L: L2, s: C.L[L2].st }; }).filter(function(r) { return r.s && r.s.n >= 15; }).sort(function(a, b) { return b.s.i2.i - a.s.i2.i; });
+                if (rows.length) {
+                    var ab = (window._ngpSegAbierto && window._ngpSegAbierto[L]) ? ' open' : '';
+                    h += '<details' + ab + ' ontoggle="window._ngpSegAbierto=window._ngpSegAbierto||{};window._ngpSegAbierto[\'' + L.replace(/'/g, "\\'") + '\']=this.open" style="margin-top:5px;"><summary style="cursor:pointer;font-size:10px;color:#c4b5fd;font-weight:bold;">🏁 ¿En qué lotería jala más? (comparación de todas)</summary>';
+                    h += '<div style="display:grid;grid-template-columns:minmax(110px,1.6fr) repeat(7,minmax(46px,1fr));font-size:10px;background:rgba(0,0,0,0.3);border-radius:7px;overflow:hidden;margin-top:4px;">';
+                    ['Lotería', 'Rupturas', 'Mismo día', '≤1 día', '≤2 días', '≤3 días', 'Alerta (3/4 · 9/10)', 'vs normal (2 d)'].forEach(function(t, i) { h += '<div style="padding:3px 5px;font-weight:bold;color:#c4b5fd;text-align:' + (i ? 'center' : 'left') + ';">' + t + '</div>'; });
+                    rows.forEach(function(r) {
+                        var s = r.s, me = r.L === L, z = s.i2.z, col = z >= 2 ? '#86efac' : z <= -2 ? '#fca5a5' : '#e2e8f0';
+                        var c = function(t, cl, al) { return '<div style="padding:2px 5px;border-top:1px solid rgba(167,139,250,0.2);text-align:' + (al || 'center') + ';color:' + (cl || '#ddd6fe') + ';' + (me ? 'background:rgba(167,139,250,0.22);font-weight:bold;' : '') + '">' + t + '</div>'; };
+                        h += c(r.L, me ? '#fff' : '#ddd6fe', 'left') + c(s.n) + c(pc(s.cum[0])) + c(pc(s.cum[1])) + c(pc(s.cum[2])) + c(pc(s.cum[3])) + c(s.K + ' · ' + s.K90 + ' d') + c('×' + s.i2.i.toFixed(2).replace('.', ',') + (Math.abs(z) >= 2 ? ' ✱' : ''), col);
+                    });
+                    h += '</div><div style="font-size:9px;color:#94a3b8;margin-top:3px;">Los % dependen sobre todo de cuántos sorteos tiene cada lotería por día. Lo que mide el jale real es la última columna: ×1 = igual que la frecuencia normal del grupo; ✱ = diferencia fuera de lo que da el azar. ' + (rows.some(function(r) { return Math.abs(r.s.i2.z) >= 2; }) ? 'Ojo: con tantas loterías comparadas, algún ✱ puede salir por pura suerte.' : 'Hoy ninguna lotería muestra un jale claro.') + ' El seguimiento sirve como recordatorio del plazo y no suma puntos.</div></details>';
+                }
+                h += '</div>';
+                return h;
+            } catch (e) { console.error('[SEG-REZ]', e); return ''; }
+        }
+        function _ngpSegRender() {
+            document.querySelectorAll('[data-ngpseg]').forEach(function(b) { var L = b.getAttribute('data-ngpseg'); var t = document.createElement('div'); t.innerHTML = _ngpSegHTML(L); if (t.firstChild) b.replaceWith(t.firstChild); });
+        }
         function _ngpMDGlobalHTML() {
             try {
                 var out = '';
@@ -39775,6 +39951,7 @@ function senalesDe(nn) {
                 // V46.9.272 (pedido de Leo): abrir el panel de los 2 grupos más rezagados (todas las loterías, con fichas para elegir)
                 html += '<div style="margin:0 0 7px;"><button onclick="_ngpFlotAbrirDesde(\'' + rk.lot.replace(/'/g, "\\'") + '\')" title="Abre el panel con los 2 grupos más rezagados de TODAS las loterías (podés elegir una o varias con las fichas) — con promedio, excedido, última salida, último número, top 3 salidores, señales y la decena/terminación más pegada" style="background:linear-gradient(135deg,#7f1d1d,#dc2626);border:1.5px solid #fca5a5;color:#fff;padding:5px 11px;border-radius:7px;cursor:pointer;font-size:10px;font-weight:bold;">🎲 2 grupos más rezagados por lotería · decena y terminación más pegadas</button></div>';
                 try { html += _ngpPegadosHTML(rk.lot, rk.scores || {}); } catch (ePg) {} // V46.9.264/265 (pedido de Leo): grupos pegados a punto de caer, con señales
+                try { html += _ngpSegHTML(rk.lot, rk.scores || {}); } catch (eSg) {} // V46.9.321 (pedido de Leo): 🧲 seguimiento de grupos rezagados + jale
                 html += '<div style="display:flex;gap:5px;margin-top:6px;">';
                 if (!rk.top.length) html += '<div style="font-size:10px;color:#64748b;padding:4px;">Sin candidatos (necesita más capturas de esta lotería).</div>';
                 var _hayT5 = false;
@@ -81268,7 +81445,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r253 · v46.9.320</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r255 · v46.9.322</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {
