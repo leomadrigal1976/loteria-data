@@ -36547,6 +36547,7 @@ function senalesDe(nn) {
                     if (es) html += '<br>⏳ En ' + L + ': ' + es.linea + '.';
                     if (consid.length) html += '<br>✅ Consideraciones del día: ' + consid.join(' · ') + '.';
                     html += '<br><span style="color:#f9a8d4;">📈 ' + histTxt + '. Alerta informativa: no suma puntos.</span>';
+                    html += _ngpRepNumLinea(L, x); // V46.9.325
                     html += '</div>';
                 });
                 return html;
@@ -37343,6 +37344,7 @@ function senalesDe(nn) {
                     if (!compacto) {
                         h += '<div style="font-size:10px;line-height:1.6;color:#fed7aa;">📊 ' + _ngpObsStatTxt(st.all, 'Historial (siguiente sorteo de ' + cf.B + ')') + ' · ' + _ngpObsStatTxt(st.y12, 'últimos 12 meses') + '</div>';
                         h += '<div style="font-size:10px;line-height:1.6;color:#fef3c7;">👀 Seguimiento desde ' + _ngpObsFD(_NGP_OBS_DESDE) + ': ' + (st.live.c ? _ngpObsStatTxt(st.live, 'se dio') + (st.live.ej.length ? ' — ' + st.live.ej.slice(-4).map(function(x) { return _ngpObsFD(x.a.date) + ' ' + x.a.n + '→' + x.b.n; }).join(', ') : '') : 'todavía sin casos') + '</div>';
+                        h += _ngpRepParLinea(cf.A, cf.B, cf.tipo, '#fef3c7'); // V46.9.325
                         if (st.ej.length) h += '<div style="font-size:9px;color:#fdba74;">Últimas veces: ' + st.ej.slice(-5).map(function(x) { return _ngpObsFD(x.a.date) + ' ' + x.a.n + ' → ' + x.b.n; }).join(' · ') + ' · <span style="color:#94a3b8;">' + cf.nota + '</span></div>';
                     }
                     h += '</div>';
@@ -37369,6 +37371,7 @@ function senalesDe(nn) {
                     if (!compacto) {
                         h += '<div style="font-size:10px;line-height:1.6;color:#fed7aa;margin-top:2px;">📊 ' + _ngpObsStatTxt(st.all, 'Historial (el mismo día en ' + rl.L + ')') + (st.ult.length ? ' · últimas: ' + st.ult.slice(-4).map(function(u) { return _ngpObsFD(u.d) + ' ' + _ngpObsH12(u.t) + '→' + _ngpObsH12(u.t2); }).join(', ') : '') + '</div>';
                         h += '<div style="font-size:10px;color:#fef3c7;">👀 Seguimiento desde ' + _ngpObsFD(_NGP_OBS_DESDE) + ': ' + (st.live.c ? _ngpObsStatTxt(st.live, 'se dio') : 'todavía sin casos') + '</div>';
+                        h += _ngpRepLineaMD(rl); // V46.9.325
                     }
                     h += '</div>';
                 });
@@ -38476,6 +38479,127 @@ function senalesDe(nn) {
                 if (!hs.length) return '';
                 return '<div style="margin-top:4px;background:#0e7490;border:2px solid #67e8f9;border-radius:6px;padding:3px 6px;font-size:10px;color:#fff;line-height:1.4;font-weight:bold;">🌐 Ya salió hoy en otras: ' + hs.map(function(x) { return '<span style="font-family:monospace;font-size:13px;background:#fff;color:#0c4a6e;border-radius:4px;padding:0 4px;">' + x.n + '</span> <span style="font-weight:normal;">(' + x.otras.map(function(s) { return s.lot; }).join(', ') + ')</span>'; }).join(' · ') + '</div>';
             } catch (e) { return ''; }
+        }
+        // ═══ V46.9.325 (pedido de Leo): 🕒 última vez + cada cuántos sorteos (informativo) ═══
+        function _ngpRepGapTxt(hitsIdx, nTot, eTot, etqL) {
+            // hitsIdx: índices (en la serie de la lotería destino) donde se dio · nTot: sorteos de esa lotería en el periodo · eTot: aciertos esperados por azar
+            var n = hitsIdx.length; if (!n) return '';
+            var cada = nTot / n, azar = eTot > 0 ? nTot / eTot : null;
+            return 'se da <b>cada ~' + Math.round(cada) + ' sorteos</b> de ' + etqL + (azar ? ' (por azar sería cada ~' + Math.round(azar) + ')' : '');
+        }
+        function _ngpRepUltTxt(S, idx, F) {
+            if (idx === null || idx === undefined || !S[idx]) return 'nunca registrado';
+            var s = S[idx], sorteos = S.length - 1 - idx, dias = _ngpSegDD(s.date, F.hoyStr);
+            return '<b>' + _ngpObsFD(s.date) + ' ' + _ngpObsH12(s.time) + '</b> (hace ' + sorteos + ' sorteo' + (sorteos === 1 ? '' : 's') + ', ' + dias + ' día' + (dias === 1 ? '' : 's') + ')';
+        }
+        function _ngpRepTargets(n, tipo) {
+            if (tipo === 'mv') { var r = n[1] + n[0]; return r !== n ? [n, r] : [n]; }
+            return _ngpObsTargets(n, tipo);
+        }
+        // par A → B: el último número de A, ¿sale (según tipo) en el SIGUIENTE sorteo de B?
+        function _ngpRepParHist(A, B, tipo) {
+            var F = window._ngpFiltro, key = A + '>' + B + '|' + tipo + '|' + _ngpDV() + '|' + F.hoyStr;
+            window._ngpRepParC = window._ngpRepParC || {};
+            if (window._ngpRepParC[key]) return window._ngpRepParC[key];
+            var SA = _ngpObsSerie(A), SB = _ngpObsSerie(B), ix = {}, d12 = _ngpRegFechaMas(F.hoyStr, -365);
+            SB.forEach(function(s, i) { ix[s.date + '|' + s.time] = i; });
+            var out = { hits: [], h12: [], e: 0, e12: 0, c: 0, c12: 0, ej: [], first: null, first12: null };
+            SA.forEach(function(a) {
+                if (a.date >= F.hoyStr) return;
+                var T = _ngpRepTargets(a.n, tipo); if (!T.length) return;
+                var nb = _ngpObsNext(SB, a.date, a.time); if (!nb) return;
+                var ib = ix[nb.date + '|' + nb.time]; if (ib === undefined) return;
+                if (out.first === null) out.first = ib;
+                var p = T.length / 100; out.c++; out.e += p;
+                if (a.date >= d12) { if (out.first12 === null) out.first12 = ib; out.c12++; out.e12 += p; }
+                if (T.indexOf(nb.n) >= 0) { out.hits.push(ib); out.ej.push({ a: a, b: nb }); if (a.date >= d12) out.h12.push(ib); }
+            });
+            out.SB = SB;
+            window._ngpRepParC[key] = out;
+            return out;
+        }
+        function _ngpRepParLinea(A, B, tipo, col) {
+            try {
+                var F = window._ngpFiltro, H = _ngpRepParHist(A, B, tipo), SB = H.SB; if (!H.c) return '';
+                var cortL = function(L) { return L === 'Nicaragua' ? 'Nica' : L; };
+                var last = H.ej.length ? H.ej[H.ej.length - 1] : null;
+                var nTot = H.first !== null ? SB.length - H.first : 0, n12 = H.first12 !== null ? SB.length - H.first12 : 0;
+                var eTot = H.e; // aciertos esperados por azar en el periodo
+                var t = '🕒 <b>Última vez que se dio en ' + cortL(B) + ':</b> ' + (last ? _ngpRepUltTxt(SB, H.hits[H.hits.length - 1], F) + ' — ' + cortL(A) + ' ' + last.a.n + ' → ' + cortL(B) + ' ' + last.b.n : 'nunca registrado');
+                if (H.hits.length) t += ' · ' + _ngpRepGapTxt(H.hits, nTot, eTot, cortL(B)) + (H.h12.length ? ' · últimos 12 meses cada ~' + Math.round(n12 / H.h12.length) : '');
+                return '<div style="font-size:10px;line-height:1.5;color:' + (col || '#e0f2fe') + ';margin-top:3px;">' + t + '. <span style="opacity:0.7;">Informativo.</span></div>';
+            } catch (e) { return ''; }
+        }
+        // Anguila en observación (mismo día): última vez + cada cuántos sorteos
+        function _ngpRepLineaMD(rl) {
+            try {
+                var F = window._ngpFiltro, S = _ngpObsSerie(rl.L), hits = [], last = null, porDia = {};
+                S.forEach(function(s, i) { if (s.date < F.hoyStr) (porDia[s.date] = porDia[s.date] || []).push(i); });
+                var dias = Object.keys(porDia).sort();
+                dias.forEach(function(d) {
+                    var arr = porDia[d];
+                    for (var a = 0; a < arr.length; a++) {
+                        if (S[arr[a]].n !== rl.n) continue;
+                        for (var b = a + 1; b < arr.length; b++) if (rl.obj.indexOf(S[arr[b]].n) >= 0) { hits.push(arr[b]); last = { o: S[arr[a]], h: S[arr[b]] }; break; }
+                    }
+                });
+                if (!dias.length) return '';
+                var nTot = S.length - porDia[dias[0]][0];
+                var t = '🕒 <b>Última vez que se dio en ' + rl.L + ':</b> ' + (last ? _ngpRepUltTxt(S, hits[hits.length - 1], F) + ' — ' + rl.n + ' a las ' + _ngpObsH12(last.o.time) + ' → ' + last.h.n + ' a las ' + _ngpObsH12(last.h.time) : 'nunca registrado');
+                if (hits.length) t += ' · se da <b>cada ~' + Math.round(nTot / hits.length) + ' sorteos</b> de ' + rl.L;
+                return '<div style="font-size:10px;line-height:1.5;color:#fef3c7;margin-top:2px;">' + t + '. <span style="opacity:0.7;">Informativo.</span></div>';
+            } catch (e) { return ''; }
+        }
+        // número X (o su vuelta) en L DESPUÉS de haber salido ese mismo día en otra lotería
+        function _ngpRepNumLinea(L, x) {
+            try {
+                var F = window._ngpFiltro, key = _ngpDV() + '|' + F.hoyStr;
+                if (!window._ngpRepNumDiaC || window._ngpRepNumDiaC.k !== key) {
+                    var m = {}; (F.serie || []).forEach(function(s) { if (!/^\d\d$/.test(s.n) || !s.date) return; var t = ('' + s.time).substring(0, 5); var dd = m[s.date] = m[s.date] || {}; (dd[s.n] = dd[s.n] || []).push({ L: s.lot, t: t }); });
+                    window._ngpRepNumDiaC = { k: key, v: m };
+                }
+                var M = window._ngpRepNumDiaC.v, S = _ngpObsSerie(L), rev = x[1] + x[0], set = {}; set[x] = 1; set[rev] = 1;
+                var hits = [], gen = 0, last = null, first = null;
+                S.forEach(function(s, i) {
+                    if (s.date >= F.hoyStr || !set[s.n]) return;
+                    if (first === null) first = i;
+                    gen++;
+                    var dd = M[s.date] || {}, prev = null;
+                    [x, rev].forEach(function(k) { (dd[k] || []).forEach(function(o) { if (o.L !== L && o.t < s.time && (!prev || o.t < prev.t)) prev = { L: o.L, t: o.t, n: k }; }); });
+                    if (prev) { hits.push(i); last = { s: s, p: prev }; }
+                });
+                if (first === null) return '<br><span style="color:#fbcfe8;">🕒 En ' + L + ' el ' + x + (rev !== x ? ' o el ' + rev : '') + ' todavía no tiene salidas registradas.</span>';
+                var nTot = S.length - first;
+                var t = '🕒 <b>Última vez que cayó en ' + L + ' después de salir ese día en otra lotería:</b> ' + (last ? _ngpRepUltTxt(S, hits[hits.length - 1], F) + ' — ' + last.p.L + ' ' + _ngpObsH12(last.p.t) + ' (' + last.p.n + ') → ' + L + ' ' + last.s.n : 'nunca');
+                t += (hits.length ? ' · pasa <b>cada ~' + Math.round(nTot / hits.length) + ' sorteos</b> de ' + L : '') + ' · en general el ' + x + (rev !== x ? ' o el ' + rev : '') + ' sale acá cada ~' + Math.round(nTot / Math.max(1, gen)) + ' sorteos';
+                return '<br><span style="color:#fbcfe8;">' + t + '. Informativo.</span>';
+            } catch (e) { return ''; }
+        }
+        // NUEVO: ↔ repetición entre Tica, Nicaragua y Honduras (mismo número o su vuelta en el siguiente sorteo)
+        function _ngpRepCruceHTML(L) {
+            try {
+                var F = window._ngpFiltro; if (!F || ['Tica', 'Nicaragua', 'Honduras'].indexOf(L) < 0) return '';
+                var cortL = function(x) { return x === 'Nicaragua' ? 'Nica' : x; };
+                var SL = _ngpObsSerie(L), ayer = _ngpRegFechaMas(F.hoyStr, -1), filas = '';
+                var rest = (typeof _ngpMDRestantes === 'function') ? _ngpMDRestantes(L) : [];
+                ['Tica', 'Nicaragua', 'Honduras'].forEach(function(A) {
+                    if (A === L) return;
+                    var SA = _ngpObsSerie(A); if (!SA.length) return;
+                    var a = SA[SA.length - 1]; if (a.date !== F.hoyStr && a.date !== ayer) return;
+                    var T = _ngpRepTargets(a.n, 'mv'), nb = _ngpObsNext(SL, a.date, a.time);
+                    if (nb && nb.date !== F.hoyStr) return;
+                    if (!nb && !rest.length) return;
+                    var H = _ngpRepParHist(A, L, 'mv'), idx = H.e > 0 ? H.hits.length / H.e : 0;
+                    filas += '<div style="background:rgba(0,0,0,0.25);border-radius:7px;padding:5px 8px;margin-top:5px;">';
+                    filas += '<div style="font-size:12px;color:#fff;">Salió el <b style="font-family:monospace;font-size:16px;">' + a.n + '</b> en <b>' + cortL(A) + '</b> (' + (a.date !== F.hoyStr ? 'ayer ' : '') + _ngpObsH12(a.time) + ') → ';
+                    if (!nb) filas += 'su repetición ' + T.map(function(x) { return '<b style="font-family:monospace;font-size:16px;background:rgba(255,255,255,0.15);border:1.5px solid #f9a8d4;border-radius:5px;padding:0 6px;">' + x + '</b>'; }).join(' o vuelta ') + ' en ' + cortL(L) + ' · próximo sorteo <b>' + rest[0] + '</b>';
+                    else filas += (T.indexOf(nb.n) >= 0 ? '<span style="background:#16a34a;border:1.5px solid #86efac;border-radius:5px;padding:0 7px;font-weight:bold;">✅ ¡SE DIO! ' + cortL(L) + ' ' + _ngpObsH12(nb.time) + ' → ' + nb.n + '</span>' : '<span style="color:#cbd5e1;">❌ no se dio: ' + cortL(L) + ' ' + _ngpObsH12(nb.time) + ' → ' + nb.n + '</span>');
+                    filas += '</div>' + _ngpRepParLinea(A, L, 'mv', '#fbcfe8');
+                    filas += '<div style="font-size:9px;color:#f9a8d4;">Historial ' + cortL(A) + ' → ' + cortL(L) + ': ' + H.hits.length + ' de ' + H.c + ' veces (por azar ~' + H.e.toFixed(0) + ', ×' + idx.toFixed(2).replace('.', ',') + ').</div></div>';
+                });
+                if (!filas) return '';
+                return '<div style="background:linear-gradient(135deg,#500724,#1e1b4b);border:2px solid #f472b6;border-radius:10px;padding:7px 11px;margin-bottom:8px;color:#fce7f3;"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:13px;font-weight:bold;color:#fff;">↔ REPETICIÓN ENTRE LOTERÍAS → ' + L.toUpperCase() + '</span><span style="font-size:9px;color:#f9a8d4;">mismo número o su vuelta en el siguiente sorteo · informativo, sin puntos</span></div>' + filas + '</div>';
+            } catch (e) { console.error('[REP-CRUCE]', e); return ''; }
         }
         function _ngpMDGlobalHTML() {
             try {
@@ -40095,6 +40219,7 @@ function senalesDe(nn) {
                 try { html += _ngpMDAlertaHTML(rk.lot); } catch (eMD) {} // V46.9.285: 🔂 mismo día
                 try { html += _ngpT47AlertaHTML(rk.lot); } catch (eT47) {} // V46.9.289: 🔁 terminación 4↔7
                 try { html += _ngpObsAlertaHTML(rk.lot); } catch (eObs) {} // V46.9.295: alertas en observación (sin puntos)
+                try { html += _ngpRepCruceHTML(rk.lot); } catch (eRC) {} // V46.9.325: ↔ repetición entre Tica, Nica y Honduras
                 try { html += _ngpTPXAlertaHTML(rk.lot); } catch (eTPX) {} // V46.9.323: 🌐 top del próximo sorteo ya salió hoy en otras loterías
                 try { html += _ngpVibLiderAlertaHTML(rk.lot); } catch (eVL) {} // V46.9.319: vibración que más pesa hoy
                 try { html += _ngpRegAlertaHTML(rk.lot); } catch (eRg) {} // V46.9.280: regreso pendiente en esta lotería
@@ -81597,7 +81722,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r257 · v46.9.324</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r258 · v46.9.325</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {
