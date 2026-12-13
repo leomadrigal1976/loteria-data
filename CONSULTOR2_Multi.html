@@ -37928,6 +37928,7 @@ function senalesDe(nn) {
         var _NGP_VIBSIM_PTS = 4;
         function _ngpVibSimLinea(off) {
             var F = window._ngpFiltro;
+            if (off === 'L') { var VL = _ngpVibLider(); if (VL && VL.lider) return { set: VL.lider.set, et: VL.lider.et, fe: VL.lider.fe }; return { set: {}, et: '' }; } // V46.9.327
             var L6 = [F.vibHoy, F.vibManana, F.vibPasado, F.vibPasado2, F.vibPasado3, F.vibPasado4];
             var et = ['HOY', 'MAÑANA', 'PASADO MAÑANA', 'EN 3 DÍAS', 'EN 4 DÍAS', 'EN 5 DÍAS'][off];
             return { set: L6[off] || {}, et: et };
@@ -37966,7 +37967,7 @@ function senalesDe(nn) {
             filas.sort(function(x, y) { return y.mejor - x.mejor; });
             global.sort(function(x, y) { return y.a - x.a; });
             var h = '<div style="background:linear-gradient(135deg,#042f2e,#1e1b4b);border:2px solid #2dd4bf;border-radius:11px;padding:9px 12px;margin:-4px 0 10px;color:#ccfbf1;">';
-            h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:13px;font-weight:bold;color:#fff;">🎯 TOP 5 ALTERNATIVO — vibración de ' + LN.et + ' (' + DIAS[dV.getDay()] + ' ' + dV.getDate() + ') con +' + P + '</span><button onclick="_ngpVibSim(' + off + ')" style="background:rgba(0,0,0,0.3);border:1px solid #5eead4;color:#ccfbf1;border-radius:6px;padding:2px 10px;font-size:10px;cursor:pointer;">✕ Cerrar</button></div>';
+            h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:13px;font-weight:bold;color:#fff;">🎯 TOP 5 ALTERNATIVO — ' + (off === 'L' ? 'vibraciones de ' + LN.et + ' (' + LN.fe + ')' : 'vibración de ' + LN.et + ' (' + DIAS[dV.getDay()] + ' ' + dV.getDate() + ')') + ' con +' + P + '</span><button onclick="_ngpVibSim(' + off + ')" style="background:rgba(0,0,0,0.3);border:1px solid #5eead4;color:#ccfbf1;border-radius:6px;padding:2px 10px;font-size:10px;cursor:pointer;">✕ Cerrar</button></div>';
             h += '<div style="font-size:10px;color:#99f6e4;margin:3px 0 7px;">Mismas señales del DDG + <b>' + P + ' puntos</b> a TODOS los números de esta vibración en cada lotería, también a los que ya salieron hoy ahí (pueden repetir, marcados 🔁) (' + nums.join(' · ') + '). <b>Es solo una simulación: el TOP 5 normal de las tarjetas no cambia.</b> Naranja = recibió +' + P + ' · ★ = no estaba en el TOP 5 normal.</div>';
             if (global.length) {
                 // V46.9.317 (pedido de Leo): una tarjeta por NÚMERO (sin repetir), con su mejor lotería y las demás donde rinde
@@ -38017,7 +38018,15 @@ function senalesDe(nn) {
             lineas.sort(function(a, b) { return (b.pct - a.pct) || (b.vec - a.vec); });
             var L0 = lineas[0];
             var raro = null; try { raro = _ngpVibPctRaro(L0.off, hoyS.length, L0.pct); } catch (e) {}
-            var v = { lider: L0, segunda: lineas[1] || null, norm: norm, draws: hoyS.length, raro: raro, sobresale: (L0.pct >= norm * 1.3 && L0.sal >= 3), cnt: cnt };
+            var v = { lider: L0, segunda: lineas[1] || null, norm: norm, draws: hoyS.length, raro: raro, sobresale: (L0.pct >= norm * 1.3 && L0.sal >= 3), cnt: cnt, lideres: [L0] };
+            // V46.9.327 (pedido de Leo): si otras líneas pesan casi igual (≤3 puntos de diferencia y 3+ números salidos), van JUNTAS
+            var co = lineas.filter(function(l) { return l.sal >= 3 && l.pct >= L0.pct - 3; }).slice(0, 3);
+            if (co.length >= 2) {
+                var U = {}; co.forEach(function(l) { Object.keys(l.set).forEach(function(n) { U[n] = 1; }); });
+                var salU = Object.keys(U).filter(function(n) { return cnt[n]; }).length;
+                v.lider = { off: 'L', multi: true, partes: co, et: co.map(function(l) { return l.et; }).join(' + '), fe: co.map(function(l) { return l.fe; }).join(' y '), set: U, nums: Object.keys(U).sort(), sal: salU, tot: Object.keys(U).length, pct: 100 * salU / Object.keys(U).length, vec: co.reduce(function(a, l) { return a + l.vec; }, 0) };
+                v.lideres = co; v.segunda = lineas[co.length] || null;
+            }
             window._ngpVibLidC = { k: key, v: v };
             return v;
         }
@@ -38026,18 +38035,29 @@ function senalesDe(nn) {
                 var F = window._ngpFiltro, V = _ngpVibLider(); if (!V || !V.lider || !V.lider.sal) return '';
                 var rest = _ngpVibRestDe(L); if (!rest.length) return '';
                 var li = V.lider, sc = _ngpFlotScores(L) || {}, P = _NGP_VIBSIM_PTS;
+                var _cortoV = { 'HOY': 'hoy', 'MAÑANA': 'mañana', 'PASADO MAÑANA': 'pasado mañana', 'EN 3 DÍAS': 'en 3 días', 'EN 4 DÍAS': 'en 4 días', 'EN 5 DÍAS': 'en 5 días' };
                 var hoyL = {}, otras = {};
                 (F.serie || []).forEach(function(s) { if (s.date !== F.hoyStr || !li.set[s.n]) return; if (s.lot === L) hoyL[s.n] = 1; else (otras[s.n] = otras[s.n] || []).push(s.lot); });
-                var nums = li.nums.map(function(n) { var b = sc[n] ? sc[n].score : 0; return { n: n, b: b, a: b + P, aca: !!hoyL[n], otras: otras[n] || [] }; }).sort(function(x, y) { return (y.a - x.a) || (x.n < y.n ? -1 : 1); });
+                var partes = li.multi ? li.partes : [li];
+                var chips = function(q) {
+                    var nums = Object.keys(q.set).sort().map(function(n) { var b = sc[n] ? sc[n].score : 0; return { n: n, b: b, a: b + P, aca: !!hoyL[n], otras: otras[n] || [], tamb: partes.filter(function(o) { return o !== q && o.set[n]; }).map(function(o) { return _cortoV[o.et] || o.et; }) }; }).sort(function(x, y) { return (y.a - x.a) || (x.n < y.n ? -1 : 1); });
+                    var s = '<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">';
+                    nums.forEach(function(x, i) {
+                        s += '<span title="' + x.n + ': ' + x.b + ' señales + ' + P + ' = ' + x.a + (x.aca ? ' · ya salió hoy acá' : '') + (x.otras.length ? ' · hoy salió en ' + x.otras.join(', ') : '') + (x.tamb.length ? ' · también está en la vibración de ' + x.tamb.join(' y ') : '') + '" style="display:inline-flex;flex-direction:column;align-items:center;min-width:42px;background:' + (i < 3 ? 'rgba(250,204,21,0.2)' : 'rgba(0,0,0,0.3)') + ';border:1px solid ' + (i < 3 ? '#facc15' : 'rgba(253,230,138,0.35)') + ';border-radius:6px;padding:1px 6px;line-height:1.1;cursor:help;"><b style="font-family:monospace;font-size:15px;color:#fff;">' + x.n + (x.aca ? '<sup style="font-size:8px;">🔁</sup>' : '') + (x.otras.length ? '<sup style="font-size:8px;color:#86efac;">✓</sup>' : '') + '</b><small style="font-size:8px;color:#fde68a;">' + x.a + ' señ.</small>' + (x.tamb.length ? '<small style="font-size:7px;color:#facc15;font-weight:bold;">también ' + x.tamb.join(' y ') + '</small>' : '') + '</span>';
+                    });
+                    return s + '</div>';
+                };
                 var col = V.sobresale ? '#facc15' : '#94a3b8';
                 var h = '<div style="background:linear-gradient(135deg,#422006,#1e1b4b);border:2px solid ' + col + ';border-radius:10px;padding:7px 11px;margin-bottom:8px;color:#fef9c3;">';
-                h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:13px;font-weight:bold;color:#fff;">⚖️ VIBRACIÓN QUE MÁS PESA HOY: ' + li.et + ' <span style="font-size:11px;color:#fde68a;">(' + li.fe + ')</span></span>';
-                h += '<span style="font-size:11px;"><b style="font-size:18px;color:' + col + ';">' + li.pct.toFixed(0) + '%</b> ' + li.sal + ' de ' + li.tot + ' · normal ~' + V.norm.toFixed(0) + '%' + (V.raro && V.raro.frac < 0.5 ? ' · pasa 1 de cada ' + Math.max(2, Math.round(1 / Math.max(V.raro.frac, 0.001))) + ' días' : '') + (V.sobresale ? ' · <b style="color:#facc15;">SOBRESALE</b>' : ' · <span style="color:#cbd5e1;">todavía no sobresale</span>') + (V.segunda ? ' · le sigue ' + V.segunda.et.toLowerCase() + ' ' + V.segunda.pct.toFixed(0) + '%' : '') + '</span></div>';
-                h += '<div style="font-size:10px;color:#fde68a;margin:4px 0 3px;">Sus números en <b style="color:#fff;">' + L + '</b> (próx. ' + rest[0] + '), ordenados por señales + ' + P + ' — 🔁 = ya salió acá hoy (puede repetir) · ✓ = salió hoy en otras:</div><div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">';
-                nums.forEach(function(x, i) {
-                    h += '<span title="' + x.n + ': ' + x.b + ' señales + ' + P + ' = ' + x.a + (x.aca ? ' · ya salió hoy acá' : '') + (x.otras.length ? ' · hoy salió en ' + x.otras.join(', ') : '') + '" style="display:inline-flex;flex-direction:column;align-items:center;min-width:42px;background:' + (i < 3 ? 'rgba(250,204,21,0.2)' : 'rgba(0,0,0,0.3)') + ';border:1px solid ' + (i < 3 ? '#facc15' : 'rgba(253,230,138,0.35)') + ';border-radius:6px;padding:1px 6px;line-height:1.1;cursor:help;"><b style="font-family:monospace;font-size:15px;color:#fff;">' + x.n + (x.aca ? '<sup style="font-size:8px;">🔁</sup>' : '') + (x.otras.length ? '<sup style="font-size:8px;color:#86efac;">✓</sup>' : '') + '</b><small style="font-size:8px;color:#fde68a;">' + x.a + ' señ.</small></span>';
+                h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:13px;font-weight:bold;color:#fff;">⚖️ ' + (li.multi ? 'HOY PESAN ' + partes.length + ' VIBRACIONES: ' : 'VIBRACIÓN QUE MÁS PESA HOY: ') + li.et + ' <span style="font-size:11px;color:#fde68a;">(' + li.fe + ')</span></span>';
+                h += '<span style="font-size:11px;">normal ~' + V.norm.toFixed(0) + '%' + (V.raro && V.raro.frac < 0.5 ? ' · pasa 1 de cada ' + Math.max(2, Math.round(1 / Math.max(V.raro.frac, 0.001))) + ' días' : '') + (V.sobresale ? ' · <b style="color:#facc15;">SOBRESALE</b>' : ' · <span style="color:#cbd5e1;">todavía no sobresale</span>') + (V.segunda ? ' · le sigue ' + V.segunda.et.toLowerCase() + ' ' + V.segunda.pct.toFixed(0) + '%' : '') + '</span></div>';
+                h += '<div style="font-size:10px;color:#fde68a;margin:4px 0 3px;">Números en <b style="color:#fff;">' + L + '</b> (próx. ' + rest[0] + '), ordenados por señales + ' + P + ' — 🔁 = ya salió acá hoy (puede repetir) · ✓ = salió hoy en otras' + (li.multi ? ' · cada vibración por separado' : '') + ':</div>';
+                partes.forEach(function(q) {
+                    h += '<div style="' + (li.multi ? 'background:rgba(0,0,0,0.22);border:1px solid rgba(250,204,21,0.35);border-radius:8px;padding:4px 7px;margin-top:5px;' : '') + '">';
+                    h += '<div style="font-size:11px;color:#fff;margin-bottom:3px;">🔮 <b>' + q.et + '</b> <span style="color:#fde68a;">(' + q.fe + ')</span> · <b style="font-size:15px;color:' + col + ';">' + q.pct.toFixed(0) + '%</b> · ' + q.sal + ' de ' + q.tot + ' números ya salieron</div>';
+                    h += chips(q) + '</div>';
                 });
-                h += '<button onclick="_ngpVibSim(' + li.off + ')" style="background:linear-gradient(135deg,#0f766e,#14b8a6);border:1.5px solid #99f6e4;color:#fff;border-radius:7px;padding:3px 10px;font-size:10px;font-weight:bold;cursor:pointer;margin-left:4px;">🎯 TOP 5 alternativo de todas las loterías</button></div>';
+                h += '<div style="margin-top:6px;"><button onclick="_ngpVibSim(' + (li.multi ? '\'L\'' : li.off) + ')" style="background:linear-gradient(135deg,#0f766e,#14b8a6);border:1.5px solid #99f6e4;color:#fff;border-radius:7px;padding:3px 10px;font-size:10px;font-weight:bold;cursor:pointer;">🎯 TOP 5 alternativo de todas las loterías</button></div>';
                 h += '<div style="font-size:8px;color:#94a3b8;margin-top:3px;">Ayuda visual sin puntos: en el historial, que una vibración pese más en el día no hizo que sus números salieran más en el resto del día (×0,96–1,02).</div>';
                 h += '</div>';
                 return h;
@@ -38080,7 +38100,7 @@ function senalesDe(nn) {
                     var hh = (_ngpMDRestantes(L, true) || []).filter(function(x) { var p = x.split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10) > nowMin; })[0];
                     if (!hh) return;
                     var arr = _ngpVibAltArr(L, V.lider.set, top, _ngpFlotScores(L) || {}, salHoy[L] || {}, _NGP_VIBSIM_PTS);
-                    o[L + '|' + F.hoyStr + '|' + hh] = { t: t, off: V.lider.off, pct: Math.round(V.lider.pct), sob: V.sobresale ? 1 : 0, n: top.slice(0, 5).map(function(x) { return x.num; }).join(','), a: arr.slice(0, 5).map(function(x) { return x.n; }).join(',') };
+                    o[L + '|' + F.hoyStr + '|' + hh] = { t: t, off: (V.lider.multi ? V.lider.partes[0].off : V.lider.off), et: V.lider.et, pct: Math.round(V.lider.pct), sob: V.sobresale ? 1 : 0, n: top.slice(0, 5).map(function(x) { return x.num; }).join(','), a: arr.slice(0, 5).map(function(x) { return x.n; }).join(',') };
                     n++;
                 });
                 if (n) _ngpAudGuardar(o);
@@ -38100,7 +38120,7 @@ function senalesDe(nn) {
                 var x = o[k], p = k.split('|'), nn = res[k];
                 if (!nn) { if (p[1] >= hoy) pend++; return; }
                 var N = x.n.split(','), A = x.a.split(',');
-                ev.push({ L: p[0], d: p[1], h: p[2], nn: nn, hn: N.indexOf(nn) >= 0, ha: A.indexOf(nn) >= 0, off: x.off, pct: x.pct, sob: x.sob, dif: N.slice().sort().join() !== A.slice().sort().join(), N: N, A: A });
+                ev.push({ L: p[0], d: p[1], h: p[2], nn: nn, hn: N.indexOf(nn) >= 0, ha: A.indexOf(nn) >= 0, off: x.off, et: x.et || null, pct: x.pct, sob: x.sob, dif: N.slice().sort().join() !== A.slice().sort().join(), N: N, A: A });
             });
             ev.sort(function(a, b) { return (a.d + a.h) < (b.d + b.h) ? 1 : -1; });
             var agg = function(lst) { var s = { tot: lst.length, n: 0, a: 0, soloN: 0, soloA: 0, ambos: 0, dif: 0 }; lst.forEach(function(e) { if (e.hn) s.n++; if (e.ha) s.a++; if (e.hn && e.ha) s.ambos++; else if (e.hn) s.soloN++; else if (e.ha) s.soloA++; if (e.dif) s.dif++; }); s.p = _ngpAudBinP(s.soloA, s.soloA + s.soloN); return s; };
@@ -38138,7 +38158,7 @@ function senalesDe(nn) {
                     // por día
                     var ds = Object.keys(S.dias).sort().reverse().slice(0, 14);
                     h += '<div style="font-size:10px;color:#7dd3fc;margin:7px 0 2px;font-weight:bold;">POR DÍA</div><div style="display:flex;flex-wrap:wrap;gap:4px;">';
-                    ds.forEach(function(d) { var s = S.agg(S.dias[d]), l = S.dias[d][0]; h += '<span title="vibración líder: ' + ET[l.off] + ' (' + l.pct + '%)" style="background:rgba(0,0,0,0.3);border:1px solid rgba(125,211,252,0.35);border-radius:6px;padding:2px 7px;font-size:10px;"><b style="color:#fff;">' + fd(d) + '</b> · ' + s.tot + ' sort. · N <b style="color:#fff;">' + s.n + '</b> · A <b style="color:#fdba74;">' + s.a + '</b> <small style="color:#94a3b8;">(' + ET[l.off] + ')</small></span>'; });
+                    ds.forEach(function(d) { var s = S.agg(S.dias[d]), l = S.dias[d][0]; h += '<span title="vibración líder: ' + (l.et ? l.et.toLowerCase() : ET[l.off]) + ' (' + l.pct + '%)" style="background:rgba(0,0,0,0.3);border:1px solid rgba(125,211,252,0.35);border-radius:6px;padding:2px 7px;font-size:10px;"><b style="color:#fff;">' + fd(d) + '</b> · ' + s.tot + ' sort. · N <b style="color:#fff;">' + s.n + '</b> · A <b style="color:#fdba74;">' + s.a + '</b> <small style="color:#94a3b8;">(' + (l.et ? l.et.toLowerCase() : ET[l.off]) + ')</small></span>'; });
                     h += '</div>';
                     // últimos casos donde difieren
                     var dd = S.ev.filter(function(e) { return e.hn !== e.ha; }).slice(0, 15);
@@ -38613,8 +38633,8 @@ function senalesDe(nn) {
                 var top = _ngpVibAltArr(L, li.set, rk.top || [], sc, ya, P).slice(0, 5);
                 var norm = {}; (rk.top || []).forEach(function(x) { norm[x.num] = 1; });
                 var igual = top.every(function(x) { return norm[x.n]; });
-                h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:12px;font-weight:bold;color:#fff;">🔮 TOP 5 POR LA VIBRACIÓN QUE MÁS PESA HOY: ' + li.et + ' <span style="font-size:10px;color:#fed7aa;">(' + li.fe + ' · ' + li.pct.toFixed(0) + '% ya salió)</span></span><span style="background:#fb923c;color:#1c1917;border-radius:10px;padding:0 8px;font-size:9px;font-weight:bold;white-space:nowrap;">DINÁMICO · cambia con cada sorteo</span></div>';
-                h += '<div style="font-size:9px;color:#fdba74;margin:2px 0 5px;">Las mismas señales del TOP 5 normal + <b>' + P + ' puntos</b> a los números de esa vibración (también a los que ya salieron hoy acá, 🔁). Naranja = recibió +' + P + ' · ★ = no está en el TOP 5 normal.' + (igual ? ' <b style="color:#fff;">Hoy coincide con el TOP 5 normal.</b>' : '') + '</div>';
+                h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:12px;font-weight:bold;color:#fff;">🔮 TOP 5 POR ' + (li.multi ? 'LAS ' + li.partes.length + ' VIBRACIONES QUE MÁS PESAN HOY: ' : 'LA VIBRACIÓN QUE MÁS PESA HOY: ') + li.et + ' <span style="font-size:10px;color:#fed7aa;">(' + li.fe + ' · ' + (li.multi ? li.partes.map(function(q) { return q.pct.toFixed(0) + '%'; }).join(' y ') : li.pct.toFixed(0) + '%') + ' ya salió)</span></span><span style="background:#fb923c;color:#1c1917;border-radius:10px;padding:0 8px;font-size:9px;font-weight:bold;white-space:nowrap;">DINÁMICO · cambia con cada sorteo</span></div>';
+                h += '<div style="font-size:9px;color:#fdba74;margin:2px 0 5px;">Las mismas señales del TOP 5 normal + <b>' + P + ' puntos</b> a los números de ' + (li.multi ? 'esas vibraciones (una sola vez aunque esté en varias)' : 'esa vibración') + ' (también a los que ya salieron hoy acá, 🔁). Naranja = recibió +' + P + ' · ★ = no está en el TOP 5 normal.' + (igual ? ' <b style="color:#fff;">Hoy coincide con el TOP 5 normal.</b>' : '') + '</div>';
                 h += '<div style="display:flex;gap:5px;">';
                 top.forEach(function(x) {
                     var nuevo = !norm[x.n];
@@ -39944,8 +39964,8 @@ function senalesDe(nn) {
                     // V46.9.319: botón de cálculo (+4); el de la vibración que más pesa hoy va resaltado
                     var _vibLid9 = null; try { _vibLid9 = _ngpVibLider(); } catch (eLd) {}
                     var _vibSimBtn = function(off9) {
-                        var esL = !!(_vibLid9 && _vibLid9.lider && _vibLid9.lider.off === off9 && _vibLid9.lider.sal > 0);
-                        if (esL) return '<button class="ngp-vibsim-btn" onclick="_ngpVibSim(' + off9 + ')" title="Es la vibración que más está saliendo hoy (' + _vibLid9.lider.pct.toFixed(0) + '%). Arma un TOP 5 alternativo sumando +4 a sus números (el TOP 5 normal no cambia)" style="background:linear-gradient(135deg,#a16207,#facc15);border:2px solid #fef08a;color:#1c1917;border-radius:7px;padding:3px 10px;font-size:10px;font-weight:bold;cursor:pointer;white-space:nowrap;box-shadow:0 0 12px rgba(250,204,21,0.8);">👉 PESA MÁS HOY (' + _vibLid9.lider.pct.toFixed(0) + '%) · 🎯 Calcular (+4)</button>';
+                        var _q9 = (_vibLid9 && _vibLid9.lideres) ? _vibLid9.lideres.filter(function(q) { return q.off === off9 && q.sal > 0; })[0] : null, esL = !!_q9; // V46.9.327
+                        if (esL) return '<button class="ngp-vibsim-btn" onclick="_ngpVibSim(' + off9 + ')" title="Es ' + (_vibLid9.lideres.length > 1 ? 'una de las vibraciones que más están saliendo hoy' : 'la vibración que más está saliendo hoy') + ' (' + _q9.pct.toFixed(0) + '%). Arma un TOP 5 alternativo sumando +4 a sus números (el TOP 5 normal no cambia)" style="background:linear-gradient(135deg,#a16207,#facc15);border:2px solid #fef08a;color:#1c1917;border-radius:7px;padding:3px 10px;font-size:10px;font-weight:bold;cursor:pointer;white-space:nowrap;box-shadow:0 0 12px rgba(250,204,21,0.8);">👉 PESA MÁS HOY (' + _q9.pct.toFixed(0) + '%' + (_vibLid9.lideres.length > 1 ? ', junto con otra' : '') + ') · 🎯 Calcular (+4)</button>';
                         return '<button class="ngp-vibsim-btn" onclick="_ngpVibSim(' + off9 + ')" title="Arma un TOP 5 alternativo por lotería sumando +4 a los números de esta vibración (el TOP 5 normal no cambia)" style="background:linear-gradient(135deg,#0f766e,#14b8a6);border:1.5px solid #99f6e4;color:#fff;border-radius:7px;padding:3px 10px;font-size:10px;font-weight:bold;cursor:pointer;white-space:nowrap;">🎯 Calcular con esta vibración (+4)</button>';
                     };
                     var _vibChipSal = function(vk9, sal9, fs9) {
@@ -40114,6 +40134,7 @@ function senalesDe(nn) {
                                     });
                                     html += '</span>';
                                     if (_max && _max.sal > 0) html += '<span style="display:block;font-size:10px;color:#fde68a;margin-top:4px;">👉 La que más se está adelantando es la vibración de <b style="color:#fff;">' + _max.et + ' (' + _max.fe + ')</b>: ' + _max.sal + ' de ' + _max.tot + ' números ya salieron hoy (' + _max.pct.toFixed(0) + '% vs ~' + _normA.toFixed(0) + '% normal).</span>';
+                                    try { var _VL7 = _ngpVibLider(); if (_VL7 && _VL7.lider && _VL7.lider.multi) html += '<span style="display:block;font-size:11px;color:#facc15;font-weight:bold;margin-top:3px;">⚖️ Hoy pesan juntas: ' + _VL7.lideres.map(function(q) { return q.et.toLowerCase() + ' (' + q.fe + ', ' + q.pct.toFixed(0) + '%)'; }).join(' y ') + ' — la alerta de cada lotería y el TOP 5 por vibración usan las ' + _VL7.lideres.length + '.</span>'; } catch (eVL7) {} // V46.9.327
                                     // V46.9.311 (pedido de Leo): 🔥 DÍA ATÍPICO — líneas sobre el 50 % (en observación, sin puntos)
                                     try {
                                         var _sob = _filasA.filter(function(fA) { return fA.pct > 50; });
@@ -81750,7 +81771,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r259 · v46.9.326</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r261 · v46.9.328</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {
