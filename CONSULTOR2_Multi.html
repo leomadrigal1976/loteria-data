@@ -38601,6 +38601,32 @@ function senalesDe(nn) {
                 return '<div style="background:linear-gradient(135deg,#500724,#1e1b4b);border:2px solid #f472b6;border-radius:10px;padding:7px 11px;margin-bottom:8px;color:#fce7f3;"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:13px;font-weight:bold;color:#fff;">↔ REPETICIÓN ENTRE LOTERÍAS → ' + L.toUpperCase() + '</span><span style="font-size:9px;color:#f9a8d4;">mismo número o su vuelta en el siguiente sorteo · informativo, sin puntos</span></div>' + filas + '</div>';
             } catch (e) { console.error('[REP-CRUCE]', e); return ''; }
         }
+        // ═══ V46.9.326 (pedido de Leo): TOP 5 por la vibración que más pesa hoy (+4), en cada tarjeta ═══
+        function _ngpVibAltTop5HTML(rk) {
+            try {
+                var F = window._ngpFiltro, L = rk.lot, V = _ngpVibLider(), P = _NGP_VIBSIM_PTS;
+                var h = '<div style="margin-top:8px;background:linear-gradient(135deg,rgba(124,45,18,0.55),rgba(30,27,75,0.6));border:2px solid #fb923c;border-radius:10px;padding:6px 9px;">';
+                if (!V || !V.lider || !V.lider.sal) return h + '<div style="font-size:11px;font-weight:bold;color:#fed7aa;">🔮 TOP 5 POR LA VIBRACIÓN QUE MÁS PESA HOY</div><div style="font-size:10px;color:#fdba74;">Todavía ninguna vibración tiene números salidos hoy: aparece en cuanto alguna empiece a salir.</div></div>';
+                var li = V.lider, ya = {};
+                (F.serie || []).forEach(function(s) { if (s.lot === L && s.date === F.hoyStr) ya[s.n] = 1; });
+                var sc = rk.scores || _ngpFlotScores(L) || {};
+                var top = _ngpVibAltArr(L, li.set, rk.top || [], sc, ya, P).slice(0, 5);
+                var norm = {}; (rk.top || []).forEach(function(x) { norm[x.num] = 1; });
+                var igual = top.every(function(x) { return norm[x.n]; });
+                h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:12px;font-weight:bold;color:#fff;">🔮 TOP 5 POR LA VIBRACIÓN QUE MÁS PESA HOY: ' + li.et + ' <span style="font-size:10px;color:#fed7aa;">(' + li.fe + ' · ' + li.pct.toFixed(0) + '% ya salió)</span></span><span style="background:#fb923c;color:#1c1917;border-radius:10px;padding:0 8px;font-size:9px;font-weight:bold;white-space:nowrap;">DINÁMICO · cambia con cada sorteo</span></div>';
+                h += '<div style="font-size:9px;color:#fdba74;margin:2px 0 5px;">Las mismas señales del TOP 5 normal + <b>' + P + ' puntos</b> a los números de esa vibración (también a los que ya salieron hoy acá, 🔁). Naranja = recibió +' + P + ' · ★ = no está en el TOP 5 normal.' + (igual ? ' <b style="color:#fff;">Hoy coincide con el TOP 5 normal.</b>' : '') + '</div>';
+                h += '<div style="display:flex;gap:5px;">';
+                top.forEach(function(x) {
+                    var nuevo = !norm[x.n];
+                    h += '<div title="' + x.n + ': ' + x.b + ' señales' + (x.v ? ' + ' + P + ' por la vibración = ' + x.a : '') + (nuevo ? ' · no estaba en el TOP 5 normal' : '') + (x.rep ? ' · ya salió hoy acá' : '') + '" style="flex:1;text-align:center;background:' + (x.v ? 'rgba(251,146,60,0.22)' : 'rgba(255,255,255,0.05)') + ';border:' + (x.v ? '2px solid #fb923c' : '1px solid rgba(253,186,116,0.35)') + ';border-radius:8px;padding:4px 2px;cursor:help;">';
+                    h += '<div style="font-family:monospace;font-size:19px;font-weight:bold;color:#fff;line-height:1;">' + x.n + (nuevo ? '<sup style="color:#facc15;font-size:10px;">★</sup>' : '') + (x.rep ? '<sup style="font-size:9px;">🔁</sup>' : '') + '</div>';
+                    h += '<div style="font-size:8px;color:' + (x.v ? '#fed7aa' : '#cbd5e1') + ';">' + x.a + ' señ.' + (x.v ? ' (' + x.b + '+' + P + ')' : '') + '</div></div>';
+                });
+                h += '</div>';
+                try { var AC = window._ngpAudC && window._ngpAudC.v; if (AC && AC.tot && AC.tot.tot) h += '<div style="font-size:9px;color:#fdba74;margin-top:4px;">🧪 Auditor (todas las loterías): normal acertó ' + AC.tot.n + ' y este ' + AC.tot.a + ' de ' + AC.tot.tot + ' sorteos.</div>'; } catch (eA) {}
+                return h + '</div>';
+            } catch (e) { console.error('[VIBALT5]', e); return ''; }
+        }
         function _ngpMDGlobalHTML() {
             try {
                 var out = '';
@@ -40229,7 +40255,8 @@ function senalesDe(nn) {
                 html += '<div style="margin:0 0 7px;"><button onclick="_ngpFlotAbrirDesde(\'' + rk.lot.replace(/'/g, "\\'") + '\')" title="Abre el panel con los 2 grupos más rezagados de TODAS las loterías (podés elegir una o varias con las fichas) — con promedio, excedido, última salida, último número, top 3 salidores, señales y la decena/terminación más pegada" style="background:linear-gradient(135deg,#7f1d1d,#dc2626);border:1.5px solid #fca5a5;color:#fff;padding:5px 11px;border-radius:7px;cursor:pointer;font-size:10px;font-weight:bold;">🎲 2 grupos más rezagados por lotería · decena y terminación más pegadas</button></div>';
                 try { html += _ngpPegadosHTML(rk.lot, rk.scores || {}); } catch (ePg) {} // V46.9.264/265 (pedido de Leo): grupos pegados a punto de caer, con señales
                 try { html += _ngpSegHTML(rk.lot, rk.scores || {}); } catch (eSg) {} // V46.9.321 (pedido de Leo): 🧲 seguimiento de grupos rezagados + jale
-                html += '<div style="display:flex;gap:5px;margin-top:6px;">';
+                html += '<div style="font-size:12px;font-weight:bold;color:#fff;margin-top:8px;">🏆 TOP 5 NORMAL <span style="font-size:10px;font-weight:normal;color:#fca5a5;">— los 5 números con más señales en ' + rk.lot + '</span></div>'; // V46.9.326
+                html += '<div style="display:flex;gap:5px;margin-top:4px;">';
                 if (!rk.top.length) html += '<div style="font-size:10px;color:#64748b;padding:4px;">Sin candidatos (necesita más capturas de esta lotería).</div>';
                 var _hayT5 = false;
                 var _t5n = {}; rk.top.forEach(function(x) { _t5n[x.num] = true; }); // V46.9.286
@@ -40251,6 +40278,7 @@ function senalesDe(nn) {
                     html += '</div>';
                 });
                 html += '</div>';
+                try { html += _ngpVibAltTop5HTML(rk); } catch (eVA5) {} // V46.9.326: TOP 5 por la vibración que más pesa hoy (+4)
                 try { html += _ngpTriAlertaHTML(rk.lot); } catch (eTri) {} // V46.9.307: 📐 triángulo Tica–Nica–Honduras, debajo del TOP 5
                 if (rk.top.some(function(x) { var r9 = x.num.split('').reverse().join(''); return r9 !== x.num && _t5n[r9]; })) html += '<div style="font-size:9px;color:#67e8f9;margin-top:3px;">↔ Contorno celeste = el número y su vuelta están los dos en el TOP 5 de señales.</div>'; // V46.9.286
                 // V46.9.174 (pedido de Leo, maqueta aprobada): TOP 5 DE CADA GRUPO —
@@ -81722,7 +81750,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r258 · v46.9.325</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r259 · v46.9.326</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {
