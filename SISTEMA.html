@@ -4507,7 +4507,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 </head>
 <body>
     <div class="container">
-        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.328</span></h1>
+        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.330</span></h1>
         
         <button id="tabMgrBtn" onclick="tabMgrOpen()">
             &#9881;&#65039; Administrar Pesta&#241;as
@@ -9235,7 +9235,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 
         <!-- ═══ V46.9.31: PESTAÑA DON JORGE — Decenas y Terminaciones ═══ -->
         <div id="don_jorge" class="content">
-            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.328</span></h2>
+            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.330</span></h2>
             <div style="background:linear-gradient(135deg,#042f2e,#065f46);border:1px solid rgba(45,212,191,0.4);border-radius:12px;padding:14px;margin-bottom:16px;color:#ccfbf1;font-size:12px;line-height:1.6;">
                 Analiza qué <strong>decena</strong> (primer dígito) y qué <strong>terminación</strong> (segundo dígito) están más rezagadas o más "pegadas". Para la <strong>🎰 Tómbola Tica</strong>, combina Tica + Megareventados + Monazos como una sola fuente (salen de las mismas tómbolas): cada momento de sorteo (mediodía, tarde, noche) es un evento, y una decena/terminación cuenta como salida si apareció en cualquiera de las tres. Para los Monazos de 3 dígitos se toman los <strong>dos primeros</strong> (325 → decena 3, terminación 2). <strong>Importante:</strong> los martes, viernes y domingo, la Tica de las 7:30 PM sale de otras tómbolas, así que ese número de Tica se excluye (pero Mega y Monazos de esa noche sí cuentan). Para <strong>Nicaragua</strong>, el sorteo de los <strong>martes 6:00 PM</strong> se excluye <strong>solo a partir del 15-06-2026</strong>, porque desde esa fecha lo realizan con otra tómbola (los martes 6:00 PM anteriores al 15-06-2026 sí cuentan, igual que los demás sorteos del martes). El <strong>rango</strong> define desde cuándo se considera pendiente; las <strong>estadísticas</strong> usan todo el historial.
             </div>
@@ -17232,7 +17232,7 @@ ${groups.map((g,i)=>`
         // nuevo de SISTEMA.html; si lo hay, lee el archivo por la API (sin caché),
         // compara la versión y, si es más nueva, recarga solo con un ?v= que salta
         // todas las cachés. Con archivo local (file://) no hace nada.
-        var _NGP_VERSION = 'v46.9.328';
+        var _NGP_VERSION = 'v46.9.330';
         function _ngpVerNum(v) { var m = /v(\d+)\.(\d+)\.(\d+)/.exec(v || ''); return m ? (parseInt(m[1], 10) * 1000000 + parseInt(m[2], 10) * 10000 + parseInt(m[3], 10)) : 0; }
         function _ngpAutoActualizar() {
             try {
@@ -35653,13 +35653,22 @@ function senalesDe(nn) {
                 var pk = lot + '|' + _ngpDV() + '|' + Math.floor(Date.now() / 60000);
                 if (!(pk in window._ngpProxCache)) window._ngpProxCache[pk] = _ngpProxHoraDe(lot);
                 var px = window._ngpProxCache[pk];
-                esProx = !!(faltaHoy && px && px.hora === mejor);
+                esProx = !!(px && px.hora === mejor && !C.salidosHoy[mejor]); // V46.9.330
             } catch (eP) {}
             return { hora: mejor, horaFmt: fmt, veces: veces, total: total, faltaHoy: faltaHoy, esProx: esProx };
         }
         // V46.9.264 (pedido de Leo): próximo sorteo PENDIENTE de hoy en la lotería
         // (según sus horarios configurados y lo ya capturado hoy).
         function _ngpProxHoraDe(L) {
+            try { // V46.9.330: misma regla que el resto del DDG
+                var F9 = window._ngpFiltro;
+                if (F9 && F9.serie && F9.hoyStr === getLocalDateString() && typeof _ngpMDRestantes === 'function') {
+                    var r9 = _ngpMDRestantes(L, true);
+                    if (!r9.length) return null;
+                    var f9 = r9[0]; try { f9 = convertTo12Hour(r9[0]); } catch (eF9) {}
+                    return { hora: r9[0], fmt: f9 };
+                }
+            } catch (eU9) {}
             try {
                 var tsP = null;
                 for (var i = 0; i < LOTTERIES.length; i++) { if (LOTTERIES[i].name === L) { tsP = LOTTERIES[i].times || []; break; } }
@@ -35896,6 +35905,7 @@ function senalesDe(nn) {
                     if (hm < nowMin - 45) return; // ya pasó
                     if (proxMin === null || hm < proxMin) { proxMin = hm; prox = t2; }
                 });
+                try { var pxU = _ngpProxHoraDe(lot); if (pxU && (horTot[pxU.hora] || 0) >= 5) prox = pxU.hora; } catch (ePU) {} // V46.9.330: mismo próximo que todo el DDG
                 if (prox && porHoraGrupo[prox]) {
                     // V46.9.306: antes ganaba casi siempre el Grupo 10 sólo por tener 18 números. Ahora
                     // se compara cada grupo contra SU PROPIO peso en esa lotería (todas las horas):
@@ -36571,16 +36581,24 @@ function senalesDe(nn) {
                 // estudio — ordenada por rezago (los más vencidos primero).
                 h0 += col('🔮', 'Top de Vibración', td.vib || [], 'siendo de la vibración de la fecha en estudio (ordenado por rezago)', '#fb923c', 'rgba(67,20,7,0.5)', '#fdba74', grpStrip9(td.gVib, 'de la vibración de la fecha') + _ngpTPXMiniHTML(L, 'vib')); // V46.9.324
                 // V46.9.318 (pedido de Leo): ⏰ TOP 5 del PRÓXIMO SORTEO (hora siguiente) de esta lotería
+                // V46.9.329: el próximo = primer horario de hoy SIN capturar; si ya pasó y sigue en blanco, también el siguiente
                 try {
-                    var _rst9 = (typeof _ngpMDRestantes === 'function') ? _ngpMDRestantes(L) : [];
-                    var _ts9 = []; try { LOTTERIES.forEach(function(l9) { if (l9.name === L) _ts9 = (l9.times || []).slice(); }); } catch (eT9) {}
-                    var _h24 = null, _manana9 = false;
-                    if (_rst9.length) { _ts9.forEach(function(t9) { var f9 = t9; try { f9 = convertTo12Hour(t9); } catch (eC9) {} if (!_h24 && f9 === _rst9[0]) _h24 = t9; }); }
+                    var _sl9 = (typeof _ngpSlotsPend === 'function') ? _ngpSlotsPend(L) : [];
                     var _serH = _ngpObsSerie(L);
-                    if (!_h24) { var _uh = {}; _serH.slice(-400).forEach(function(s9) { _uh[s9.time] = 1; }); var _ks9 = Object.keys(_uh).sort(); _h24 = _ks9[0] || null; _manana9 = true; }
-                    if (_h24) {
-                        var _cntH = {}, _totH = 0, _ultH = {};
-                        _serH.forEach(function(s9) { if (s9.time !== _h24) return; _cntH[s9.n] = (_cntH[s9.n] || 0) + 1; _totH++; _ultH[s9.n] = s9.date; });
+                    var _hTPX9 = null; try { var _tp9 = _ngpTPXTop(L); _hTPX9 = _tp9 ? _tp9.hh : null; } catch (eTP9) {}
+                    var _cols9 = [];
+                    var _nx9 = (_ngpMDRestantes(L, true) || [])[0] || null; // V46.9.330: el próximo de todo el DDG
+                    if (_nx9) {
+                        if (_sl9.length && _sl9[0].pasado && _sl9[0].hh !== _nx9) _cols9.push({ hh: _sl9[0].hh, blanco: true, salto: true, tit: 'Sin capturar' });
+                        _cols9.push({ hh: _nx9, blanco: _sl9.some(function(x9) { return x9.hh === _nx9 && x9.pasado; }), tit: 'Top del próximo sorteo' });
+                    } else {
+                        var _uh = {}; _serH.slice(-400).forEach(function(s9) { _uh[s9.time] = 1; }); var _ks9 = Object.keys(_uh).sort();
+                        if (_ks9[0]) _cols9.push({ hh: _ks9[0], manana: true, tit: 'Top del próximo sorteo' });
+                    }
+                    _cols9.forEach(function(c9x) {
+                        var _h24 = c9x.hh;
+                        var _cntH = {}, _totH = 0;
+                        _serH.forEach(function(s9) { if (s9.time !== _h24) return; _cntH[s9.n] = (_cntH[s9.n] || 0) + 1; _totH++; });
                         var _lstH = Object.keys(_cntH).sort(function(a9, b9) { return _cntH[b9] - _cntH[a9]; }).slice(0, 5).map(function(n9) {
                             var c9 = _cn9t[n9] || null, u9 = ((F0.ultPorNumLot || {})[n9] || {})[L] || null;
                             return { n: n9, veces: _cntH[n9], vecesH: _cntH[n9], ult: u9, sinSalir: c9 ? c9.sin : '?' };
@@ -36589,8 +36607,9 @@ function senalesDe(nn) {
                         _serH.forEach(function(s9) { if (s9.time !== _h24) return; var g9 = null; Object.keys(NUMBER_GROUPS).forEach(function(gg) { if (!g9 && NUMBER_GROUPS[gg].indexOf(s9.n) >= 0) g9 = gg; }); if (g9) _gH[g9] = (_gH[g9] || 0) + 1; });
                         var _gLst = Object.keys(_gH).map(function(g9) { var pct = _gH[g9] / (_totH || 1), esp = (NUMBER_GROUPS[g9] || []).length / 100; return { g: g9, veces: _gH[g9], pct: pct, esp: esp, idx: esp ? pct / esp : 0 }; }).filter(function(x9) { return x9.veces >= 5; }).sort(function(a9, b9) { return b9.idx - a9.idx; }).slice(0, 3);
                         var _hF9 = _h24; try { _hF9 = convertTo12Hour(_h24); } catch (eF9) {}
-                        h0 += col('⏰', 'Top del próximo sorteo · ' + (_manana9 ? 'mañana ' : '') + _hF9, _lstH, 'a las ' + _hF9 + ' en ' + L + ' (' + _totH + ' sorteos de ese horario)', '#22d3ee', 'rgba(8,51,68,0.55)', '#67e8f9', grpStrip9(_gLst, 'a las ' + _hF9) + (_manana9 ? '' : _ngpTPXMiniHTML(L, 'hora'))); // V46.9.323: 🌐 ya salió hoy en otras
-                    }
+                        var _aviso9 = c9x.blanco ? '<div style="margin-top:4px;background:rgba(250,204,21,0.15);border:1px dashed #facc15;border-radius:6px;padding:3px 6px;font-size:9px;color:#fde68a;line-height:1.4;">⏳ Ya pasó la hora y sigue <b>sin capturar</b>' + (c9x.salto ? ': puede que no se jugara hoy o que falte capturarlo. Por eso el próximo sorteo para todo el DDG es el de al lado.' : ': puede que todavía no se haya sorteado (cambio de horario) o que falte capturarlo. Se sigue tomando como el próximo hasta que se capture.') + '</div>' : '';
+                        h0 += col('⏰', (c9x.blanco ? '⏳ ' : '') + c9x.tit + ' · ' + (c9x.manana ? 'mañana ' : '') + _hF9, _lstH, 'a las ' + _hF9 + ' en ' + L + ' (' + _totH + ' sorteos de ese horario)', c9x.blanco ? '#facc15' : '#22d3ee', 'rgba(8,51,68,0.55)', c9x.blanco ? '#fde68a' : '#67e8f9', grpStrip9(_gLst, 'a las ' + _hF9) + _aviso9 + ((!c9x.manana && _hTPX9 === _h24) ? _ngpTPXMiniHTML(L, 'hora') : '')); // V46.9.323/329
+                    });
                 } catch (eTH9) {}
                 // V46.9.249 (pedido de Leo): tarjeta del GRUPO líder general de la lotería
                 if (td.lider) {
@@ -38116,11 +38135,14 @@ function senalesDe(nn) {
                 });
                 if (hayVisto) tsP = tsP.filter(function(hh) { return vistoDia[hh] || capt[hh]; });
                 var ah = new Date(), nowMin = ah.getHours() * 60 + ah.getMinutes(), esHoy = (F.hoyStr === getLocalDateString());
-                return tsP.filter(function(hh) {
+                var _lst = tsP.filter(function(hh) {
                     if (capt[hh]) return false;
                     var pp = hh.split(':'), hm = parseInt(pp[0], 10) * 60 + parseInt(pp[1], 10);
                     return !esHoy || hm >= nowMin - 45;
-                }).map(function(hh) { if (raw) return hh; try { return (typeof convertTo12Hour === 'function') ? convertTo12Hour(hh) : hh; } catch (e) { return hh; } });
+                });
+                // V46.9.330: si ya no queda ninguno pero hay uno EN BLANCO (cambio de horario, falta capturar), ese sigue siendo el próximo
+                if (!_lst.length && esHoy) { var _bl = tsP.filter(function(hh) { return !capt[hh]; }); if (_bl.length) _lst = [_bl[_bl.length - 1]]; }
+                return _lst.map(function(hh) { if (raw) return hh; try { return (typeof convertTo12Hour === 'function') ? convertTo12Hour(hh) : hh; } catch (e) { return hh; } });
             } catch (e) { return []; }
         }
         function _ngpMDAlertaHTML(L, compacto) {
@@ -39415,8 +39437,7 @@ function senalesDe(nn) {
         ];
         function _ngpTPXTop(L) {
             var F = window._ngpFiltro; if (!F) return null;
-            var rst = _ngpMDRestantes(L, true) || [], ah = new Date(), nowMin = ah.getHours() * 60 + ah.getMinutes(), esHoy = (F.hoyStr === getLocalDateString());
-            var hh = rst.filter(function(x) { if (!esHoy) return true; var p = x.split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10) >= nowMin - 45; })[0];
+            var hh = (_ngpMDRestantes(L, true) || [])[0] || null; // V46.9.330: el mismo próximo sorteo de todo el DDG
             if (!hh) return null;
             var ser = _ngpObsSerie(L), cnt = {}, tot = 0;
             ser.forEach(function(s) { if (s.time !== hh) return; cnt[s.n] = (cnt[s.n] || 0) + 1; tot++; });
@@ -39700,6 +39721,28 @@ function senalesDe(nn) {
                 try { var AC = window._ngpAudC && window._ngpAudC.v; if (AC && AC.tot && AC.tot.tot) h += '<div style="font-size:9px;color:#fdba74;margin-top:4px;">🧪 Auditor (todas las loterías): normal acertó ' + AC.tot.n + ' y este ' + AC.tot.a + ' de ' + AC.tot.tot + ' sorteos.</div>'; } catch (eA) {}
                 return h + '</div>';
             } catch (e) { console.error('[VIBALT5]', e); return ''; }
+        }
+        // ═══ V46.9.329 (pedido de Leo): horarios de HOY aún sin capturar (sin cortar por la hora) ═══
+        function _ngpSlotsPend(L) {
+            try {
+                var F = window._ngpFiltro, tsP = null;
+                for (var i = 0; i < LOTTERIES.length; i++) { if (LOTTERIES[i].name === L) { tsP = (LOTTERIES[i].times || []).slice(); break; } }
+                if (!tsP) return [];
+                var capt = {}, vistoDia = {}, hayVisto = false;
+                var _dw = new Date(F.hoyStr + 'T12:00:00').getDay(), _d35 = _ngpRegFechaMas(F.hoyStr, -35);
+                (F.serie || []).forEach(function(s) {
+                    if (s.lot !== L) return;
+                    var t = ('' + s.time).substring(0, 5);
+                    if (s.date === F.hoyStr) capt[t] = true;
+                    else if (s.date >= _d35 && s.date < F.hoyStr && new Date(s.date + 'T12:00:00').getDay() === _dw) { vistoDia[t] = true; hayVisto = true; }
+                });
+                if (hayVisto) tsP = tsP.filter(function(hh) { return vistoDia[hh] || capt[hh]; });
+                var ah = new Date(), nowMin = ah.getHours() * 60 + ah.getMinutes(), esHoy = (F.hoyStr === getLocalDateString());
+                return tsP.filter(function(hh) { return !capt[hh]; }).sort().map(function(hh) {
+                    var p = hh.split(':'), hm = parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+                    return { hh: hh, pasado: esHoy && hm < nowMin - 45 };
+                });
+            } catch (e) { return []; }
         }
         function _ngpMDGlobalHTML() {
             try {
