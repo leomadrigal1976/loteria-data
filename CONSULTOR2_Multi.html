@@ -33730,7 +33730,7 @@ function senalesDe(nn) {
                             var lst = gan[fx + '|' + e.l] || [];
                             var hit = null;
                             lst.forEach(function(g2) { if (!hit && e.nums.indexOf(g2.num) >= 0) hit = g2; });
-                            if (hit) { dia.aciertos++; dia.hits.push({ l: e.l, n: hit.num, time: hit.time }); }
+                            if (hit) { dia.aciertos++; dia.hits.push({ l: e.l, n: hit.num, time: hit.time, pos: e.nums.indexOf(hit.num) + 1 }); } // V46.9.331: Nº
                         });
                         res.total.lotsAcertadas += dia.aciertos;
                         res.total.lotsEvaluadas += dia.total;
@@ -33845,10 +33845,10 @@ function senalesDe(nn) {
                         var foto = snap ? snap.j : null;
                         if (!foto || !foto.length) { if (fx !== hoyReal || (diasAtras || 0) > 0) res.sinFoto++; continue; }
                         var dia = { fecha: fx, aciertos: 0, total: foto.length, hits: [], foto: foto, hFoto: snap.h }; // V46.9.161/162: foto + hora
-                        foto.forEach(function(j) {
+                        foto.forEach(function(j, ji) {
                             var lst = gan[fx + '|' + j.l] || [];
                             for (var q = 0; q < lst.length; q++) {
-                                if (lst[q].num === j.n) { dia.aciertos++; dia.hits.push({ n: j.n, l: j.l, time: lst[q].time }); break; }
+                                if (lst[q].num === j.n) { dia.aciertos++; dia.hits.push({ n: j.n, l: j.l, time: lst[q].time, pos: ji + 1 }); break; } // V46.9.331: posición
                             }
                         });
                         res.total.aciertos += dia.aciertos;
@@ -40480,7 +40480,42 @@ function senalesDe(nn) {
             var r = window._ngpFiltro.efvTop10Calc(dias);
             var pct = r.total.evaluadas ? (100 * r.total.aciertos / r.total.evaluadas) : 0;
             var pctCol = pct >= 30 ? '#34d399' : pct >= 15 ? '#fbbf24' : '#f87171';
-            var html = '<div style="text-align:center;padding:8px;background:rgba(0,0,0,0.3);border-radius:8px;margin-bottom:8px;">';
+            // ═══ V46.9.331 (pedido de Leo): guía de las 3 listas + "¿dónde estaba cada acierto?" ═══
+            var html = '';
+            try {
+                var _r3x = window._ngpFiltro.efvT3Calc ? window._ngpFiltro.efvT3Calc(dias) : null, _r5x = window._ngpFiltro.efvG5Calc ? window._ngpFiltro.efvG5Calc(dias) : null;
+                html += '<div style="background:rgba(0,0,0,0.3);border:1px solid rgba(110,231,183,0.4);border-radius:8px;padding:7px 9px;margin-bottom:8px;font-size:10px;color:#d1fae5;line-height:1.55;">';
+                html += '<div style="font-size:12px;font-weight:bold;color:#fff;margin-bottom:3px;">📍 Acá se miden 3 listas distintas:</div>';
+                html += '<div><b style="background:#6d28d9;color:#fff;border-radius:4px;padding:0 6px;">① TOP 10 DEL DÍA</b> las 10 jugadas (lotería + número) con más señales del día, tomadas del TOP 5 NORMAL de todas las loterías. 1 foto al día. Cuenta si ese número salió ese día en esa lotería.</div>';
+                html += '<div><b style="background:#b91c1c;color:#fff;border-radius:4px;padding:0 6px;">② TOP 5 NORMAL</b> en cada tarjeta, sus 3 primeros números (Nº1, Nº2 y Nº3). 1 foto al día. Cuenta si alguno salió ese día en esa lotería.</div>';
+                html += '<div><b style="background:#7e22ce;color:#fff;border-radius:4px;padding:0 6px;">③ TOP 5 DE CADA GRUPO</b> en cada tarjeta, el Nº1 (líder) de cada grupo. Hasta 3 fotos al día (F1 antes de 12 md · F2 12-5 pm · F3 5 pm-12 am); cada sorteo se compara con la foto vigente a su hora.</div>';
+                html += '<div style="color:#94a3b8;">(El TOP 5 por vibración se mide aparte en el 🧪 Auditor, debajo de las vibraciones.)</div></div>';
+                var _filas = {}, _ord = [];
+                var _add = function(fecha, l, n, time, k, txt) { var key = fecha + '|' + l + '|' + n; if (!_filas[key]) { _filas[key] = { f: fecha, l: l, n: n, t: time || '', c: {} }; _ord.push(key); } if (!_filas[key].t && time) _filas[key].t = time; _filas[key].c[k] = txt; };
+                r.porDia.forEach(function(d) { d.hits.forEach(function(hh) { _add(d.fecha, hh.l, hh.n, hh.time, 'a', 'jugada #' + (hh.pos || '?')); }); });
+                if (_r3x) _r3x.porDia.forEach(function(d) { d.hits.forEach(function(hh) { _add(d.fecha, hh.l, hh.n, hh.time, 'b', 'Nº' + (hh.pos || '?')); }); });
+                if (_r5x) _r5x.porDia.forEach(function(d) { d.hits.forEach(function(hh) { _add(d.fecha, hh.l, hh.n, hh.time, 'c', (hh.g ? hh.g : 'líder') + (hh.fr ? ' · foto ' + hh.fr.toUpperCase() : '')); }); });
+                _ord.sort(function(a, b) { var A = _filas[a], B = _filas[b]; return (B.f + B.t) < (A.f + A.t) ? -1 : 1; });
+                html += '<div style="font-size:12px;font-weight:bold;color:#fff;margin:4px 0;">🎯 ¿Dónde estaba cada acierto?</div>';
+                if (!_ord.length) html += '<div style="font-size:10px;color:#94a3b8;margin-bottom:8px;">Todavía ningún número de las 3 listas salió en este rango.</div>';
+                else {
+                    var cel = function(t, col, al) { return '<div style="padding:3px 6px;border-top:1px solid rgba(110,231,183,0.2);text-align:' + (al || 'center') + ';color:' + (col || '#d1fae5') + ';">' + t + '</div>'; };
+                    html += '<div style="display:grid;grid-template-columns:minmax(150px,1.6fr) 54px repeat(3,minmax(90px,1fr));font-size:10px;background:rgba(0,0,0,0.3);border-radius:8px;overflow:hidden;margin-bottom:10px;">';
+                    [['Sorteo', 'left', '#a7f3d0'], ['Número', 'center', '#a7f3d0'], ['① Top 10 del día', 'center', '#c4b5fd'], ['② TOP 5 normal', 'center', '#fca5a5'], ['③ Líder de grupo', 'center', '#d8b4fe']].forEach(function(hd) { html += '<div style="padding:4px 6px;font-weight:bold;color:' + hd[2] + ';text-align:' + hd[1] + ';">' + hd[0] + '</div>'; });
+                    _ord.forEach(function(k) {
+                        var x = _filas[k], hf = x.t; try { if (hf) hf = convertTo12Hour(hf); } catch (eH) {}
+                        var p = x.f.split('-');
+                        html += cel(p[2] + '/' + p[1] + ' · <b style="color:#fff;">' + x.l + '</b>' + (hf ? ' ' + hf : ''), '#d1fae5', 'left');
+                        html += cel('<b style="font-family:monospace;font-size:14px;color:#fff;">' + x.n + '</b>');
+                        html += cel(x.c.a ? '✅ ' + x.c.a : '—', x.c.a ? '#c4b5fd' : '#475569');
+                        html += cel(x.c.b ? '✅ ' + x.c.b : '—', x.c.b ? '#fca5a5' : '#475569');
+                        html += cel(x.c.c ? '✅ ' + x.c.c : '—', x.c.c ? '#d8b4fe' : '#475569');
+                    });
+                    html += '</div>';
+                }
+            } catch (eDE) { console.error('[EFV-DONDE]', eDE); }
+            html += '<div style="font-size:11px;font-weight:bold;color:#c4b5fd;margin-bottom:4px;">① TOP 10 DEL DÍA — las 10 jugadas con más señales (del TOP 5 normal de todas las loterías):</div>';
+            html += '<div style="text-align:center;padding:8px;background:rgba(0,0,0,0.3);border-radius:8px;margin-bottom:8px;">';
             html += '<div style="font-size:26px;font-weight:bold;color:' + pctCol + ';line-height:1.1;">' + pct.toFixed(1) + '%</div>';
             html += '<div style="font-size:12px;color:#d1fae5;">' + r.total.aciertos + ' de ' + r.total.evaluadas + ' jugadas recomendadas salieron en su lotería ese día</div>';
             html += '</div>';
@@ -40505,7 +40540,7 @@ function senalesDe(nn) {
                     html += '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:3px;">';
                     d.hits.forEach(function(hh) {
                         var hf = hh.time; try { if (typeof convertTo12Hour === 'function') hf = convertTo12Hour(hh.time); } catch (e) {}
-                        html += '<span style="background:linear-gradient(135deg,#065f46,#10b981);border:1px solid #6ee7b7;border-radius:6px;padding:3px 9px;font-size:11px;color:#fff;"><strong style="font-family:monospace;font-size:14px;">' + hh.n + '</strong> ' + hh.l + ' · ' + hf + '</span>';
+                        html += '<span style="background:linear-gradient(135deg,#065f46,#10b981);border:1px solid #6ee7b7;border-radius:6px;padding:3px 9px;font-size:11px;color:#fff;"><strong style="font-family:monospace;font-size:14px;">' + hh.n + '</strong> ' + hh.l + ' · ' + hf + (hh.pos ? ' · jugada #' + hh.pos : '') + '</span>';
                     });
                     html += '</div>';
                 }
@@ -40517,7 +40552,7 @@ function senalesDe(nn) {
                 var pct3 = r3.total.lotsEvaluadas ? (100 * r3.total.lotsAcertadas / r3.total.lotsEvaluadas) : 0;
                 var pct3Col = pct3 >= 15 ? '#34d399' : pct3 >= 7 ? '#fbbf24' : '#f87171';
                 html += '<div style="border-top:1px dashed rgba(110,231,183,0.4);margin-top:10px;padding-top:8px;">';
-                html += '<div style="font-size:11px;font-weight:bold;color:#6ee7b7;margin-bottom:4px;">🎯 Y los TOP-3 de cada tarjeta (los 3 números que el resumen muestra por lotería):</div>';
+                html += '<div style="font-size:11px;font-weight:bold;color:#6ee7b7;margin-bottom:4px;">② 🏆 TOP 5 NORMAL de cada tarjeta — sus 3 primeros números (Nº1, Nº2, Nº3):</div>';
                 html += '<div style="text-align:center;padding:7px;background:rgba(0,0,0,0.3);border-radius:8px;margin-bottom:6px;">';
                 html += '<div style="font-size:20px;font-weight:bold;color:' + pct3Col + ';line-height:1.1;">' + pct3.toFixed(1) + '%</div>';
                 html += '<div style="font-size:11px;color:#d1fae5;">' + r3.total.lotsAcertadas + ' de ' + r3.total.lotsEvaluadas + ' tarjetas de lotería acertaron con alguno de sus 3 números ese día</div>';
@@ -40528,7 +40563,7 @@ function senalesDe(nn) {
                         html += '<div style="display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 6px;">';
                         d3.hits.forEach(function(hh) {
                             var hf3 = hh.time; try { if (typeof convertTo12Hour === 'function') hf3 = convertTo12Hour(hh.time); } catch (e) {}
-                            html += '<span style="background:linear-gradient(135deg,#065f46,#10b981);border:1px solid #6ee7b7;border-radius:6px;padding:3px 9px;font-size:11px;color:#fff;"><strong style="font-family:monospace;font-size:14px;">' + hh.n + '</strong> ' + hh.l + ' · ' + hf3 + '</span>';
+                            html += '<span style="background:linear-gradient(135deg,#065f46,#10b981);border:1px solid #6ee7b7;border-radius:6px;padding:3px 9px;font-size:11px;color:#fff;"><strong style="font-family:monospace;font-size:14px;">' + hh.n + '</strong> ' + hh.l + ' · ' + hf3 + (hh.pos ? ' · era el Nº' + hh.pos + ' del TOP 5' : '') + '</span>';
                         });
                         html += '</div>';
                     }
@@ -40546,7 +40581,7 @@ function senalesDe(nn) {
                 var pctL5Col = pctL5 >= 45 ? '#34d399' : pctL5 >= 25 ? '#fbbf24' : '#f87171';
                 var pctS5Col = pctS5 >= 12 ? '#34d399' : pctS5 >= 8 ? '#fbbf24' : '#f87171';
                 html += '<div style="border-top:1px dashed rgba(216,180,254,0.5);margin-top:10px;padding-top:8px;">';
-                html += '<div style="font-size:11px;font-weight:bold;color:#d8b4fe;margin-bottom:2px;">🧩 Y los LÍDERES de grupo (el mejor número de cada grupo del TOP 5 POR GRUPOS):</div>';
+                html += '<div style="font-size:11px;font-weight:bold;color:#d8b4fe;margin-bottom:2px;">③ 🧩 TOP 5 DE CADA GRUPO — el Nº1 (líder) de cada grupo en cada tarjeta:</div>';
                 html += '<div style="font-size:9px;color:#c4b5fd;margin-bottom:5px;">Se guardan hasta 3 fotos al día (antes de 12 md · 12-5 pm · 5 pm-12 am) y cada sorteo se compara contra la foto VIGENTE a su hora — así los reemplazos de números que ya salieron quedan bien registrados.</div>';
                 html += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">';
                 html += '<div style="flex:1;min-width:150px;text-align:center;padding:7px;background:rgba(0,0,0,0.3);border-radius:8px;">';
@@ -40567,7 +40602,7 @@ function senalesDe(nn) {
                         html += '<div style="display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 6px;">';
                         d5.hits.forEach(function(hh) {
                             var hf5 = hh.time; try { if (typeof convertTo12Hour === 'function') hf5 = convertTo12Hour(hh.time); } catch (e) {}
-                            html += '<span style="background:linear-gradient(135deg,#4c1d95,#a855f7);border:1px solid #d8b4fe;border-radius:6px;padding:3px 9px;font-size:11px;color:#fff;"><strong style="font-family:monospace;font-size:14px;">' + hh.n + '</strong> ' + hh.l + (hh.g ? ' · ' + hh.g.replace('Grupo ', 'G') : '') + ' · ' + hf5 + (hh.fr ? ' <span style="font-size:8px;color:#d8b4fe;">' + hh.fr.toUpperCase() + '</span>' : '') + '</span>';
+                            html += '<span style="background:linear-gradient(135deg,#4c1d95,#a855f7);border:1px solid #d8b4fe;border-radius:6px;padding:3px 9px;font-size:11px;color:#fff;"><strong style="font-family:monospace;font-size:14px;">' + hh.n + '</strong> ' + hh.l + (hh.g ? ' · líder del ' + hh.g : '') + ' · ' + hf5 + (hh.fr ? ' <span style="font-size:8px;color:#d8b4fe;">foto ' + hh.fr.toUpperCase() + '</span>' : '') + '</span>';
                         });
                         html += '</div>';
                     }
@@ -81814,7 +81849,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r263 · v46.9.330</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r264 · v46.9.331</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {
