@@ -4507,7 +4507,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 </head>
 <body>
     <div class="container">
-        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.333</span></h1>
+        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.334</span></h1>
         
         <button id="tabMgrBtn" onclick="tabMgrOpen()">
             &#9881;&#65039; Administrar Pesta&#241;as
@@ -9235,7 +9235,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 
         <!-- ═══ V46.9.31: PESTAÑA DON JORGE — Decenas y Terminaciones ═══ -->
         <div id="don_jorge" class="content">
-            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.333</span></h2>
+            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.334</span></h2>
             <div style="background:linear-gradient(135deg,#042f2e,#065f46);border:1px solid rgba(45,212,191,0.4);border-radius:12px;padding:14px;margin-bottom:16px;color:#ccfbf1;font-size:12px;line-height:1.6;">
                 Analiza qué <strong>decena</strong> (primer dígito) y qué <strong>terminación</strong> (segundo dígito) están más rezagadas o más "pegadas". Para la <strong>🎰 Tómbola Tica</strong>, combina Tica + Megareventados + Monazos como una sola fuente (salen de las mismas tómbolas): cada momento de sorteo (mediodía, tarde, noche) es un evento, y una decena/terminación cuenta como salida si apareció en cualquiera de las tres. Para los Monazos de 3 dígitos se toman los <strong>dos primeros</strong> (325 → decena 3, terminación 2). <strong>Importante:</strong> los martes, viernes y domingo, la Tica de las 7:30 PM sale de otras tómbolas, así que ese número de Tica se excluye (pero Mega y Monazos de esa noche sí cuentan). Para <strong>Nicaragua</strong>, el sorteo de los <strong>martes 6:00 PM</strong> se excluye <strong>solo a partir del 15-06-2026</strong>, porque desde esa fecha lo realizan con otra tómbola (los martes 6:00 PM anteriores al 15-06-2026 sí cuentan, igual que los demás sorteos del martes). El <strong>rango</strong> define desde cuándo se considera pendiente; las <strong>estadísticas</strong> usan todo el historial.
             </div>
@@ -17232,7 +17232,7 @@ ${groups.map((g,i)=>`
         // nuevo de SISTEMA.html; si lo hay, lee el archivo por la API (sin caché),
         // compara la versión y, si es más nueva, recarga solo con un ?v= que salta
         // todas las cachés. Con archivo local (file://) no hace nada.
-        var _NGP_VERSION = 'v46.9.333';
+        var _NGP_VERSION = 'v46.9.334';
         function _ngpVerNum(v) { var m = /v(\d+)\.(\d+)\.(\d+)/.exec(v || ''); return m ? (parseInt(m[1], 10) * 1000000 + parseInt(m[2], 10) * 10000 + parseInt(m[3], 10)) : 0; }
         function _ngpAutoActualizar() {
             try {
@@ -38472,6 +38472,7 @@ function senalesDe(nn) {
                 try { var _s50 = _ngpVib50Stat(); var c50 = function(o) { if (!o || !o.ev) return '—'; var i = o.e > 0 ? o.h / o.e : 0; return o.h + ' salidas en ' + o.ev + ' casos · azar ' + o.e.toFixed(1) + ' · <b style="color:' + (i >= 1.3 ? '#4ade80' : i >= 1 ? '#fde68a' : '#fca5a5') + ';">×' + i.toFixed(2) + '</b>'; }; h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">🔥 Vibración sobre 50 %: sus pendientes en el resto del día (desde ' + _ngpObsFD(_NGP_V50_DESDE) + ')</td><td style="padding:3px;">' + c50(_s50.all) + '</td><td style="padding:3px;">—</td><td style="padding:3px;">' + c50(_s50.live) + '</td></tr>'; } catch (e50) {} // V46.9.311
                 _NGP_OBS_HORA.forEach(function(rl) { var st = _ngpObsHoraStat(rl); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">⏰ Hora cerrada: ' + rl.L + ' ' + _ngpObsH12(rl.hora) + ' → ' + rl.n + ' (desde ' + _ngpObsFD(rl.desde) + ')</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">—</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; }); // V46.9.313
                 try { var _sv = _ngpSegVivo(); if (_sv) h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">🧲 Grupo rezagado que rompe: otro número del grupo dentro de su zona de alerta (todas las loterías, desde ' + _ngpObsFD(_NGP_SEG_DESDE) + (_sv.pend ? ' · ' + _sv.pend + ' en curso' : '') + ')</td><td style="padding:3px;">' + cel(_sv.all) + '</td><td style="padding:3px;">' + cel(_sv.y12) + '</td><td style="padding:3px;">' + cel(_sv.live) + '</td></tr>'; } catch (eSV) {} // V46.9.322
+                try { var _coin = _ngpCoinStat(); if (_coin) h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">⚡ Grupo 2× o más excedido + número en vibración que pesa / de hoy / regreso → sale en el siguiente sorteo de esa lotería (desde ' + _ngpObsFD(_NGP_COIN_DESDE) + ')</td><td style="padding:3px;">' + cel(_coin.all) + '</td><td style="padding:3px;">' + cel(_coin.y12) + '</td><td style="padding:3px;">' + cel(_coin.live) + '</td></tr>'; } catch (eCoinR) {} // V46.9.334
                 try { var _eqv = _ngpEqvStat(); if (_eqv) h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">🔁 Número + invertido → equivalencia en vibración de mañana o pasado mañana, en las 2 h siguientes (desde ' + _ngpObsFD(_NGP_EQV_DESDE) + ')</td><td style="padding:3px;">' + cel(_eqv.all) + '</td><td style="padding:3px;">' + cel(_eqv.y12) + '</td><td style="padding:3px;">' + cel(_eqv.live) + '</td></tr>'; } catch (eEQVr) {} // V46.9.332
                 try { var _tpx = _ngpTPXStat(); if (_tpx) _NGP_TPX_TIPOS.forEach(function(tp) { var o = _tpx.t[tp.k]; h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">🌐 ' + tp.ic + ' ' + tp.nom + ': su número ya salió ese día en otra lotería → sale en el próximo sorteo (desde ' + _ngpObsFD(_NGP_TPX_DESDE) + ')</td><td style="padding:3px;">' + cel(o.all) + '</td><td style="padding:3px;">' + cel(o.y12) + '</td><td style="padding:3px;">' + cel(o.live) + '</td></tr>'; }); if (_tpx) [['dos', '★ En 2 o más tops'], ['uno', 'En un solo top']].forEach(function(q) { var o = _tpx.m[q[0]]; h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">🌐 ' + q[1] + ' y ya salió ese día en otra lotería → sale en el próximo sorteo (por número, desde ' + _ngpObsFD(_NGP_TPX_DESDE) + ')</td><td style="padding:3px;">' + cel(o.all) + '</td><td style="padding:3px;">' + cel(o.y12) + '</td><td style="padding:3px;">' + cel(o.live) + '</td></tr>'; }); } catch (eTPXr) {} // V46.9.324
                 _NGP_TRI.forEach(function(L3) { var st = _ngpTriStat(L3); var o2 = _NGP_TRI.filter(function(x) { return x !== L3; }).join(' + '); h += '<tr style="border-top:1px solid rgba(250,204,21,0.25);"><td style="padding:3px;">📐 Triángulo: ' + o2 + ' → ' + L3 + ' (grupo en el siguiente sorteo, desde ' + _ngpObsFD(_NGP_TRI_DESDE) + ')</td><td style="padding:3px;">' + cel(st.all) + '</td><td style="padding:3px;">' + cel(st.y12) + '</td><td style="padding:3px;">' + cel(st.live) + '</td></tr>'; }); // V46.9.307
@@ -38928,9 +38929,19 @@ function senalesDe(nn) {
             if (!lista.length) return '';
             lista.sort(function(a, b) { return b.exc - a.exc; });
             var hoyS = (F.serie || []).filter(function(s) { return s.date === F.hoyStr; });
+            // V46.9.334: coincidencias (vibración que pesa / hoy / regreso) en cada grupo muy excedido
+            var _coinTot = [];
+            lista.forEach(function(x) { try { x.coin = _ngpCoinDe(x.L, x.g); if (x.coin.length) _coinTot.push(x); } catch (eC) { x.coin = []; } });
             var h = '<div style="background:linear-gradient(135deg,#3b0d12,#1e1b4b);border:2px solid #f87171;border-radius:11px;padding:9px 12px;margin-bottom:14px;color:#fee2e2;">';
             h += '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;"><span style="font-size:14px;font-weight:bold;color:#fff;">🔥 GRUPOS MUY EXCEDIDOS (2× o más su promedio) — todas las loterías</span><span style="font-size:10px;color:#fecaca;">' + lista.length + ' grupos · de mayor a menor</span></div>';
             h += '<div style="font-size:10px;color:#fecaca;margin:3px 0 7px;">🟡 2–3× buena alternativa · 🟠 3–4× muy buena · 🔴 4× o más, extendido al máximo. Los números de cada grupo van ordenados por sus señales del DDG en esa lotería (pasá el cursor para ver cuáles).</div>';
+            if (_coinTot.length) {
+                var _hayF = _coinTot.some(function(x) { return x.coin.some(function(c) { return c.f.length >= 2; }); });
+                h += '<div style="background:linear-gradient(135deg,#500724,#1e1b4b);border:' + (_hayF ? '3px solid #facc15;box-shadow:0 0 12px rgba(250,204,21,0.4)' : '2px solid #f472b6') + ';border-radius:10px;padding:7px 10px;margin-bottom:9px;color:#fce7f3;">';
+                h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:13px;font-weight:900;color:#fff;">⚡ COINCIDENCIAS: grupos muy excedidos con números en la vibración que pesa, la de hoy o en regreso</span><span style="background:rgba(250,204,21,0.15);border:1px solid #facc15;border-radius:5px;padding:0 6px;font-size:9px;color:#fde047;font-weight:bold;">EN OBSERVACIÓN · SIN PUNTOS</span></div>';
+                _coinTot.forEach(function(x) { h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(0,0,0,0.25);border-radius:8px;padding:4px 8px;margin-top:5px;"><span style="font-size:12px;color:#fff;min-width:170px;"><b>' + x.L + '</b> · ' + x.g + ' <span style="font-size:10px;color:#fbcfe8;">' + x.exc.toFixed(1).replace('.', ',') + '×</span></span>' + x.coin.map(_ngpCoinChip).join('') + '</div>'; });
+                h += '<div style="font-size:9px;color:#f9a8d4;margin-top:4px;">🔮 = está en la vibración que más pesa o en la de hoy · 🔄 = regreso pendiente en esa lotería · dorado = 2 coincidencias o más. En el historial, estas coincidencias no cambiaron por sí solas la salida del siguiente sorteo (×1,02).</div></div>';
+            }
             lista.forEach(function(x) {
                 var tier = x.exc >= 4 ? ['🔴', '#f87171', 'EXTENDIDO AL MÁXIMO'] : x.exc >= 3 ? ['🟠', '#fb923c', 'MUY BUENA ALTERNATIVA'] : ['🟡', '#fbbf24', 'BUENA ALTERNATIVA'];
                 var sc = {}; try { sc = _ngpFlotScores(x.L) || {}; } catch (eS) {}
@@ -38947,6 +38958,7 @@ function senalesDe(nn) {
                 h += '<div><div style="font-size:13px;font-weight:bold;color:#fff;">' + tier[0] + ' ' + x.L + '</div><div style="font-size:12px;color:#fff;">' + x.g + '</div><div style="font-size:22px;font-weight:900;color:' + tier[1] + ';line-height:1.1;">' + x.exc.toFixed(1) + '×</div><div style="font-size:9px;font-weight:bold;color:' + tier[1] + ';">' + tier[2] + '</div></div>';
                 h += '<div style="font-size:10.5px;line-height:1.55;">';
                 h += 'lleva <b style="color:#fff;">' + x.sin + ' sorteos</b>' + (dias !== null ? ' y <b style="color:#fff;">' + dias + ' día' + (dias === 1 ? '' : 's') + '</b>' : '') + ' sin salir (últ. ' + fD(ultD) + ') · pega cada <b style="color:#fff;">~' + Math.round(x.cada || 0) + ' sorteos</b>' + (mx && mx.max ? ' · récord <b style="color:#fff;">' + mx.max + ' sorteos</b> (' + Math.round(100 * x.sin / mx.max) + '% del récord' + (x.sin >= mx.max ? ' — ya lo superó' : '') + ')' : '') + ' · próximo sorteo <b style="color:#7dd3fc;">' + (rest[0] || 'mañana') + '</b>';
+                if (x.coin && x.coin.length) h += '<br><span style="color:#fbcfe8;font-weight:bold;">⚡ coinciden: ' + x.coin.map(_ngpCoinTxt).join(' · ') + '</span>'; // V46.9.334
                 if (otras.length) h += '<br><span style="color:#7dd3fc;">📈 hoy ya salió en otras: ' + otras.slice(0, 4).map(function(s) { return s.lot + ' ' + s.n + ' ' + h12(s.time); }).join(', ') + (otras.length > 4 ? ' +' + (otras.length - 4) : '') + '</span>';
                 h += '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;align-items:center;"><span style="font-size:10px;">Fuerza por señales: <b style="color:' + fuerza[1] + ';">' + fuerza[0] + '</b> (top 3 promedian ' + prom3.toFixed(1) + ' señ.) →</span>';
                 nums.slice(0, 8).forEach(function(z, i) { h += '<span title="' + (z.n + ': ' + z.t.join(' · ')).replace(/"/g, '') + '" style="display:inline-flex;flex-direction:column;align-items:center;background:' + (i < 3 ? 'rgba(34,197,94,0.18)' : 'rgba(255,255,255,0.05)') + ';border:1px solid ' + (i < 3 ? '#4ade80' : 'rgba(248,113,113,0.4)') + ';border-radius:6px;padding:1px 7px;line-height:1.1;cursor:help;"><b style="font-family:monospace;font-size:15px;color:#fff;">' + z.n + '</b><small style="font-size:8px;color:#d1fae5;">' + z.s + ' señ.</small></span>'; });
@@ -39895,6 +39907,102 @@ function senalesDe(nn) {
                 if (box.style.display !== 'none' && box.innerHTML) { box.style.display = 'none'; return; }
                 box.innerHTML = _ngpEqvGlobalHTML(); box.style.display = 'block';
             } catch (e) { console.error('[EQV-GLOB]', e); }
+        }
+        // ═══ V46.9.334 (pedido de Leo): ⚡ coincidencias en grupos excedidos (vibración que pesa / hoy / regreso) ═══
+        var _NGP_COIN_DESDE = '2026-12-20', _NGP_COIN_HIST = '2025-10-21';
+        function _ngpCoinCtx() {
+            var F = window._ngpFiltro, key = _ngpDV() + '|' + F.hoyStr + '|' + Math.floor(Date.now() / 60000);
+            if (window._ngpCoinCtxC && window._ngpCoinCtxC.k === key) return window._ngpCoinCtxC.v;
+            var V = null; try { V = _ngpVibLider(); } catch (e) {}
+            var lid = {}; if (V && V.lideres && V.lider && V.lider.sal) V.lideres.forEach(function(q) { Object.keys(q.set).forEach(function(n) { (lid[n] = lid[n] || []).push(q.et.toLowerCase()); }); });
+            var reg = {}; try { var RG = _ngpRegresos(); if (RG) RG.nums.forEach(function(r) { reg[r.k] = r; }); } catch (e2) {}
+            var v = { lid: lid, hoy: F.vibHoy || {}, reg: reg };
+            window._ngpCoinCtxC = { k: key, v: v };
+            return v;
+        }
+        // coincidencias de los números del grupo g en la lotería L
+        function _ngpCoinDe(L, g) {
+            var F = window._ngpFiltro, C = _ngpCoinCtx(), sc = {}; try { sc = _ngpFlotScores(L) || {}; } catch (e) {}
+            return ((F.NUMBER_GROUPS || {})[g] || []).map(function(n) {
+                var f = [];
+                if (C.lid[n]) f.push({ k: 'lid', t: '🔮 vib. que pesa (' + C.lid[n].join(' + ') + ')' });
+                if (C.hoy[n] && !(C.lid[n] && C.lid[n].indexOf('hoy') >= 0)) f.push({ k: 'hoy', t: '🔮 vib. de hoy' });
+                var r = C.reg[n]; if (r && (r.pend || []).some(function(p) { return p.L === L; })) f.push({ k: 'reg', t: '🔄 regreso pendiente (' + r.exc.toFixed(1).replace('.', ',') + '× sin salir en todas)' });
+                return { n: n, f: f, s: (sc[n] && sc[n].score) || 0 };
+            }).filter(function(x) { return x.f.length; }).sort(function(a, b) { return (b.f.length - a.f.length) || (b.s - a.s); });
+        }
+        function _ngpCoinChip(x) {
+            var fuerte = x.f.length >= 2;
+            return '<span title="' + x.n + ': ' + x.f.map(function(f) { return f.t; }).join(' · ') + ' · ' + x.s + ' señales" style="display:inline-flex;flex-direction:column;align-items:center;min-width:48px;background:' + (fuerte ? 'rgba(250,204,21,0.22)' : 'rgba(0,0,0,0.3)') + ';border:' + (fuerte ? '2px solid #facc15' : '1.5px solid #f9a8d4') + ';border-radius:7px;padding:1px 6px;line-height:1.15;cursor:help;"><b style="font-family:monospace;font-size:' + (fuerte ? 19 : 16) + 'px;color:#fff;">' + x.n + '</b><small style="font-size:9px;">' + x.f.map(function(f) { return f.k === 'reg' ? '🔄' : '🔮'; }).join('') + '</small><small style="font-size:8px;color:#fbcfe8;">' + x.s + ' señ.</small></span>';
+        }
+        function _ngpCoinTxt(x) { return '<b style="font-family:monospace;color:#fff;">' + x.n + '</b> (' + x.f.map(function(f) { return f.t; }).join(' · ') + ')'; }
+        // grupos a revisar en L: los 2 más pegados + los que están 2× o más su promedio
+        function _ngpCoinGruposDe(L) {
+            var F = window._ngpFiltro, out = {}, gp = {}; try { gp = F.grpPromDe(L) || {}; } catch (e) {}
+            try { (_ngpPegadosDe(L) || []).forEach(function(p) { out[p.g] = { g: p.g, exc: p.exc, peg: true }; }); } catch (e2) {}
+            Object.keys(gp).forEach(function(g) { var x = gp[g]; if (x && x.excedido >= 2) { out[g] = out[g] || { g: g, exc: x.excedido }; out[g].muy = true; } });
+            return Object.keys(out).map(function(k) { return out[k]; }).sort(function(a, b) { return (b.exc || 0) - (a.exc || 0); });
+        }
+        function _ngpCoinAlertaHTML(L) {
+            try {
+                var gs = _ngpCoinGruposDe(L), filas = '', hayF = false;
+                gs.forEach(function(G) {
+                    var cs = _ngpCoinDe(L, G.g); if (!cs.length) return;
+                    if (cs.some(function(x) { return x.f.length >= 2; })) hayF = true;
+                    filas += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(0,0,0,0.25);border-radius:8px;padding:5px 8px;margin-top:5px;"><span style="font-size:12px;color:#fff;min-width:150px;"><b>' + G.g + '</b> <span style="font-size:10px;color:#fbcfe8;">' + (G.exc ? G.exc.toFixed(1).replace('.', ',') + '× su promedio' : '') + (G.peg ? ' · de los 2 más pegados' : '') + '</span></span>' + cs.map(_ngpCoinChip).join('') + '</div>';
+                });
+                if (!filas) return '';
+                var S = null; try { S = _ngpCoinStat(); } catch (eS) {}
+                var ix = function(o) { return (o && o.e > 0) ? o.h / o.e : 0; }, fx = function(v) { return '×' + v.toFixed(2).replace('.', ','); };
+                var h = '<div style="margin-top:8px;background:linear-gradient(135deg,#500724,#1e1b4b);border:' + (hayF ? '3px solid #facc15;box-shadow:0 0 12px rgba(250,204,21,0.4)' : '2px solid #f472b6') + ';border-radius:10px;padding:7px 10px;color:#fce7f3;">';
+                h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:13px;font-weight:900;color:#fff;">⚡ GRUPOS PEGADOS CON COINCIDENCIAS — ' + L + '</span><span style="background:rgba(250,204,21,0.15);border:1px solid #facc15;border-radius:5px;padding:0 6px;font-size:9px;color:#fde047;font-weight:bold;">EN OBSERVACIÓN · SIN PUNTOS</span></div>';
+                h += '<div style="font-size:10px;color:#fbcfe8;margin-top:2px;">Números de los grupos más pegados acá que además están en la vibración que más pesa hoy (🔮), en la de hoy (🔮) o son regreso pendiente (🔄). Dorado = 2 coincidencias o más.</div>';
+                h += filas;
+                if (S) h += '<div style="font-size:9px;color:#f9a8d4;margin-top:4px;">Historial desde 21/10/2025 (grupos 2× o más): estos números salieron en el sorteo siguiente ' + S.all.h + ' de ' + S.all.c + ' veces (' + fx(ix(S.all)) + ' su frecuencia normal) · en vivo desde ' + _ngpObsFD(_NGP_COIN_DESDE) + ': ' + (S.live.c ? S.live.h + ' de ' + S.live.c + ' (' + fx(ix(S.live)) + ')' : 'todavía sin casos') + '.</div>';
+                return h + '</div>';
+            } catch (e) { console.error('[COIN]', e); return ''; }
+        }
+        // historial + vivo: grupo 2× o más su promedio en L, número con alguna coincidencia → ¿sale en el siguiente sorteo de L?
+        function _ngpCoinStat() {
+            var F = window._ngpFiltro; if (!F) return null;
+            var key = _ngpDV() + '|' + F.hoyStr;
+            if (window._ngpCoinC && window._ngpCoinC.k === key) return window._ngpCoinC.v;
+            var M = _ngpEqvDias(), dias = Object.keys(M).sort(), gOf = {};
+            Object.keys(F.NUMBER_GROUPS || {}).forEach(function(g) { F.NUMBER_GROUPS[g].forEach(function(n) { gOf[n] = g; }); });
+            var z = function() { return { c: 0, h: 0, e: 0 }; }, R = { all: z(), y12: z(), live: z() }, y12 = _ngpRegFechaMas(F.hoyStr, -365);
+            var nL = {}, cG = {}, lG = {}, cN = {}, lNL = {}, gN = 0, lastGl = {}, cGl = {}, regD = {};
+            dias.forEach(function(d) {
+                var arr = M[d], ev = d >= _NGP_COIN_HIST && d < F.hoyStr;
+                var sets = [], sal = [0, 0, 0, 0, 0, 0], outs = {}, d2 = _ngpRegFechaMas(d, -2);
+                if (ev) for (var k = 0; k < 6; k++) sets.push(_ngpVibSetFecha(d, k));
+                arr.forEach(function(x) {
+                    var L = x.L;
+                    if (ev && (nL[L] || 0) >= 200) {
+                        var lid = {}, best = -1, pc = [];
+                        for (var k2 = 0; k2 < 6; k2++) { var tot = Object.keys(sets[k2]).length; pc.push(tot ? 100 * sal[k2] / tot : 0); }
+                        for (k2 = 0; k2 < 6; k2++) if (sal[k2] >= 3 && pc[k2] > best) best = pc[k2];
+                        if (best >= 0) for (k2 = 0; k2 < 6; k2++) if (sal[k2] >= 3 && pc[k2] >= best - 3) Object.keys(sets[k2]).forEach(function(n) { lid[n] = 1; });
+                        Object.keys(F.NUMBER_GROUPS).forEach(function(g) {
+                            var c = (cG[L] || {})[g] || 0; if (c < 5) return;
+                            var cad = nL[L] / c, gap = nL[L] - 1 - (((lG[L] || {})[g] === undefined) ? -1 : lG[L][g]);
+                            if (gap < 2 * cad) return;
+                            F.NUMBER_GROUPS[g].forEach(function(m) {
+                                var co = lid[m] || sets[0][m] || (regD[m] && regD[m] >= d2 && ((lNL[L] || {})[m] || '') < regD[m]);
+                                if (!co) return;
+                                var hit = x.n === m ? 1 : 0, e = ((cN[L] || {})[m] || 0) / nL[L];
+                                [R.all].concat(d >= y12 ? [R.y12] : []).concat(d >= _NGP_COIN_DESDE ? [R.live] : []).forEach(function(o) { o.c++; o.h += hit; o.e += e; });
+                            });
+                        });
+                    }
+                    var g = gOf[x.n];
+                    nL[L] = (nL[L] || 0) + 1; (cG[L] = cG[L] || {})[g] = (cG[L][g] || 0) + 1; (lG[L] = lG[L] || {})[g] = nL[L] - 1; (cN[L] = cN[L] || {})[x.n] = (cN[L][x.n] || 0) + 1; (lNL[L] = lNL[L] || {})[x.n] = d;
+                    if (lastGl[x.n] !== undefined && (cGl[x.n] || 0) >= 10 && gN - lastGl[x.n] >= 2 * gN / cGl[x.n]) regD[x.n] = d;
+                    lastGl[x.n] = gN; cGl[x.n] = (cGl[x.n] || 0) + 1; gN++;
+                    if (ev && !outs[x.n]) { outs[x.n] = 1; for (var k3 = 0; k3 < 6; k3++) if (sets[k3][x.n]) sal[k3]++; }
+                });
+            });
+            window._ngpCoinC = { k: key, v: R };
+            return R;
         }
         function _ngpMDGlobalHTML() {
             try {
@@ -42796,6 +42904,7 @@ function senalesDe(nn) {
                 });
                 html += '</div>';
                 try { html += _ngpVibAltTop5HTML(rk); } catch (eVA5) {} // V46.9.326: TOP 5 por la vibración que más pesa hoy (+4)
+                try { html += _ngpCoinAlertaHTML(rk.lot); } catch (eCoin) {} // V46.9.334: ⚡ grupos pegados con coincidencias
                 try { html += _ngpTriAlertaHTML(rk.lot); } catch (eTri) {} // V46.9.307: 📐 triángulo Tica–Nica–Honduras, debajo del TOP 5
                 if (rk.top.some(function(x) { var r9 = x.num.split('').reverse().join(''); return r9 !== x.num && _t5n[r9]; })) html += '<div style="font-size:9px;color:#67e8f9;margin-top:3px;">↔ Contorno celeste = el número y su vuelta están los dos en el TOP 5 de señales.</div>'; // V46.9.286
                 // V46.9.174 (pedido de Leo, maqueta aprobada): TOP 5 DE CADA GRUPO —
