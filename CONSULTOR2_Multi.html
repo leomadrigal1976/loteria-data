@@ -38779,9 +38779,68 @@ function senalesDe(nn) {
                 h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:14px;font-weight:900;color:#fff;">🔁 NÚMERO + INVERTIDO → EQUIVALENCIAS' + (hayFuerte ? ' EN VIBRACIÓN CERCANA' : '') + '</span><span style="background:rgba(250,204,21,0.15);border:1px solid #facc15;border-radius:5px;padding:0 6px;font-size:9px;color:#fde047;font-weight:bold;">EN OBSERVACIÓN · SIN PUNTOS</span></div>';
                 h += '<div style="font-size:10px;color:#bbf7d0;margin-top:2px;">Equivalencia = cada dígito cambia por su pareja +5 (0↔5, 1↔6, 2↔7, 3↔8, 4↔9). Dorado = está en la vibración de mañana o pasado mañana (la combinación que más se acercó en el estudio). ✓ = ya salió hoy en alguna lotería. Ventana: 2 horas después de formarse el par.</div>';
                 h += filas;
+                h += '<div style="margin-top:7px;"><button onclick="_ngpEqvGlobalToggle(this)" style="background:linear-gradient(135deg,#15803d,#22c55e);border:1.5px solid #bbf7d0;color:#fff;border-radius:7px;padding:4px 12px;font-size:11px;font-weight:bold;cursor:pointer;">🗺️ ¿Dónde jugar estas equivalencias? (todas las loterías)</button></div><div class="ngp-eqv-glob" style="display:none;margin-top:6px;background:rgba(0,0,0,0.3);border:1px solid #4ade80;border-radius:8px;padding:7px 9px;"></div>'; // V46.9.333
                 if (S) h += '<div style="font-size:9px;color:#bbf7d0;margin-top:5px;border-top:1px dashed rgba(134,239,172,0.4);padding-top:3px;">Historial desde 21/10/2025: las equivalencias doradas salieron en las 2 h siguientes ' + S.all.h + ' de ' + S.all.c + ' veces (' + fx(ix(S.all)) + ' el azar; 12 meses ' + fx(ix(S.y12)) + ') · sin vibración cercana ' + fx(ix(S.sinVib)) + ' · en vivo desde ' + _ngpObsFD(_NGP_EQV_DESDE) + ': ' + (S.live.c ? S.live.h + ' de ' + S.live.c + ' (' + fx(ix(S.live)) + ')' : 'todavía sin casos') + '. Ventaja pequeña, no comprobada.</div>';
                 return h + '</div>';
             } catch (e) { console.error('[EQV]', e); return ''; }
+        }
+        // ═══ V46.9.333 (pedido de Leo): 🔁 equivalencias en TODAS las loterías ═══
+        function _ngpEqvGlobal() {
+            var F = window._ngpFiltro; if (!F) return null;
+            var M = _ngpEqvDias(), hoy = M[F.hoyStr] || []; if (!hoy.length) return null;
+            var v0 = F.vibHoy || {}, v1 = _ngpVibSetFecha(F.hoyStr, 1), v2 = _ngpVibSetFecha(F.hoyStr, 2);
+            var lots = [];
+            (F.lotsActivas || []).forEach(function(L) { var hh = (_ngpMDRestantes(L, true) || [])[0]; if (hh) lots.push({ L: L, hh: hh, m: _ngpEqvMin(hh), sc: _ngpFlotScores(L) || {} }); });
+            var pm = {};
+            _ngpEqvPares(hoy).forEach(function(p) { var k = [p.n, p.n[1] + p.n[0]].sort().join('-'); pm[k] = p; });
+            var out = [];
+            Object.keys(pm).forEach(function(k) {
+                var p = pm[k], t0 = _ngpEqvMin(p.b.t);
+                var enV = lots.filter(function(x) { return x.m > t0 && x.m - t0 <= 120; }).sort(function(a, b) { return a.m - b.m; });
+                if (!enV.length) return;
+                var cands = _ngpEqvDe(p.n).map(function(e) {
+                    var et = []; if (v1[e]) et.push('vib. mañana'); if (v2[e]) et.push('vib. pasado'); if (v0[e]) et.push('vib. hoy');
+                    var filas = enV.map(function(x) { return { L: x.L, hh: x.hh, s: (x.sc[e] && x.sc[e].score) || 0, aca: hoy.some(function(y) { return y.n === e && y.L === x.L; }) }; }).sort(function(a, b) { return (b.s - a.s) || (a.hh < b.hh ? -1 : 1); });
+                    return { e: e, dorado: !!(v1[e] || v2[e]), et: et, niv: _ngpEqvNivel(p.n, e), filas: filas, ya: hoy.filter(function(y) { return y.n === e; }).map(function(y) { return y.L; }) };
+                }).sort(function(a, b) { return (b.dorado - a.dorado) || (a.niv - b.niv) || ((b.filas[0] ? b.filas[0].s : 0) - (a.filas[0] ? a.filas[0].s : 0)); });
+                out.push({ p: p, cierra: t0 + 120, lots: enV, cands: cands });
+            });
+            return out;
+        }
+        function _ngpEqvGlobalHTML() {
+            var G = _ngpEqvGlobal(); var h12 = function(t) { try { return _ngpObsH12(t); } catch (e) { return t; } };
+            if (!G || !G.length) return '<div style="font-size:11px;color:#bbf7d0;">No hay pares número + invertido con sorteos pendientes dentro de su ventana de 2 horas.</div>';
+            var mejores = [];
+            G.forEach(function(g) { g.cands.forEach(function(c) { c.filas.forEach(function(f) { mejores.push({ e: c.e, d: c.dorado, et: c.et, L: f.L, hh: f.hh, s: f.s, par: g.p.a.n + '–' + g.p.b.n }); }); }); });
+            mejores.sort(function(a, b) { return (b.d - a.d) || (b.s - a.s); });
+            var vistos = {}, top = mejores.filter(function(x) { var k = x.e + '|' + x.L; if (vistos[k]) return false; vistos[k] = 1; return true; }).slice(0, 10);
+            var h = '<div style="font-size:12px;font-weight:bold;color:#fff;margin-bottom:4px;">🗺️ ¿DÓNDE JUGAR ESTAS EQUIVALENCIAS? — todas las loterías con sorteo dentro de la ventana de 2 horas</div>';
+            h += '<div style="font-size:10px;color:#fde68a;font-weight:bold;margin:4px 0 3px;">🏆 Las 10 mejores combinaciones (dorado primero, luego más señales en esa lotería):</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">';
+            top.forEach(function(x, i) {
+                h += '<span title="' + x.e + ' en ' + x.L + ' ' + h12(x.hh) + ': ' + x.s + ' señales · del par ' + x.par + (x.et.length ? ' · ' + x.et.join(' · ') : '') + '" style="display:inline-flex;flex-direction:column;align-items:center;min-width:86px;background:' + (x.d ? 'rgba(250,204,21,0.18)' : 'rgba(0,0,0,0.3)') + ';border:' + (x.d ? '2px solid #facc15' : '1px solid rgba(134,239,172,0.45)') + ';border-radius:8px;padding:3px 7px;line-height:1.2;cursor:help;"><b style="font-family:monospace;font-size:20px;color:#fff;">' + x.e + '</b><small style="font-size:10px;color:#fff;font-weight:bold;">' + x.L + '</small><small style="font-size:9px;color:#bbf7d0;">' + h12(x.hh) + ' · ' + x.s + ' señ.</small></span>';
+            });
+            h += '</div>';
+            G.forEach(function(g) {
+                var p = g.p, ci = String(Math.floor(g.cierra / 60)).padStart(2, '0') + ':' + String(g.cierra % 60).padStart(2, '0');
+                h += '<div style="background:rgba(0,0,0,0.25);border-radius:8px;padding:6px 8px;margin-top:6px;">';
+                h += '<div style="font-size:11px;color:#fff;margin-bottom:4px;">Par <b style="font-family:monospace;">' + p.a.n + '</b> (' + p.a.L + ' ' + h12(p.a.t) + ') + <b style="font-family:monospace;">' + p.b.n + '</b> (' + p.b.L + ' ' + h12(p.b.t) + ') · ventana hasta las ' + h12(ci) + ' · ' + g.lots.length + ' lotería' + (g.lots.length === 1 ? '' : 's') + ' con sorteo: ' + g.lots.map(function(x) { return x.L + ' ' + h12(x.hh); }).join(', ') + '</div>';
+                g.cands.forEach(function(c) {
+                    h += '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:3px 0;"><span style="display:inline-flex;flex-direction:column;align-items:center;min-width:50px;background:' + (c.dorado ? 'rgba(250,204,21,0.2)' : 'rgba(0,0,0,0.3)') + ';border:' + (c.dorado ? '2px solid #facc15' : '1px solid rgba(134,239,172,0.45)') + ';border-radius:7px;padding:0 6px;line-height:1.15;"><b style="font-family:monospace;font-size:' + (c.dorado ? 18 : 15) + 'px;color:#fff;">' + c.e + '</b><small style="font-size:8px;color:' + (c.dorado ? '#fde68a' : '#bbf7d0') + ';">' + (c.et.length ? c.et.join(' · ') : 'nivel ' + c.niv) + '</small></span>';
+                    c.filas.forEach(function(f, i) { h += '<span style="font-size:10px;background:' + (i === 0 && f.s > 0 ? 'rgba(74,222,128,0.2)' : 'rgba(0,0,0,0.25)') + ';border:1px solid ' + (i === 0 && f.s > 0 ? '#4ade80' : 'rgba(148,163,184,0.35)') + ';border-radius:6px;padding:1px 6px;color:#e2e8f0;"><b style="color:#fff;">' + f.L + '</b> ' + h12(f.hh) + ' · ' + f.s + ' señ.' + (f.aca ? ' · 🔁 ya salió acá' : '') + '</span>'; });
+                    if (c.ya.length) h += '<span style="font-size:9px;color:#86efac;">✓ hoy salió en ' + c.ya.join(', ') + '</span>';
+                    h += '</div>';
+                });
+                h += '</div>';
+            });
+            h += '<div style="font-size:9px;color:#94a3b8;margin-top:5px;">Las señales son las del TOP 5 de cada lotería. En observación, sin puntos: en el historial las equivalencias doradas salieron ×1,10 el azar.</div>';
+            return h;
+        }
+        function _ngpEqvGlobalToggle(btn) {
+            try {
+                var box = btn && btn.parentElement ? btn.parentElement.parentElement.querySelector('.ngp-eqv-glob') : null; if (!box) return;
+                if (box.style.display !== 'none' && box.innerHTML) { box.style.display = 'none'; return; }
+                box.innerHTML = _ngpEqvGlobalHTML(); box.style.display = 'block';
+            } catch (e) { console.error('[EQV-GLOB]', e); }
         }
         function _ngpMDGlobalHTML() {
             try {
@@ -81943,7 +82002,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r265 · v46.9.332</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r266 · v46.9.333</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {
