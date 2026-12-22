@@ -31236,6 +31236,7 @@ function senalesDe(nn) {
                 h += '<button onclick="_ngpAusToggle()" style="background:linear-gradient(135deg,#155e75,#06b6d4);border:1px solid #a5f3fc;color:#fff;padding:7px 13px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:bold;white-space:nowrap;margin-left:6px;">🔎 Ausencias</button>'; // V46.9.210 (pedido de Leo)
                 h += '<button onclick="_ngpF2882Toggle()" style="background:linear-gradient(135deg,#0e7490,#22d3ee);border:1px solid #a5f3fc;color:#fff;padding:7px 13px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:bold;white-space:nowrap;margin-left:6px;">🧲 Backtest 28·82</button>'; // V46.9.217 (pedido de Leo)
                 h += '<button onclick="_ngpNavToggle()" title="Estimación para la Lotería Navideña (Gordo Navideño JPS): fecha, grupo, vibraciones, cruces e historial" style="background:linear-gradient(135deg,#b91c1c,#15803d);border:2px solid #fde68a;color:#fff;padding:7px 13px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:bold;white-space:nowrap;margin-left:6px;">🎄 Lotería Navideña</button>'; // V46.9.290
+                h += '<button onclick="_ngpConToggle()" title="Estimación para los sorteos de Consolación de la JPS (1º domingo 27/12, 2º jueves 31/12): fecha, grupo, vibraciones, cruces e historial" style="background:linear-gradient(135deg,#9a3412,#15803d);border:2px solid #fde68a;color:#fff;padding:7px 13px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:bold;white-space:nowrap;margin-left:6px;">🎁 Consolación</button>'; // V46.9.337 (pedido de Leo)
                 h += '<button onclick="_ngpRegToggle()" title="Números y grupos que estuvieron pegados en TODAS las loterías y volvieron a salir en los últimos 3 días — con backtest" style="background:linear-gradient(135deg,#065f46,#10b981);border:1px solid #a7f3d0;color:#fff;padding:7px 13px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:bold;white-space:nowrap;margin-left:6px;">🔄 Regresos</button>'; // V46.9.280
                 h += '<button onclick="_ngpRepToggle()" title="Probar si un número, tras salir en cualquier lotería, tiende a repetir o darse vuelta en los sorteos siguientes del mismo día; vigilados 28·82·77·98 con alerta en las tarjetas" style="background:linear-gradient(135deg,#831843,#ec4899);border:1px solid #fbcfe8;color:#fff;padding:7px 13px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:bold;white-space:nowrap;margin-left:6px;">🔁 Repite / Vuelta</button>'; // V46.9.277
                 h += '<button onclick="_ngpGrpExcToggle()" style="background:linear-gradient(135deg,#7f1d1d,#f87171);border:1px solid #fecaca;color:#fff;padding:7px 13px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:bold;white-space:nowrap;margin-left:6px;">📊 Backtest Grupos Excedidos</button>'; // V46.9.222 (pedido de Leo)
@@ -31416,7 +31417,7 @@ function senalesDe(nn) {
                 // V46.9.222 (pedido de Leo): panel BACKTEST GRUPOS EXCEDIDOS
                 // V46.9.290 (pedido de Leo): panel ESTIMACIÓN LOTERÍA NAVIDEÑA
                 h += '<div id="ngpNavPanel" style="display:none;background:linear-gradient(135deg,rgba(127,29,29,0.35),rgba(20,83,45,0.35));border:2px solid #fde68a;border-radius:10px;padding:10px;margin-top:9px;">';
-                h += '<div style="font-size:13px;font-weight:bold;color:#fef08a;margin-bottom:6px;">🎄 ESTIMACIÓN — LOTERÍA NAVIDEÑA DE COSTA RICA (Gordo Navideño JPS) · elegí la fecha del sorteo</div>';
+                h += '<div id="ngpNavTitulo" style="font-size:13px;font-weight:bold;color:#fef08a;margin-bottom:6px;">🎄 ESTIMACIÓN — LOTERÍA NAVIDEÑA DE COSTA RICA (Gordo Navideño JPS) · elegí la fecha del sorteo</div>';
                 h += '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:10px;color:#fef9c3;margin-bottom:8px;">Fecha del sorteo: <input type="date" id="ngpNavFecha" onchange="_ngpNavSet()" style="width:auto;display:inline-block;font-size:11px;padding:2px 4px;border-radius:4px;margin:0;"> Lotería de referencia: <select id="ngpNavLot" onchange="_ngpNavSet()" style="width:auto;display:inline-block;font-size:10px;padding:2px 4px;border-radius:4px;margin:0;"></select> Horario: <select id="ngpNavHora" onchange="_ngpNavSet()" style="width:auto;display:inline-block;font-size:10px;padding:2px 4px;border-radius:4px;margin:0;"></select> Vibraciones: días antes <select id="ngpNavAntes" onchange="_ngpNavSet()" style="width:auto;display:inline-block;font-size:10px;padding:2px 4px;border-radius:4px;margin:0;"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select> días después <select id="ngpNavDesp" onchange="_ngpNavSet()" style="width:auto;display:inline-block;font-size:10px;padding:2px 4px;border-radius:4px;margin:0;"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select> <span style="color:#fde68a;">(sirve para cualquier fecha: elegí la fecha y se recalcula todo)</span></div>';
                 h += '<div id="ngpNavResultado"><div style="font-size:11px;color:#94a3b8;padding:6px;">Calculando…</div></div>';
                 h += '</div>';
@@ -39112,6 +39113,46 @@ function senalesDe(nn) {
             2008: '2008-12-14', 2009: '2009-12-13', 2010: '2010-12-19', 2011: '2011-12-18', 2012: '2012-12-16', 2013: '2013-12-15',
             2014: '2014-12-14', 2015: '2015-12-13', 2016: '2016-12-18', 2017: '2017-12-17', 2018: '2018-12-16', 2019: '2019-12-15',
             2020: '2020-12-13', 2021: '2021-12-19', 2022: '2022-12-18', 2023: '2023-12-17', 2024: '2024-12-15', 2025: '2025-12-14' };
+        // ═══ V46.9.337 (pedido de Leo): 🎁 SORTEOS DE CONSOLACIÓN de la JPS (premio mayor) ═══
+        // Fuentes: El Observador, CR Hoy, La Nación y Teletica. Coinciden con la Tica de ese día
+        // (19:30; los de las 5 p.m. del 24/12 quedan en la Tica de las 4:30). 2026: 1º dom 27/12 · 2º jue 31/12.
+        var _CON_GANADORES = [
+            { y: 2020, s: 1, f: '2020-12-20', n: '46' }, { y: 2020, s: 2, f: '2020-12-27', n: '75' },
+            { y: 2021, s: 1, f: '2021-12-26', n: '55' }, { y: 2021, s: 2, f: '2021-12-31', n: '98' },
+            { y: 2022, s: 1, f: '2022-12-24', n: '71' }, { y: 2022, s: 2, f: '2022-12-31', n: '76' },
+            { y: 2023, s: 1, f: '2023-12-24', n: '92' }, { y: 2023, s: 2, f: '2023-12-31', n: '16' },
+            { y: 2024, s: 1, f: '2024-12-22', n: '97' }, { y: 2024, s: 2, f: '2024-12-29', n: '49' },
+            { y: 2025, s: 1, f: '2025-12-21', n: '82' }, { y: 2025, s: 2, f: '2025-12-28', n: '35' }
+        ];
+        var _CON_HORA = { '2022-12-24': '16:30', '2023-12-24': '16:30' }; // sorteo a las 5 p.m. → Tica de las 4:30
+        function _ngpNavModo() { return window._ngpNavModoAct === 'con' ? 'con' : 'nav'; }
+        function _ngpNavKey(k) { return (_ngpNavModo() === 'con' ? 'ngpCon' : 'ngpNav') + k; }
+        function _ngpNavFechaStd() { return _ngpNavModo() === 'con' ? '2026-12-27' : '2026-12-20'; }
+        function _ngpConFecha(f) { try { var c = _ngpNavCfg(); c.fecha = f; localStorage.setItem(_ngpNavKey('Cfg'), JSON.stringify(c)); } catch (e) {} _ngpNavRender(); }
+        function _ngpNavAbrirModo(m) {
+            var ps = document.querySelectorAll('[id="ngpNavPanel"]');
+            if (!ps.length) return;
+            var abierto = ps[0].style.display !== 'none';
+            if (abierto && _ngpNavModo() === m) { ps.forEach(function(p) { p.style.display = 'none'; }); return; }
+            window._ngpNavModoAct = m;
+            _ngpCerrarOtros('ngpNavPanel');
+            ps.forEach(function(p) { p.style.display = 'block'; });
+            _ngpNavRender();
+        }
+        function _ngpConToggle() { _ngpNavAbrirModo('con'); }
+        function _ngpConMasVeces() {
+            var c = {}; _CON_GANADORES.forEach(function(g) { (c[g.n] = c[g.n] || []).push(g.y); });
+            var r = Object.keys(c).filter(function(n) { return c[n].length >= 2; });
+            return r.length ? r.map(function(n) { return n + ' (' + c[n].join(', ') + ')'; }).join(' · ') : 'ningún número se ha repetido';
+        }
+        function _ngpConGanadoresHTML() {
+            var fila = function(s) {
+                return _CON_GANADORES.filter(function(g) { return g.s === s; }).slice().reverse().map(function(g) { return '<span style="white-space:nowrap;">' + g.y + ' (' + g.f.slice(8, 10) + '/12): <b style="color:#fff;font-family:monospace;">' + g.n + '</b></span>'; }).join(' · ');
+            };
+            var gd = {}; Object.keys(_NAV_GANADORES).forEach(function(y) { (gd[_NAV_GANADORES[y]] = gd[_NAV_GANADORES[y]] || []).push(y); });
+            var cruz = _CON_GANADORES.filter(function(g) { return gd[g.n]; }).map(function(g) { return g.n + ' (Consolación ' + g.y + ', Gordo ' + gd[g.n].join('/') + ')'; });
+            return '<b style="color:#fca5a5;">🎁 Ganadores de los sorteos de Consolación</b> (premio mayor)<br>1º sorteo: ' + fila(1) + '<br>2º sorteo: ' + fila(2) + '<br><span style="color:#fca5a5;">' + _CON_GANADORES.length + ' sorteos (2020–2025). Repetidos: ' + _ngpConMasVeces() + '. Ya habían ganado el Gordo Navideño: ' + (cruz.length ? cruz.join(' · ') : 'ninguno') + '.</span>';
+        }
         function _ngpNavMasVeces() {
             var c = {}; Object.keys(_NAV_GANADORES).forEach(function(y) { var n = _NAV_GANADORES[y]; (c[n] = c[n] || []).push(y); });
             var porV = {}; Object.keys(c).forEach(function(n) { var k = c[n].length; if (k >= 2) (porV[k] = porV[k] || []).push(n); });
@@ -39119,26 +39160,19 @@ function senalesDe(nn) {
         }
 
         function _ngpNavCfg() {
-            var c = { fecha: '2026-12-20', lot: 'Tica', hora: '', antes: '3', despues: '5' }; // V46.9.315: más días por defecto
-            try { var s = JSON.parse(localStorage.getItem('ngpNavCfg') || '{}'); Object.keys(s).forEach(function(k) { if (s[k] !== undefined) c[k] = s[k]; }); } catch (e) {}
+            var c = { fecha: _ngpNavFechaStd(), lot: 'Tica', hora: '', antes: '3', despues: '5' }; // V46.9.315: más días por defecto · V46.9.337: fecha según módulo
+            try { var s = JSON.parse(localStorage.getItem(_ngpNavKey('Cfg')) || '{}'); Object.keys(s).forEach(function(k) { if (s[k] !== undefined) c[k] = s[k]; }); } catch (e) {}
             return c;
         }
         function _ngpNavSet() {
             try {
                 var g = function(id) { var e = [...document.querySelectorAll('[id="' + id + '"]')].filter(function(x) { return x.offsetParent; })[0] || document.getElementById(id); return e ? e.value : ''; };
-                localStorage.setItem('ngpNavCfg', JSON.stringify({ fecha: g('ngpNavFecha') || '2026-12-20', lot: g('ngpNavLot'), hora: g('ngpNavHora'), antes: g('ngpNavAntes') || '3', despues: g('ngpNavDesp') || '5' }));
+                localStorage.setItem(_ngpNavKey('Cfg'), JSON.stringify({ fecha: g('ngpNavFecha') || _ngpNavFechaStd(), lot: g('ngpNavLot'), hora: g('ngpNavHora'), antes: g('ngpNavAntes') || '3', despues: g('ngpNavDesp') || '5' }));
             } catch (e) {}
             _ngpNavRender();
         }
-        function _ngpNavPTSet(el) { try { var s = JSON.parse(localStorage.getItem('ngpNavPT') || '{}'); s[el.getAttribute('data-k')] = parseFloat(el.value) || 0; localStorage.setItem('ngpNavPT', JSON.stringify(s)); } catch (e) {} _ngpNavRender(); }
-        function _ngpNavToggle() {
-            var ps = document.querySelectorAll('[id="ngpNavPanel"]');
-            if (!ps.length) return;
-            var abrir = (ps[0].style.display === 'none');
-            _ngpCerrarOtros('ngpNavPanel');
-            ps.forEach(function(p) { p.style.display = abrir ? 'block' : 'none'; });
-            if (abrir) _ngpNavRender();
-        }
+        function _ngpNavPTSet(el) { try { var s = JSON.parse(localStorage.getItem(_ngpNavKey('PT')) || '{}'); s[el.getAttribute('data-k')] = parseFloat(el.value) || 0; localStorage.setItem(_ngpNavKey('PT'), JSON.stringify(s)); } catch (e) {} _ngpNavRender(); }
+        function _ngpNavToggle() { _ngpNavAbrirModo('nav'); } // V46.9.337: el mismo panel sirve para Navideño y Consolación
         // V46.9.315 (pedido de Leo): rendimiento del ÚLTIMO MES de cada vibración corrida k días
         // (la vibración del día d+k, ¿cuánto salió el día d?), contra la frecuencia normal de sus números.
         function _ngpNavVibMes(ks) {
@@ -39167,6 +39201,8 @@ function senalesDe(nn) {
                 var conts = document.querySelectorAll('[id="ngpNavResultado"]');
                 if (!conts.length) return;
                 var cfg = _ngpNavCfg();
+                var esCon = _ngpNavModo() === 'con'; // V46.9.337
+                document.querySelectorAll('[id="ngpNavTitulo"]').forEach(function(x) { x.innerHTML = esCon ? '🎁 ESTIMACIÓN — SORTEOS DE CONSOLACIÓN JPS (1º domingo 27/12 · 2º jueves 31/12) · elegí la fecha del sorteo' : '🎄 ESTIMACIÓN — LOTERÍA NAVIDEÑA DE COSTA RICA (Gordo Navideño JPS) · elegí la fecha del sorteo'; });
                 var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
                 var MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
                 var dF = new Date(cfg.fecha + 'T12:00:00');
@@ -39216,11 +39252,11 @@ function senalesDe(nn) {
                 });
                 var topK = function(m, k) { return Object.keys(m).sort(function(a, b) { return m[b] - m[a]; }).slice(0, k); };
                 var top10Sem = {}, top10D = {}; topK(sem, 10).forEach(function(n) { top10Sem[n] = 1; }); topK(d20, 10).forEach(function(n) { top10D[n] = 1; });
-                var ganoNav = {}; Object.keys(_NAV_GANADORES).forEach(function(y) { var n = _NAV_GANADORES[y]; (ganoNav[n] = ganoNav[n] || []).push(y); });
+                var ganoNav = {}; if (esCon) _CON_GANADORES.forEach(function(g) { (ganoNav[g.n] = ganoNav[g.n] || []).push(g.y + ' ' + g.s + 'º'); }); else Object.keys(_NAV_GANADORES).forEach(function(y) { var n = _NAV_GANADORES[y]; (ganoNav[n] = ganoNav[n] || []).push(y); });
                 // ── puntaje ──
                 var PT = { grupo: 2, decena: 1, familia: 2, vibDia: 3, vibAdel: 2, vibOtra: 1, repVib: 1, cruce: 3, sem: 1, d20: 1, nav: 1, vibMes: 2 };
                 var VM = null; try { VM = _ngpNavVibMes(_ks); } catch (eVM) {} // V46.9.315
-                try { var _ptS = JSON.parse(localStorage.getItem('ngpNavPT') || '{}'); Object.keys(_ptS).forEach(function(k) { if (PT[k] !== undefined && !isNaN(parseFloat(_ptS[k]))) PT[k] = parseFloat(_ptS[k]); }); } catch (ePT) {}
+                try { var _ptS = JSON.parse(localStorage.getItem(_ngpNavKey('PT')) || '{}'); Object.keys(_ptS).forEach(function(k) { if (PT[k] !== undefined && !isNaN(parseFloat(_ptS[k]))) PT[k] = parseFloat(_ptS[k]); }); } catch (ePT) {}
                 var filas = [];
                 for (var i = 0; i < 100; i++) {
                     var n = String(i).padStart(2, '0'), p = 0, f = [];
@@ -39240,7 +39276,7 @@ function senalesDe(nn) {
                     if (cruce[n]) { p += PT.cruce; f.push(['✨ cruce ' + digs.join('·'), '#c084fc']); }
                     if (top10Sem[n]) { p += PT.sem; f.push(['📆 top ' + DIAS[dow] + ' (' + sem[n] + ')', '#4ade80']); }
                     if (top10D[n]) { p += PT.d20; f.push(['📆 top fecha ' + dd + ' (' + d20[n] + ')', '#4ade80']); }
-                    if (ganoNav[n]) { p += PT.nav; f.push(['🎄 ganó el Navideño ' + ganoNav[n].join(', '), '#ef4444']); }
+                    if (ganoNav[n]) { p += PT.nav; f.push([(esCon ? '🎁 ganó la Consolación ' : '🎄 ganó el Navideño ') + ganoNav[n].join(', '), '#ef4444']); }
                     filas.push({ n: n, p: p, f: f, sem: sem[n] || 0, d20: d20[n] || 0, amb: ambos[n] || 0 });
                 }
                 filas.sort(function(a, b) { return b.p - a.p || (b.amb - a.amb) || (b.sem + b.d20 - a.sem - a.d20); });
@@ -39256,8 +39292,9 @@ function senalesDe(nn) {
                     var _esStd = (cfg.lot === 'Tica' && !cfg.hora && _nA === 3 && _nD === 5 && !_ptCamb.length);
                     h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;background:rgba(0,0,0,0.3);border:1px dashed ' + (_esStd ? '#4ade80' : '#facc15') + ';border-radius:7px;padding:4px 9px;margin-bottom:7px;font-size:10px;color:#e2e8f0;">';
                     h += '<span>🧾 <b>Huella de este cálculo</b>: <b>' + (capturedResults || []).length.toLocaleString() + '</b> registros' + (_ultR ? ' · último dato ' + _ultR.r.date.split('-').reverse().join('/') + ' ' + _ultR.k.slice(11) + ' ' + _ultR.r.lottery : '') + ' · referencia <b>' + (cfg.lot === '__TODAS__' ? 'todas' : cfg.lot) + '</b> · horario <b>' + (cfg.hora ? refTxt.split(' · ')[1] || cfg.hora : 'todos') + '</b> · vibraciones <b>' + _nA + ' antes / ' + _nD + ' después</b> · puntos <b>' + (_ptCamb.length ? 'personalizados (' + _ptCamb.join(', ') + ')' : 'estándar') + '</b>' + (_esStd ? ' <span style="color:#4ade80;">✓ configuración estándar</span>' : ' <span style="color:#fde68a;">⚠ distinta a la estándar</span>') + '</span>';
-                    h += '<button onclick="try{localStorage.removeItem(\'ngpNavCfg\');localStorage.removeItem(\'ngpNavPT\');}catch(e){};_ngpNavRender()" title="Tica · todos los horarios · 3 días antes y 5 después · puntos por defecto (la fecha vuelve al 20/12)" style="font-size:10px;padding:2px 8px;border-radius:5px;cursor:pointer;">↺ Configuración estándar</button></div>';
+                    h += '<button onclick="try{localStorage.removeItem(_ngpNavKey(\'Cfg\'));localStorage.removeItem(_ngpNavKey(\'PT\'));}catch(e){};_ngpNavRender()" title="Tica · todos los horarios · 3 días antes y 5 después · puntos por defecto (la fecha vuelve al ' + (esCon ? '27/12' : '20/12') + ')" style="font-size:10px;padding:2px 8px;border-radius:5px;cursor:pointer;">↺ Configuración estándar</button></div>';
                 } catch (eHu) {}
+                if (esCon) h += '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:7px;font-size:10px;color:#fde68a;">Sorteo: <button onclick="_ngpConFecha(\'2026-12-27\')" style="font-size:10px;padding:2px 9px;border-radius:5px;cursor:pointer;' + (cfg.fecha === '2026-12-27' ? 'background:#facc15;color:#000;font-weight:bold;' : '') + '">🎁 1º Consolación · domingo 27/12</button><button onclick="_ngpConFecha(\'2026-12-31\')" style="font-size:10px;padding:2px 9px;border-radius:5px;cursor:pointer;' + (cfg.fecha === '2026-12-31' ? 'background:#facc15;color:#000;font-weight:bold;' : '') + '">🎁 2º Consolación · jueves 31/12</button> <span style="color:#94a3b8;">(o cualquier otra fecha arriba)</span></div>'; // V46.9.337
                 // bloque 1: lo que dice la fecha
                 h += '<div style="display:flex;gap:8px;flex-wrap:wrap;">';
                 h += '<div style="flex:1;min-width:260px;background:rgba(0,0,0,0.3);border:1px solid #38bdf8;border-radius:8px;padding:6px 9px;font-size:10px;color:#e0f2fe;"><b style="color:#7dd3fc;">📅 La fecha ' + dd + '</b><br>Grupo de la fecha: <b style="color:#fff;">' + (gFecha || '—') + '</b> → ' + (gFecha ? NUMBER_GROUPS[gFecha].map(function(x) { return numC(x); }).join('') : '') + '<br>Decena ' + dd[0] + 'x → ' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function(x) { return numC(dd[0] + x); }).join('') + '<br>Familia del ' + dd + ' (vuelta y la directa ' + mas1 + '): ' + Object.keys(famFecha).sort().map(function(x) { return numC(x); }).join('') + '</div>';
@@ -39276,15 +39313,16 @@ function senalesDe(nn) {
                 h += '<div style="background:rgba(0,0,0,0.3);border:1px solid #4ade80;border-radius:8px;padding:6px 9px;font-size:10px;color:#dcfce7;margin-top:8px;"><b style="color:#86efac;">📆 De estas combinaciones, las que más se repiten en ' + DIAS[dow] + ' y en fecha ' + dd + ' (' + refTxt + ')</b> <span style="color:#94a3b8;">— ' + tSem + ' sorteos en ' + DIAS[dow] + ' · ' + tD20 + ' en fecha ' + dd + ' · ' + tAmb + ' en ' + DIAS[dow] + ' ' + dd + '</span><br>';
                 h += histOrd.map(function(x) { return numC(x.n, ' <span style="font-size:9px;font-weight:normal;color:#bbf7d0;">' + DIAS[dow].substring(0, 3) + ' ' + x.sem + ' · f' + dd + ' ' + x.d20 + (x.amb ? ' · ambos ' + x.amb : '') + '</span>'); }).join('') + '</div>';
                 // bloque 3: Gordos anteriores
-                h += '<div style="background:rgba(0,0,0,0.3);border:1px solid #ef4444;border-radius:8px;padding:6px 9px;font-size:10px;color:#fee2e2;margin-top:8px;"><b style="color:#fca5a5;">🎄 Ganadores del Gordo Navideño</b> (premio mayor): ' + Object.keys(_NAV_GANADORES).sort().reverse().map(function(y) { return '<span style="white-space:nowrap;">' + y + ': <b style="color:#fff;font-family:monospace;">' + _NAV_GANADORES[y] + '</b></span>'; }).join(' · ') + '<br><span style="color:#fca5a5;">' + Object.keys(_NAV_GANADORES).length + ' sorteos (1960–2025, JPS). Más veces: ' + _ngpNavMasVeces() + '.</span></div>';
+                if (esCon) h += '<div style="background:rgba(0,0,0,0.3);border:1px solid #ef4444;border-radius:8px;padding:6px 9px;font-size:10px;color:#fee2e2;margin-top:8px;">' + _ngpConGanadoresHTML() + (typeof _ngpConRegBtnHTML === 'function' ? _ngpConRegBtnHTML() : '') + '</div>';
+                else h += '<div style="background:rgba(0,0,0,0.3);border:1px solid #ef4444;border-radius:8px;padding:6px 9px;font-size:10px;color:#fee2e2;margin-top:8px;"><b style="color:#fca5a5;">🎄 Ganadores del Gordo Navideño</b> (premio mayor): ' + Object.keys(_NAV_GANADORES).sort().reverse().map(function(y) { return '<span style="white-space:nowrap;">' + y + ': <b style="color:#fff;font-family:monospace;">' + _NAV_GANADORES[y] + '</b></span>'; }).join(' · ') + '<br><span style="color:#fca5a5;">' + Object.keys(_NAV_GANADORES).length + ' sorteos (1960–2025, JPS). Más veces: ' + _ngpNavMasVeces() + '.</span></div>';
                 // bloque 4: ranking
-                h += '<div style="background:rgba(0,0,0,0.35);border:2px solid #facc15;border-radius:9px;padding:7px 10px;margin-top:8px;"><b style="font-size:12px;color:#fef08a;">🏆 RANKING PARA EL NAVIDEÑO</b> <div style="font-size:9px;color:#fde68a;margin:3px 0 4px;line-height:2;">⚙️ Puntos (editables, se guardan): ' + [['vibDia', 'vibración del día'], ['vibMes', 'vibración que más sale (último mes)'], ['grupo', 'grupo de la fecha'], ['familia', 'familia del ' + dd], ['vibAdel', 'vibración que se adelanta'], ['cruce', 'cruce de dígitos'], ['decena', 'decena'], ['vibOtra', 'otra vibración'], ['repVib', 'cada vibración extra'], ['sem', 'top ' + DIAS[dow]], ['d20', 'top fecha ' + dd], ['nav', 'ya ganó el Navideño']].map(function(q) { return '<span style="white-space:nowrap;margin-right:8px;">' + q[1] + ' <input type="number" step="1" min="0" max="9" value="' + PT[q[0]] + '" data-k="' + q[0] + '" onchange="_ngpNavPTSet(this)" style="width:38px;display:inline-block;font-size:10px;padding:0 2px;margin:0;border-radius:3px;"></span>'; }).join('') + ' <button onclick="try{localStorage.removeItem(\'ngpNavPT\')}catch(e){};_ngpNavRender()" style="font-size:9px;padding:1px 6px;border-radius:4px;cursor:pointer;">Volver al default</button></div>';
+                h += '<div style="background:rgba(0,0,0,0.35);border:2px solid #facc15;border-radius:9px;padding:7px 10px;margin-top:8px;"><b style="font-size:12px;color:#fef08a;">🏆 ' + (esCon ? 'RANKING PARA LA CONSOLACIÓN' : 'RANKING PARA EL NAVIDEÑO') + '</b> <div style="font-size:9px;color:#fde68a;margin:3px 0 4px;line-height:2;">⚙️ Puntos (editables, se guardan): ' + [['vibDia', 'vibración del día'], ['vibMes', 'vibración que más sale (último mes)'], ['grupo', 'grupo de la fecha'], ['familia', 'familia del ' + dd], ['vibAdel', 'vibración que se adelanta'], ['cruce', 'cruce de dígitos'], ['decena', 'decena'], ['vibOtra', 'otra vibración'], ['repVib', 'cada vibración extra'], ['sem', 'top ' + DIAS[dow]], ['d20', 'top fecha ' + dd], ['nav', esCon ? 'ya ganó una Consolación' : 'ya ganó el Navideño']].map(function(q) { return '<span style="white-space:nowrap;margin-right:8px;">' + q[1] + ' <input type="number" step="1" min="0" max="9" value="' + PT[q[0]] + '" data-k="' + q[0] + '" onchange="_ngpNavPTSet(this)" style="width:38px;display:inline-block;font-size:10px;padding:0 2px;margin:0;border-radius:3px;"></span>'; }).join('') + ' <button onclick="try{localStorage.removeItem(_ngpNavKey(\'PT\'))}catch(e){};_ngpNavRender()" style="font-size:9px;padding:1px 6px;border-radius:4px;cursor:pointer;">Volver al default</button></div>';
                 filas.slice(0, 20).forEach(function(x, i9) {
                     h += '<div style="display:flex;align-items:center;gap:8px;border-top:1px solid rgba(250,204,21,0.2);padding:3px 0;">';
                     h += '<span style="font-size:10px;color:#fde68a;min-width:18px;">' + (i9 + 1) + '</span><span style="font-family:monospace;font-size:' + (i9 < 5 ? 22 : 17) + 'px;font-weight:bold;color:#fff;min-width:34px;">' + x.n + '</span><b style="color:#facc15;min-width:42px;">' + x.p + ' pts</b>';
                     h += '<span style="flex:1;">' + x.f.map(function(c) { return chip(c[0], c[1]); }).join('') + '</span></div>';
                 });
-                h += '<div style="font-size:8px;color:#94a3b8;margin-top:4px;">Estimación basada en tus criterios (fecha, vibraciones y frecuencias); ningún método garantiza el resultado de un sorteo. El Navideño es la Lotería Nacional de la JPS: por eso la referencia por defecto es Tica (Nuevos Tiempos JPS).</div></div>';
+                h += '<div style="font-size:8px;color:#94a3b8;margin-top:4px;">Estimación basada en tus criterios (fecha, vibraciones y frecuencias); ningún método garantiza el resultado de un sorteo. ' + (esCon ? 'Los sorteos de Consolación también son Lotería Nacional de la JPS y su número es la Tica de ese día: por eso la referencia por defecto es Tica. Con 12 sorteos de Consolación (2020–2025) el historial propio es muy corto.' : 'El Navideño es la Lotería Nacional de la JPS: por eso la referencia por defecto es Tica (Nuevos Tiempos JPS).') + '</div></div>';
                 conts.forEach(function(x) { x.innerHTML = h; });
             } catch (e) { console.error('[NAV]', e); }
         }
@@ -82167,7 +82205,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r269 · v46.9.336</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r270 · v46.9.337</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {
