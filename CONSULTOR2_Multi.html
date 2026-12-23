@@ -35513,6 +35513,77 @@ function senalesDe(nn) {
                 return valVC;
             } catch (e) { return null; }
         }
+        // ═══ V46.9.338 (pedido de Leo): 📊 GRUPOS, DECENAS y TERMINACIONES más salidores del MES en cada lotería ═══
+        function _ngpMesGrpCfg() {
+            var c = { modo: 'mes', orden: 'salidas' };
+            try { var s = JSON.parse(localStorage.getItem('ngpMesGrpCfg') || '{}'); if (s.modo) c.modo = s.modo; if (s.orden) c.orden = s.orden; } catch (e) {}
+            return c;
+        }
+        function _ngpMesGrpSet(k, v) {
+            try { var c = _ngpMesGrpCfg(); c[k] = v; localStorage.setItem('ngpMesGrpCfg', JSON.stringify(c)); } catch (e) {}
+            document.querySelectorAll('.ngp-mesgrp').forEach(function(el) { try { el.outerHTML = _ngpMesGrpHTML(el.getAttribute('data-lot')); } catch (e2) {} });
+        }
+        function _ngpMesGrpDe(L, modo) {
+            var F = window._ngpFiltro; if (!F) return null;
+            var hoy = F.hoyStr, mesK = hoy.substring(0, 7), mm = hoy.substring(5, 7);
+            var key = L + '|' + hoy + '|' + modo + '|' + _ngpDV();
+            window._ngpMesGrpC = window._ngpMesGrpC || {};
+            if (window._ngpMesGrpC[key]) return window._ngpMesGrpC[key];
+            var cN = {}, tot = 0, dias = {}, anios = {};
+            (capturedResults || []).forEach(function(r) {
+                if (!r || r.lottery !== L || !r.date || !r.number || r.date > hoy) return;
+                if (modo === 'mes' ? r.date.substring(0, 7) !== mesK : r.date.substring(5, 7) !== mm) return;
+                var n = ('' + r.number).trim(); if (n.length === 1) n = '0' + n; if (!/^\d\d$/.test(n)) return;
+                cN[n] = (cN[n] || 0) + 1; tot++; dias[r.date] = 1; anios[r.date.substring(0, 4)] = 1;
+            });
+            var NG = F.NUMBER_GROUPS || NUMBER_GROUPS || {};
+            var z = function(o, e) { return e > 0 ? (o - e) / Math.sqrt(e * (1 - Math.min(0.99, e / Math.max(1, tot)))) : 0; };
+            var grupos = Object.keys(NG).map(function(g) {
+                var nums = (NG[g] || []).map(function(n) { return { n: n, c: cN[n] || 0 }; }).sort(function(a, b) { return (b.c - a.c) || (a.n < b.n ? -1 : 1); });
+                var c = nums.reduce(function(s, x) { return s + x.c; }, 0), e = tot * (NG[g] || []).length / 100;
+                return { g: g, c: c, e: e, idx: e ? c / e : 0, z: z(c, e), nums: nums, tam: (NG[g] || []).length };
+            });
+            var dig = function(pos) {
+                var a = [];
+                for (var d = 0; d <= 9; d++) { var k = String(d), c = 0; Object.keys(cN).forEach(function(n) { if (n[pos] === k) c += cN[n]; }); var e = tot / 10; a.push({ d: k, c: c, e: e, idx: e ? c / e : 0, z: z(c, e) }); }
+                return a.sort(function(a1, b1) { return (b1.c - a1.c) || (a1.d < b1.d ? -1 : 1); });
+            };
+            var v = { tot: tot, dias: Object.keys(dias).length, anios: Object.keys(anios).sort(), mesK: mesK, mm: mm, grupos: grupos, dec: dig(0), term: dig(1) };
+            window._ngpMesGrpC[key] = v;
+            return v;
+        }
+        function _ngpMesGrpHTML(L) {
+            try {
+                if (typeof _ngpEsLot3d === 'function' && _ngpEsLot3d(L)) return '';
+                var cfg = _ngpMesGrpCfg(), M = _ngpMesGrpDe(L, cfg.modo);
+                if (!M) return '';
+                var MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+                var mesTxt = MES[parseInt(M.mm, 10) - 1];
+                var fx = function(v) { return v.toFixed(2).replace('.', ','); };
+                var colZ = function(x) { return x.z >= 2 ? '#4ade80' : x.z <= -2 ? '#f87171' : '#e2e8f0'; };
+                var btn = function(k, v, t) { var on = cfg[k] === v; return '<button onclick="_ngpMesGrpSet(\'' + k + '\',\'' + v + '\')" style="font-size:9px;padding:1px 7px;border-radius:5px;cursor:pointer;margin:0 2px;' + (on ? 'background:#38bdf8;color:#00131f;font-weight:bold;border:1px solid #7dd3fc;' : 'background:rgba(0,0,0,0.3);color:#bae6fd;border:1px solid #334155;') + '">' + t + '</button>'; };
+                var h = '<div class="ngp-mesgrp" data-lot="' + L + '" style="margin-top:7px;background:rgba(8,47,73,0.45);border:1px solid #38bdf8;border-radius:9px;padding:6px 9px;color:#e0f2fe;">';
+                h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:12px;font-weight:bold;color:#7dd3fc;">📊 GRUPOS, DECENAS y TERMINACIONES más salidores — ' + (cfg.modo === 'mes' ? mesTxt + ' ' + M.mesK.substring(0, 4) : 'todos los ' + mesTxt + 's (' + (M.anios[0] || '') + '–' + (M.anios[M.anios.length - 1] || '') + ')') + ' en ' + L + '</span>';
+                h += '<span style="font-size:9px;color:#bae6fd;">' + btn('modo', 'mes', 'Este mes') + btn('modo', 'hist', 'Todos los ' + mesTxt + 's') + ' · ordenar ' + btn('orden', 'salidas', 'por salidas') + btn('orden', 'indice', 'por índice') + '</span></div>';
+                h += '<div style="font-size:9px;color:#93c5fd;margin:2px 0 4px;">' + M.tot + ' sorteos en ' + M.dias + ' días. Índice = salidas ÷ lo que le toca por su tamaño (1,00 = normal). Cada número del grupo va de más a menos salidas.</div>';
+                if (!M.tot) return h + '<div style="font-size:10px;color:#94a3b8;">Sin sorteos en este período.</div></div>';
+                var gs = M.grupos.slice().sort(cfg.orden === 'indice' ? function(a, b) { return (b.idx - a.idx) || (b.c - a.c); } : function(a, b) { return (b.c - a.c) || (b.idx - a.idx); });
+                gs.forEach(function(G, i) {
+                    h += '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-top:1px solid rgba(56,189,248,0.18);padding:3px 0;">';
+                    h += '<span style="font-size:10px;color:#7dd3fc;min-width:16px;">' + (i + 1) + '</span>';
+                    h += '<span title="' + G.g + ' (' + G.tam + ' números): ' + G.c + ' salidas; por su tamaño le tocarían ~' + G.e.toFixed(1) + ' → índice ' + fx(G.idx) + '" style="min-width:150px;font-size:11px;cursor:help;"><b style="color:#fff;">' + G.g + '</b> <span style="color:#bae6fd;">' + G.c + ' salidas</span> <b style="color:' + colZ(G) + ';">×' + fx(G.idx) + '</b></span>';
+                    h += '<span style="flex:1;">' + G.nums.map(function(x) { return '<span title="' + x.n + ': ' + x.c + ' salida(s)" style="display:inline-block;font-family:monospace;font-size:13px;font-weight:bold;color:' + (x.c ? '#fff' : '#64748b') + ';background:rgba(255,255,255,' + (x.c ? '0.1' : '0.03') + ');border:1px solid rgba(125,211,252,' + (x.c ? '0.45' : '0.15') + ');border-radius:5px;padding:0 4px;margin:1px 2px 1px 0;">' + x.n + '<sup style="font-size:8px;color:#7dd3fc;margin-left:1px;">' + x.c + '</sup></span>'; }).join('') + '</span></div>';
+                });
+                var digRow = function(tit, arr, fmt) {
+                    var a = cfg.orden === 'indice' ? arr.slice().sort(function(p, q) { return (q.idx - p.idx) || (q.c - p.c); }) : arr;
+                    return '<div style="margin-top:5px;font-size:10px;"><b style="color:#7dd3fc;">' + tit + '</b> ' + a.map(function(x, i) { return '<span title="' + fmt(x.d) + ': ' + x.c + ' salidas; le tocarían ~' + x.e.toFixed(1) + ' → índice ' + fx(x.idx) + '" style="display:inline-block;margin:1px 3px 1px 0;padding:0 5px;border-radius:5px;border:1px solid ' + (i < 3 ? '#38bdf8' : 'rgba(125,211,252,0.25)') + ';background:' + (i < 3 ? 'rgba(56,189,248,0.18)' : 'rgba(0,0,0,0.2)') + ';cursor:help;"><b style="font-family:monospace;font-size:13px;color:#fff;">' + fmt(x.d) + '</b> <span style="color:#bae6fd;">' + x.c + '</span> <b style="color:' + colZ(x) + ';">×' + fx(x.idx) + '</b></span>'; }).join('') + '</div>';
+                };
+                h += digRow('🔟 Decenas:', M.dec, function(d) { return d + 'x'; });
+                h += digRow('🔚 Terminaciones:', M.term, function(d) { return 'x' + d; });
+                h += '<div style="font-size:8px;color:#94a3b8;margin-top:4px;">Verde o rojo = se aparta de lo normal más de lo que daría el azar con ' + M.tot + ' sorteos; en blanco = dentro de lo normal. Con pocos sorteos (inicio de mes) las diferencias suelen ser casualidad.</div>';
+                return h + '</div>';
+            } catch (e) { console.error('[MESGRP]', e); return ''; }
+        }
         function _ngpTopsDiaHTML(L) {
             try {
                 var F0 = window._ngpFiltro;
@@ -35625,6 +35696,7 @@ function senalesDe(nn) {
                     h0 += ldH;
                 }
                 h0 += '</div>';
+                try { h0 += _ngpMesGrpHTML(L); } catch (eMG) {} // V46.9.338 (pedido de Leo)
                 // V46.9.250 (pedido de Leo): aviso informativo VUELTA DE CRUCE
                 try {
                     var vc9 = (typeof _ngpVueltaCruceDe === 'function') ? _ngpVueltaCruceDe(L) : null;
@@ -82205,7 +82277,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r270 · v46.9.337</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r271 · v46.9.338</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {

@@ -4507,7 +4507,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 </head>
 <body>
     <div class="container">
-        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.337</span></h1>
+        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.338</span></h1>
         
         <button id="tabMgrBtn" onclick="tabMgrOpen()">
             &#9881;&#65039; Administrar Pesta&#241;as
@@ -9235,7 +9235,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 
         <!-- ═══ V46.9.31: PESTAÑA DON JORGE — Decenas y Terminaciones ═══ -->
         <div id="don_jorge" class="content">
-            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.337</span></h2>
+            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.338</span></h2>
             <div style="background:linear-gradient(135deg,#042f2e,#065f46);border:1px solid rgba(45,212,191,0.4);border-radius:12px;padding:14px;margin-bottom:16px;color:#ccfbf1;font-size:12px;line-height:1.6;">
                 Analiza qué <strong>decena</strong> (primer dígito) y qué <strong>terminación</strong> (segundo dígito) están más rezagadas o más "pegadas". Para la <strong>🎰 Tómbola Tica</strong>, combina Tica + Megareventados + Monazos como una sola fuente (salen de las mismas tómbolas): cada momento de sorteo (mediodía, tarde, noche) es un evento, y una decena/terminación cuenta como salida si apareció en cualquiera de las tres. Para los Monazos de 3 dígitos se toman los <strong>dos primeros</strong> (325 → decena 3, terminación 2). <strong>Importante:</strong> los martes, viernes y domingo, la Tica de las 7:30 PM sale de otras tómbolas, así que ese número de Tica se excluye (pero Mega y Monazos de esa noche sí cuentan). Para <strong>Nicaragua</strong>, el sorteo de los <strong>martes 6:00 PM</strong> se excluye <strong>solo a partir del 15-06-2026</strong>, porque desde esa fecha lo realizan con otra tómbola (los martes 6:00 PM anteriores al 15-06-2026 sí cuentan, igual que los demás sorteos del martes). El <strong>rango</strong> define desde cuándo se considera pendiente; las <strong>estadísticas</strong> usan todo el historial.
             </div>
@@ -17232,7 +17232,7 @@ ${groups.map((g,i)=>`
         // nuevo de SISTEMA.html; si lo hay, lee el archivo por la API (sin caché),
         // compara la versión y, si es más nueva, recarga solo con un ?v= que salta
         // todas las cachés. Con archivo local (file://) no hace nada.
-        var _NGP_VERSION = 'v46.9.337';
+        var _NGP_VERSION = 'v46.9.338';
         function _ngpVerNum(v) { var m = /v(\d+)\.(\d+)\.(\d+)/.exec(v || ''); return m ? (parseInt(m[1], 10) * 1000000 + parseInt(m[2], 10) * 10000 + parseInt(m[3], 10)) : 0; }
         function _ngpAutoActualizar() {
             try {
@@ -36523,6 +36523,77 @@ function senalesDe(nn) {
                 return valVC;
             } catch (e) { return null; }
         }
+        // ═══ V46.9.338 (pedido de Leo): 📊 GRUPOS, DECENAS y TERMINACIONES más salidores del MES en cada lotería ═══
+        function _ngpMesGrpCfg() {
+            var c = { modo: 'mes', orden: 'salidas' };
+            try { var s = JSON.parse(localStorage.getItem('ngpMesGrpCfg') || '{}'); if (s.modo) c.modo = s.modo; if (s.orden) c.orden = s.orden; } catch (e) {}
+            return c;
+        }
+        function _ngpMesGrpSet(k, v) {
+            try { var c = _ngpMesGrpCfg(); c[k] = v; localStorage.setItem('ngpMesGrpCfg', JSON.stringify(c)); } catch (e) {}
+            document.querySelectorAll('.ngp-mesgrp').forEach(function(el) { try { el.outerHTML = _ngpMesGrpHTML(el.getAttribute('data-lot')); } catch (e2) {} });
+        }
+        function _ngpMesGrpDe(L, modo) {
+            var F = window._ngpFiltro; if (!F) return null;
+            var hoy = F.hoyStr, mesK = hoy.substring(0, 7), mm = hoy.substring(5, 7);
+            var key = L + '|' + hoy + '|' + modo + '|' + _ngpDV();
+            window._ngpMesGrpC = window._ngpMesGrpC || {};
+            if (window._ngpMesGrpC[key]) return window._ngpMesGrpC[key];
+            var cN = {}, tot = 0, dias = {}, anios = {};
+            (capturedResults || []).forEach(function(r) {
+                if (!r || r.lottery !== L || !r.date || !r.number || r.date > hoy) return;
+                if (modo === 'mes' ? r.date.substring(0, 7) !== mesK : r.date.substring(5, 7) !== mm) return;
+                var n = ('' + r.number).trim(); if (n.length === 1) n = '0' + n; if (!/^\d\d$/.test(n)) return;
+                cN[n] = (cN[n] || 0) + 1; tot++; dias[r.date] = 1; anios[r.date.substring(0, 4)] = 1;
+            });
+            var NG = F.NUMBER_GROUPS || NUMBER_GROUPS || {};
+            var z = function(o, e) { return e > 0 ? (o - e) / Math.sqrt(e * (1 - Math.min(0.99, e / Math.max(1, tot)))) : 0; };
+            var grupos = Object.keys(NG).map(function(g) {
+                var nums = (NG[g] || []).map(function(n) { return { n: n, c: cN[n] || 0 }; }).sort(function(a, b) { return (b.c - a.c) || (a.n < b.n ? -1 : 1); });
+                var c = nums.reduce(function(s, x) { return s + x.c; }, 0), e = tot * (NG[g] || []).length / 100;
+                return { g: g, c: c, e: e, idx: e ? c / e : 0, z: z(c, e), nums: nums, tam: (NG[g] || []).length };
+            });
+            var dig = function(pos) {
+                var a = [];
+                for (var d = 0; d <= 9; d++) { var k = String(d), c = 0; Object.keys(cN).forEach(function(n) { if (n[pos] === k) c += cN[n]; }); var e = tot / 10; a.push({ d: k, c: c, e: e, idx: e ? c / e : 0, z: z(c, e) }); }
+                return a.sort(function(a1, b1) { return (b1.c - a1.c) || (a1.d < b1.d ? -1 : 1); });
+            };
+            var v = { tot: tot, dias: Object.keys(dias).length, anios: Object.keys(anios).sort(), mesK: mesK, mm: mm, grupos: grupos, dec: dig(0), term: dig(1) };
+            window._ngpMesGrpC[key] = v;
+            return v;
+        }
+        function _ngpMesGrpHTML(L) {
+            try {
+                if (typeof _ngpEsLot3d === 'function' && _ngpEsLot3d(L)) return '';
+                var cfg = _ngpMesGrpCfg(), M = _ngpMesGrpDe(L, cfg.modo);
+                if (!M) return '';
+                var MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+                var mesTxt = MES[parseInt(M.mm, 10) - 1];
+                var fx = function(v) { return v.toFixed(2).replace('.', ','); };
+                var colZ = function(x) { return x.z >= 2 ? '#4ade80' : x.z <= -2 ? '#f87171' : '#e2e8f0'; };
+                var btn = function(k, v, t) { var on = cfg[k] === v; return '<button onclick="_ngpMesGrpSet(\'' + k + '\',\'' + v + '\')" style="font-size:9px;padding:1px 7px;border-radius:5px;cursor:pointer;margin:0 2px;' + (on ? 'background:#38bdf8;color:#00131f;font-weight:bold;border:1px solid #7dd3fc;' : 'background:rgba(0,0,0,0.3);color:#bae6fd;border:1px solid #334155;') + '">' + t + '</button>'; };
+                var h = '<div class="ngp-mesgrp" data-lot="' + L + '" style="margin-top:7px;background:rgba(8,47,73,0.45);border:1px solid #38bdf8;border-radius:9px;padding:6px 9px;color:#e0f2fe;">';
+                h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:12px;font-weight:bold;color:#7dd3fc;">📊 GRUPOS, DECENAS y TERMINACIONES más salidores — ' + (cfg.modo === 'mes' ? mesTxt + ' ' + M.mesK.substring(0, 4) : 'todos los ' + mesTxt + 's (' + (M.anios[0] || '') + '–' + (M.anios[M.anios.length - 1] || '') + ')') + ' en ' + L + '</span>';
+                h += '<span style="font-size:9px;color:#bae6fd;">' + btn('modo', 'mes', 'Este mes') + btn('modo', 'hist', 'Todos los ' + mesTxt + 's') + ' · ordenar ' + btn('orden', 'salidas', 'por salidas') + btn('orden', 'indice', 'por índice') + '</span></div>';
+                h += '<div style="font-size:9px;color:#93c5fd;margin:2px 0 4px;">' + M.tot + ' sorteos en ' + M.dias + ' días. Índice = salidas ÷ lo que le toca por su tamaño (1,00 = normal). Cada número del grupo va de más a menos salidas.</div>';
+                if (!M.tot) return h + '<div style="font-size:10px;color:#94a3b8;">Sin sorteos en este período.</div></div>';
+                var gs = M.grupos.slice().sort(cfg.orden === 'indice' ? function(a, b) { return (b.idx - a.idx) || (b.c - a.c); } : function(a, b) { return (b.c - a.c) || (b.idx - a.idx); });
+                gs.forEach(function(G, i) {
+                    h += '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-top:1px solid rgba(56,189,248,0.18);padding:3px 0;">';
+                    h += '<span style="font-size:10px;color:#7dd3fc;min-width:16px;">' + (i + 1) + '</span>';
+                    h += '<span title="' + G.g + ' (' + G.tam + ' números): ' + G.c + ' salidas; por su tamaño le tocarían ~' + G.e.toFixed(1) + ' → índice ' + fx(G.idx) + '" style="min-width:150px;font-size:11px;cursor:help;"><b style="color:#fff;">' + G.g + '</b> <span style="color:#bae6fd;">' + G.c + ' salidas</span> <b style="color:' + colZ(G) + ';">×' + fx(G.idx) + '</b></span>';
+                    h += '<span style="flex:1;">' + G.nums.map(function(x) { return '<span title="' + x.n + ': ' + x.c + ' salida(s)" style="display:inline-block;font-family:monospace;font-size:13px;font-weight:bold;color:' + (x.c ? '#fff' : '#64748b') + ';background:rgba(255,255,255,' + (x.c ? '0.1' : '0.03') + ');border:1px solid rgba(125,211,252,' + (x.c ? '0.45' : '0.15') + ');border-radius:5px;padding:0 4px;margin:1px 2px 1px 0;">' + x.n + '<sup style="font-size:8px;color:#7dd3fc;margin-left:1px;">' + x.c + '</sup></span>'; }).join('') + '</span></div>';
+                });
+                var digRow = function(tit, arr, fmt) {
+                    var a = cfg.orden === 'indice' ? arr.slice().sort(function(p, q) { return (q.idx - p.idx) || (q.c - p.c); }) : arr;
+                    return '<div style="margin-top:5px;font-size:10px;"><b style="color:#7dd3fc;">' + tit + '</b> ' + a.map(function(x, i) { return '<span title="' + fmt(x.d) + ': ' + x.c + ' salidas; le tocarían ~' + x.e.toFixed(1) + ' → índice ' + fx(x.idx) + '" style="display:inline-block;margin:1px 3px 1px 0;padding:0 5px;border-radius:5px;border:1px solid ' + (i < 3 ? '#38bdf8' : 'rgba(125,211,252,0.25)') + ';background:' + (i < 3 ? 'rgba(56,189,248,0.18)' : 'rgba(0,0,0,0.2)') + ';cursor:help;"><b style="font-family:monospace;font-size:13px;color:#fff;">' + fmt(x.d) + '</b> <span style="color:#bae6fd;">' + x.c + '</span> <b style="color:' + colZ(x) + ';">×' + fx(x.idx) + '</b></span>'; }).join('') + '</div>';
+                };
+                h += digRow('🔟 Decenas:', M.dec, function(d) { return d + 'x'; });
+                h += digRow('🔚 Terminaciones:', M.term, function(d) { return 'x' + d; });
+                h += '<div style="font-size:8px;color:#94a3b8;margin-top:4px;">Verde o rojo = se aparta de lo normal más de lo que daría el azar con ' + M.tot + ' sorteos; en blanco = dentro de lo normal. Con pocos sorteos (inicio de mes) las diferencias suelen ser casualidad.</div>';
+                return h + '</div>';
+            } catch (e) { console.error('[MESGRP]', e); return ''; }
+        }
         function _ngpTopsDiaHTML(L) {
             try {
                 var F0 = window._ngpFiltro;
@@ -36635,6 +36706,7 @@ function senalesDe(nn) {
                     h0 += ldH;
                 }
                 h0 += '</div>';
+                try { h0 += _ngpMesGrpHTML(L); } catch (eMG) {} // V46.9.338 (pedido de Leo)
                 // V46.9.250 (pedido de Leo): aviso informativo VUELTA DE CRUCE
                 try {
                     var vc9 = (typeof _ngpVueltaCruceDe === 'function') ? _ngpVueltaCruceDe(L) : null;
