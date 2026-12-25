@@ -33635,6 +33635,8 @@ function senalesDe(nn) {
                                         tiposL.push('⏳ RÉCORD DE REZAGO (+2): el ' + g + ' llegó a estar ' + mx9.max + ' sorteos sin salir acá (su máximo histórico' + (mx9.desde ? ', ' + mx9.desde + ' → ' + mx9.hasta : '') + ') y AHORA lleva ' + mx9.cur + ' (' + Math.round(mx9.pct * 100) + '% del récord' + (mx9.igualo ? ' — ¡ya lo igualó o superó!' : ', acercándose') + ') — el ' + nn + ' es de ese grupo y está pendiente');
                                     }
                                 } catch (eGH3) {}
+                                // V46.9.340 (pedido de Leo): +1 si está en el TOP 5 de fecha del mes de esta lotería (historial desde 2023 ×1,05 · desde oct-2025 ×1,06 · 90 días ×1,11)
+                                try { var _tdF9 = _ngpTopsDia(L); if (_tdF9 && (_tdF9.dia || []).some(function(x9) { return x9.n === nn; })) { scoreL += 1; tiposL.push('📅 top fecha ' + _tdF9.dom + ' (+1): de los 5 que más salen los días ' + _tdF9.dom + ' en ' + L); } } catch (eTF9) {}
                                 lista.push({ num: nn, score: scoreL, tipos: tiposL, pos: pos, grupo: g }); // V46.9.173: guarda el grupo del candidato
                             });
                         });
@@ -82277,7 +82279,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r272 · v46.9.339</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r273 · v46.9.340</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {
