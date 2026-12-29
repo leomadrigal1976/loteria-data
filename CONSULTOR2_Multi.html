@@ -31237,6 +31237,7 @@ function senalesDe(nn) {
                 h += '<button onclick="_ngpF2882Toggle()" style="background:linear-gradient(135deg,#0e7490,#22d3ee);border:1px solid #a5f3fc;color:#fff;padding:7px 13px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:bold;white-space:nowrap;margin-left:6px;">🧲 Backtest 28·82</button>'; // V46.9.217 (pedido de Leo)
                 h += '<button onclick="_ngpNavToggle()" title="Estimación para la Lotería Navideña (Gordo Navideño JPS): fecha, grupo, vibraciones, cruces e historial" style="background:linear-gradient(135deg,#b91c1c,#15803d);border:2px solid #fde68a;color:#fff;padding:7px 13px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:bold;white-space:nowrap;margin-left:6px;">🎄 Lotería Navideña</button>'; // V46.9.290
                 h += '<button onclick="_ngpConToggle()" title="Estimación para los sorteos de Consolación de la JPS (1º domingo 27/12, 2º jueves 31/12): fecha, grupo, vibraciones, cruces e historial" style="background:linear-gradient(135deg,#9a3412,#15803d);border:2px solid #fde68a;color:#fff;padding:7px 13px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:bold;white-space:nowrap;margin-left:6px;">🎁 Consolación</button>'; // V46.9.337 (pedido de Leo)
+                h += '<button onclick="_ngp3dToggle()" title="Monazo Tica y Tripleta Nica: tómbolas, dígitos pendientes, estimación y cómo se han comportado esos criterios" style="background:linear-gradient(135deg,#831843,#ec4899);border:2px solid #fbcfe8;color:#fff;padding:7px 13px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:bold;white-space:nowrap;margin-left:6px;">🎰 Monazo · Tripleta</button>'; // V46.9.341 (pedido de Leo)
                 h += '<button onclick="_ngpRegToggle()" title="Números y grupos que estuvieron pegados en TODAS las loterías y volvieron a salir en los últimos 3 días — con backtest" style="background:linear-gradient(135deg,#065f46,#10b981);border:1px solid #a7f3d0;color:#fff;padding:7px 13px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:bold;white-space:nowrap;margin-left:6px;">🔄 Regresos</button>'; // V46.9.280
                 h += '<button onclick="_ngpRepToggle()" title="Probar si un número, tras salir en cualquier lotería, tiende a repetir o darse vuelta en los sorteos siguientes del mismo día; vigilados 28·82·77·98 con alerta en las tarjetas" style="background:linear-gradient(135deg,#831843,#ec4899);border:1px solid #fbcfe8;color:#fff;padding:7px 13px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:bold;white-space:nowrap;margin-left:6px;">🔁 Repite / Vuelta</button>'; // V46.9.277
                 h += '<button onclick="_ngpGrpExcToggle()" style="background:linear-gradient(135deg,#7f1d1d,#f87171);border:1px solid #fecaca;color:#fff;padding:7px 13px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:bold;white-space:nowrap;margin-left:6px;">📊 Backtest Grupos Excedidos</button>'; // V46.9.222 (pedido de Leo)
@@ -31420,6 +31421,11 @@ function senalesDe(nn) {
                 h += '<div id="ngpNavTitulo" style="font-size:13px;font-weight:bold;color:#fef08a;margin-bottom:6px;">🎄 ESTIMACIÓN — LOTERÍA NAVIDEÑA DE COSTA RICA (Gordo Navideño JPS) · elegí la fecha del sorteo</div>';
                 h += '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:10px;color:#fef9c3;margin-bottom:8px;">Fecha del sorteo: <input type="date" id="ngpNavFecha" onchange="_ngpNavSet()" style="width:auto;display:inline-block;font-size:11px;padding:2px 4px;border-radius:4px;margin:0;"> Lotería de referencia: <select id="ngpNavLot" onchange="_ngpNavSet()" style="width:auto;display:inline-block;font-size:10px;padding:2px 4px;border-radius:4px;margin:0;"></select> Horario: <select id="ngpNavHora" onchange="_ngpNavSet()" style="width:auto;display:inline-block;font-size:10px;padding:2px 4px;border-radius:4px;margin:0;"></select> Vibraciones: días antes <select id="ngpNavAntes" onchange="_ngpNavSet()" style="width:auto;display:inline-block;font-size:10px;padding:2px 4px;border-radius:4px;margin:0;"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select> días después <select id="ngpNavDesp" onchange="_ngpNavSet()" style="width:auto;display:inline-block;font-size:10px;padding:2px 4px;border-radius:4px;margin:0;"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select> <span style="color:#fde68a;">(sirve para cualquier fecha: elegí la fecha y se recalcula todo)</span></div>';
                 h += '<div id="ngpNavResultado"><div style="font-size:11px;color:#94a3b8;padding:6px;">Calculando…</div></div>';
+                h += '</div>';
+                // V46.9.341 (pedido de Leo): panel MONAZO · TRIPLETA
+                h += '<div id="ngp3dPanel" style="display:none;background:linear-gradient(135deg,rgba(131,24,67,0.35),rgba(30,27,75,0.35));border:2px solid #f472b6;border-radius:10px;padding:10px;margin-top:9px;">';
+                h += '<div style="font-size:13px;font-weight:bold;color:#fbcfe8;margin-bottom:6px;">🎰 MONAZO TICA · TRIPLETA NICA — tómbolas, dígitos pendientes por centena / decena / unidad, estimación y backtest</div>';
+                h += '<div id="ngp3dResultado"><div style="font-size:11px;color:#94a3b8;padding:6px;">Calculando…</div></div>';
                 h += '</div>';
                 // V46.9.280 (pedido de Leo): panel REGRESOS tras sequía global
                 h += '<div id="ngpRegPanel" style="display:none;background:rgba(6,78,59,0.3);border:1px solid #34d399;border-radius:9px;padding:10px;margin-top:9px;">';
@@ -34126,7 +34132,7 @@ function senalesDe(nn) {
             cont.innerHTML = html;
         }
         // V46.9.155: cierre mutuo de los 5 paneles del módulo
-        var _NGP_PANELES = ['ngpNavPanel', 'ngpRegPanel', 'ngpRepPanel', 'ngpFiltroPanel', 'ngpExtractoPanel', 'ngpResumenPanel', 'ngpDespuesPanel', 'ngpBuscarPanel', 'ngpAntesPanel', 'ngpDgPanel', 'ngpDgtPanel', 'ngpFechaPanel', 'ngpGrpPromPanel', 'ngpTermRepPanel', 'ngpSum9Panel', 'ngpTopMesPanel', 'ngpFriosPanel', 'ngpAusPanel', 'ngpF2882Panel', 'ngpGrpExcPanel', 'ngpDdeBackPanel', 'ngpActGrpPanel']; // V46.9.229
+        var _NGP_PANELES = ['ngpNavPanel', 'ngp3dPanel', 'ngpRegPanel', 'ngpRepPanel', 'ngpFiltroPanel', 'ngpExtractoPanel', 'ngpResumenPanel', 'ngpDespuesPanel', 'ngpBuscarPanel', 'ngpAntesPanel', 'ngpDgPanel', 'ngpDgtPanel', 'ngpFechaPanel', 'ngpGrpPromPanel', 'ngpTermRepPanel', 'ngpSum9Panel', 'ngpTopMesPanel', 'ngpFriosPanel', 'ngpAusPanel', 'ngpF2882Panel', 'ngpGrpExcPanel', 'ngpDdeBackPanel', 'ngpActGrpPanel']; // V46.9.229
         function _ngpCerrarOtros(salvo) {
             _NGP_PANELES.forEach(function(id) {
                 if (id === salvo) return;
@@ -35516,6 +35522,133 @@ function senalesDe(nn) {
             } catch (e) { return null; }
         }
         // ═══ V46.9.338 (pedido de Leo): 📊 GRUPOS, DECENAS y TERMINACIONES más salidores del MES en cada lotería ═══
+        // ═══ V46.9.341 (pedido de Leo): 🎰 MONAZO · TRIPLETA en el DDG — tómbolas, pendientes, estimación y backtest ═══
+        function _ngp3dLot() { var l = 'Monazo Tica'; try { l = localStorage.getItem('ngp3dLot') || l; } catch (e) {} return (l === 'Tripleta Nica') ? l : 'Monazo Tica'; }
+        function _ngp3dSet(l) { try { localStorage.setItem('ngp3dLot', l); } catch (e) {} _ngp3dRender(); }
+        function _ngp3dToggle() {
+            var ps = document.querySelectorAll('[id="ngp3dPanel"]');
+            if (!ps.length) return;
+            var abrir = (ps[0].style.display === 'none');
+            _ngpCerrarOtros('ngp3dPanel');
+            ps.forEach(function(p) { p.style.display = abrir ? 'block' : 'none'; });
+            if (abrir) _ngp3dRender();
+        }
+        function _ngp3dSerie(L) {
+            var vis = {}, arr = [];
+            (capturedResults || []).forEach(function(r) {
+                if (!r || r.lottery !== L || !r.date) return;
+                var n = ('' + (r.number || '')).trim(); if (!/^\d{3}$/.test(n)) return;
+                var t = ('' + (r.time || '')).substring(0, 5), k = r.date + ' ' + t;
+                if (vis[k]) return; vis[k] = 1; arr.push({ d: r.date, t: t, n: n });
+            });
+            arr.sort(function(a, b) { return (a.d + ' ' + a.t) < (b.d + ' ' + b.t) ? -1 : 1; });
+            return arr;
+        }
+        // estado de cada tómbola con los sorteos [0, i)
+        function _ngp3dEstado(S, i) {
+            var out = [];
+            for (var p = 0; p < 3; p++) {
+                var cnt = {}, last = {};
+                for (var j = 0; j < i; j++) { var dg = S[j].n[p]; cnt[dg] = (cnt[dg] || 0) + 1; last[dg] = j; }
+                var w = {}; for (var j2 = Math.max(0, i - 30); j2 < i; j2++) { var d2 = S[j2].n[p]; w[d2] = (w[d2] || 0) + 1; }
+                var dgs = [];
+                for (var d = 0; d <= 9; d++) {
+                    var k = String(d), c = cnt[k] || 0, cad = c ? i / c : null, sin = (last[k] === undefined) ? i : (i - 1 - last[k]);
+                    dgs.push({ d: k, veces: c, cad: cad, sin: sin, exc: cad ? sin / cad : 99, ult: last[k] === undefined ? null : S[last[k]], w30: w[k] || 0 });
+                }
+                var pend = dgs.slice().sort(function(a, b) { return (b.exc - a.exc) || (b.sin - a.sin); });
+                var hot = dgs.slice().sort(function(a, b) { return (b.w30 - a.w30) || (b.veces - a.veces); });
+                out.push({ dgs: dgs, pend: pend, hot: hot });
+            }
+            return out;
+        }
+        // backtest incremental: ¿el criterio acierta más que el azar?
+        function _ngp3dBack(L, S) {
+            var key = L + '|' + _ngpDV();
+            window._ngp3dBackC = window._ngp3dBackC || {};
+            if (window._ngp3dBackC[key]) return window._ngp3dBackC[key];
+            var R = {}, add = function(per, k, h, e) { var o = (R[per] = R[per] || {}); o[k] = o[k] || { h: 0, e: 0, c: 0 }; o[k].h += h ? 1 : 0; o[k].e += e; o[k].c++; };
+            if (S.length < 150) return null;
+            var ult = S[S.length - 1].d, f12 = _ngpRegFechaMas(ult, -365), f90 = _ngpRegFechaMas(ult, -90);
+            var cnt = [{}, {}, {}], last = [{}, {}, {}], win = [];
+            for (var i = 0; i < S.length; i++) {
+                var n = S[i].n;
+                if (i >= 100) {
+                    var pers = ['todo'].concat(S[i].d >= f12 ? ['12m'] : []).concat(S[i].d >= f90 ? ['90d'] : []);
+                    var pend = [], hot = [];
+                    for (var p = 0; p < 3; p++) {
+                        var ex = [], w = {};
+                        for (var d = 0; d <= 9; d++) { var k = String(d), c = cnt[p][k] || 0, cad = c ? i / c : 99, sin = i - 1 - ((last[p][k] === undefined) ? -1 : last[p][k]); ex.push({ k: k, x: sin / cad }); }
+                        ex.sort(function(a, b) { return b.x - a.x; }); pend.push(ex.map(function(q) { return q.k; }));
+                        win.forEach(function(nn) { w[nn[p]] = (w[nn[p]] || 0) + 1; });
+                        hot.push(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].sort(function(a, b) { return (w[b] || 0) - (w[a] || 0); }));
+                    }
+                    [['pend', pend], ['hot', hot]].forEach(function(q) {
+                        var nm = q[0], ls = q[1];
+                        pers.forEach(function(per) {
+                            ['centena', 'decena', 'unidad'].forEach(function(pn, p2) { add(per, nm + '|' + pn, ls[p2].slice(0, 3).indexOf(n[p2]) >= 0, 0.3); });
+                            add(per, nm + '|ult2', ls[1].slice(0, 3).indexOf(n[1]) >= 0 && ls[2].slice(0, 3).indexOf(n[2]) >= 0, 0.09);
+                            add(per, nm + '|comp', [0, 1, 2].every(function(p3) { return ls[p3].slice(0, 2).indexOf(n[p3]) >= 0; }), 0.008);
+                        });
+                    });
+                }
+                for (var p4 = 0; p4 < 3; p4++) { cnt[p4][n[p4]] = (cnt[p4][n[p4]] || 0) + 1; last[p4][n[p4]] = i; }
+                win.push(n); if (win.length > 30) win.shift();
+            }
+            window._ngp3dBackC[key] = R;
+            return R;
+        }
+        function _ngp3dRender() {
+            var conts = document.querySelectorAll('[id="ngp3dResultado"]');
+            if (!conts.length) return;
+            try {
+                var L = _ngp3dLot(), S = _ngp3dSerie(L);
+                var h = '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:7px;font-size:10px;color:#fbcfe8;">Lotería: ' + ['Monazo Tica', 'Tripleta Nica'].map(function(l) { var on = l === L; return '<button onclick="_ngp3dSet(\'' + l + '\')" style="font-size:11px;padding:3px 10px;border-radius:6px;cursor:pointer;' + (on ? 'background:#ec4899;color:#fff;font-weight:bold;border:1px solid #fbcfe8;' : 'background:rgba(0,0,0,0.3);color:#fbcfe8;border:1px solid #831843;') + '">' + l + '</button>'; }).join('');
+                if (document.getElementById('td3_loteria')) h += ' <button onclick="try{document.getElementById(\'td3_loteria\').value=\'' + L + '\';changeTab(\'estadisticas_3digitos\');}catch(e){};try{analizar3Digitos();}catch(e){}" style="font-size:10px;padding:3px 9px;border-radius:6px;cursor:pointer;background:rgba(0,0,0,0.3);color:#fbcfe8;border:1px solid #f472b6;">📊 Ver el análisis completo (pestaña 3 dígitos)</button>';
+                h += '</div>';
+                if (S.length < 30) { conts.forEach(function(x) { x.innerHTML = h + '<div style="font-size:11px;color:#94a3b8;">Pocos datos de ' + L + ' (' + S.length + ' sorteos).</div>'; }); return; }
+                var E = _ngp3dEstado(S, S.length), U = S[S.length - 1];
+                var fF = function(s) { if (!s) return '—'; var p = s.d.split('-'); var hh = s.t; try { hh = convertTo12Hour(s.t); } catch (e) {} return p[2] + '/' + p[1] + ' ' + hh; };
+                var colX = function(x) { return x >= 2 ? '#f87171' : x >= 1.5 ? '#fb923c' : x >= 1 ? '#fbbf24' : '#94a3b8'; };
+                h += '<div style="font-size:10px;color:#fbcfe8;margin-bottom:6px;"><b>' + S.length.toLocaleString() + '</b> sorteos (' + S[0].d.split('-').reverse().join('/') + ' → ' + U.d.split('-').reverse().join('/') + ') · último: <b style="font-family:monospace;font-size:14px;color:#fff;">' + U.n + '</b> (' + fF(U) + ')</div>';
+                // tómbolas
+                var TIT = ['🥇 Tómbola 1 · CENTENA', '🥈 Tómbola 2 · DECENA', '🥉 Tómbola 3 · UNIDAD'];
+                h += '<div style="display:flex;gap:7px;flex-wrap:wrap;">';
+                E.forEach(function(T, p) {
+                    h += '<div style="flex:1;min-width:210px;background:rgba(0,0,0,0.3);border:1px solid #f472b6;border-radius:8px;padding:5px 7px;"><div style="font-size:11px;font-weight:bold;color:#f9a8d4;margin-bottom:3px;">' + TIT[p] + ' <span style="font-weight:normal;font-size:9px;color:#fbcfe8;">— de más a menos pendiente</span></div>';
+                    T.pend.forEach(function(x, i) {
+                        h += '<div title="Dígito ' + x.d + ' en la ' + TIT[p].split('· ')[1].toLowerCase() + ': salió ' + x.veces + ' veces (cada ~' + (x.cad ? x.cad.toFixed(1) : '—') + ' sorteos); lleva ' + x.sin + ' sin salir = ' + (x.exc < 99 ? x.exc.toFixed(1) : '—') + '× su promedio; últimos 30 sorteos: ' + x.w30 + ' veces" style="display:flex;align-items:center;gap:6px;font-size:10px;color:#e2e8f0;padding:1px 0;' + (i < 3 ? 'background:rgba(236,72,153,0.15);border-radius:4px;' : '') + 'cursor:help;"><b style="font-family:monospace;font-size:15px;color:#fff;min-width:14px;text-align:center;">' + x.d + '</b><span style="min-width:62px;">lleva <b>' + x.sin + '</b></span><span style="min-width:58px;color:#94a3b8;">cada ~' + (x.cad ? Math.round(x.cad) : '—') + '</span><b style="color:' + colX(x.exc) + ';min-width:36px;">' + (x.exc < 99 ? x.exc.toFixed(1).replace('.', ',') + '×' : '—') + '</b><span style="color:#94a3b8;">30 sort.: ' + x.w30 + '</span></div>';
+                    });
+                    h += '</div>';
+                });
+                h += '</div>';
+                // estimaciones
+                var p3 = function(p) { return E[p].pend.slice(0, 3).map(function(x) { return x.d; }); }, h3 = function(p) { return E[p].hot.slice(0, 3).map(function(x) { return x.d; }); };
+                var combos2 = function(A1, A2, srt) { var o = []; A1.forEach(function(a) { A2.forEach(function(b) { o.push(a + b); }); }); return o; };
+                var exOf = function(p, d) { var x = E[p].dgs[parseInt(d, 10)]; return x.exc < 99 ? x.exc : 5; };
+                var comp = []; E[0].pend.slice(0, 2).forEach(function(a) { E[1].pend.slice(0, 2).forEach(function(b) { E[2].pend.slice(0, 2).forEach(function(c) { comp.push({ n: a.d + b.d + c.d, s: exOf(0, a.d) + exOf(1, b.d) + exOf(2, c.d) }); }); }); });
+                comp.sort(function(a, b) { return b.s - a.s; });
+                var ult2 = combos2(p3(1), p3(2)).map(function(n) { return { n: n, s: exOf(1, n[0]) + exOf(2, n[1]) }; }).sort(function(a, b) { return b.s - a.s; });
+                var chip = function(n, sub) { return '<span style="display:inline-block;font-family:monospace;font-size:15px;font-weight:bold;color:#fff;background:rgba(236,72,153,0.2);border:1px solid #f472b6;border-radius:6px;padding:0 6px;margin:2px 3px 2px 0;">' + n + (sub ? '<sup style="font-size:8px;color:#fbcfe8;margin-left:2px;">' + sub + '</sup>' : '') + '</span>'; };
+                h += '<div style="background:rgba(0,0,0,0.3);border:1px solid #facc15;border-radius:8px;padding:6px 9px;margin-top:8px;font-size:10px;color:#fef9c3;">';
+                h += '<b style="color:#fde047;font-size:11px;">🎯 ESTIMACIÓN POR DÍGITOS PENDIENTES</b> <span style="color:#fde68a;">(los más atrasados respecto a su promedio en cada tómbola)</span><br>';
+                h += 'Centena: ' + p3(0).map(function(d) { return chip(d); }).join('') + ' · Decena: ' + p3(1).map(function(d) { return chip(d); }).join('') + ' · Unidad: ' + p3(2).map(function(d) { return chip(d); }).join('') + '<br>';
+                h += '<b>Últimos 2 dígitos</b> (decena × unidad, 9 combinaciones): ' + ult2.map(function(x) { return chip(x.n); }).join('') + '<br>';
+                h += '<b>Número completo</b> (2 por tómbola, 8 combinaciones): ' + comp.map(function(x) { return chip(x.n); }).join('');
+                h += '<br><span style="color:#fde68a;">🔥 Alternativa — los más salidores de los últimos 30 sorteos:</span> centena ' + h3(0).join('·') + ' · decena ' + h3(1).join('·') + ' · unidad ' + h3(2).join('·') + '</div>';
+                // backtest
+                var B = _ngp3dBack(L, S);
+                if (B) {
+                    var fx = function(o) { if (!o || !o.c) return '—'; var i = o.e ? o.h / o.e : 0; return '<b style="color:' + (o.e < 20 ? '#94a3b8' : i >= 1.1 ? '#4ade80' : i <= 0.9 ? '#f87171' : '#e2e8f0') + ';">×' + i.toFixed(2).replace('.', ',') + '</b> <span style="color:#94a3b8;">(' + o.h + ' vs ' + o.e.toFixed(0) + ')</span>'; };
+                    var filas = [['pend|centena', 'Pendientes · centena (top 3, azar 30%)'], ['pend|decena', 'Pendientes · decena (top 3)'], ['pend|unidad', 'Pendientes · unidad (top 3)'], ['pend|ult2', 'Pendientes · últimos 2 (9 combos, azar 9%)'], ['pend|comp', 'Pendientes · número completo (8, azar 0,8%)'], ['hot|centena', 'Salidores 30 sorteos · centena (top 3)'], ['hot|decena', 'Salidores · decena (top 3)'], ['hot|unidad', 'Salidores · unidad (top 3)'], ['hot|ult2', 'Salidores · últimos 2 (9 combos)'], ['hot|comp', 'Salidores · número completo (8)']];
+                    h += '<div style="background:rgba(0,0,0,0.3);border:1px solid #38bdf8;border-radius:8px;padding:6px 9px;margin-top:8px;font-size:10px;color:#e0f2fe;"><b style="color:#7dd3fc;font-size:11px;">📊 ¿CÓMO SE HAN COMPORTADO ESTOS CRITERIOS? (backtest: en cada sorteo se eligió con los datos de antes)</b>';
+                    h += '<div style="display:grid;grid-template-columns:minmax(200px,2fr) 1fr 1fr 1fr;gap:2px 8px;margin-top:4px;"><b>Criterio</b><b>Todo el historial</b><b>Últimos 12 meses</b><b>Últimos 90 días</b>';
+                    filas.forEach(function(f) { h += '<span>' + f[1] + '</span><span>' + fx((B.todo || {})[f[0]]) + '</span><span>' + fx((B['12m'] || {})[f[0]]) + '</span><span>' + fx((B['90d'] || {})[f[0]]) + '</span>'; });
+                    h += '</div><div style="font-size:9px;color:#94a3b8;margin-top:4px;">×1,00 = igual que el azar; en gris = muy pocos casos para juzgar. Las 3 tómbolas son independientes: un dígito atrasado no tiene más probabilidad de salir. Si algún criterio se mantiene en verde en los tres periodos, valdría la pena darle peso.</div></div>';
+                }
+                conts.forEach(function(x) { x.innerHTML = h; });
+            } catch (e) { console.error('[3D]', e); conts.forEach(function(x) { x.innerHTML = '<div style="color:#f87171;font-size:11px;">Error: ' + e.message + '</div>'; }); }
+        }
         function _ngpMesGrpCfg() {
             var c = { modo: 'hist', orden: 'salidas' }; // V46.9.339 (pedido de Leo): por defecto todos los <mes actual>
             try { var s = JSON.parse(localStorage.getItem('ngpMesGrpCfg2') || '{}'); if (s.modo) c.modo = s.modo; if (s.orden) c.orden = s.orden; } catch (e) {}
@@ -82279,7 +82412,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r273 · v46.9.340</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r274 · v46.9.341</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {
