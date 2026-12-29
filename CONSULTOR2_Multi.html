@@ -35639,12 +35639,12 @@ function senalesDe(nn) {
                 // backtest
                 var B = _ngp3dBack(L, S);
                 if (B) {
-                    var fx = function(o) { if (!o || !o.c) return '—'; var i = o.e ? o.h / o.e : 0; return '<b style="color:' + (o.e < 20 ? '#94a3b8' : i >= 1.1 ? '#4ade80' : i <= 0.9 ? '#f87171' : '#e2e8f0') + ';">×' + i.toFixed(2).replace('.', ',') + '</b> <span style="color:#94a3b8;">(' + o.h + ' vs ' + o.e.toFixed(0) + ')</span>'; };
+                    var fx = function(o) { if (!o || !o.c) return '—'; var i = o.e ? o.h / o.e : 0; return '<b style="color:' + (o.e < 20 ? '#94a3b8' : i >= 1.1 ? '#4ade80' : i <= 0.9 ? '#f87171' : '#e2e8f0') + ';">×' + i.toFixed(2).replace('.', ',') + '</b> <span style="color:#94a3b8;">· acertó ' + o.h.toLocaleString('es-CR') + ' de ' + o.c.toLocaleString('es-CR') + ' sorteos (azar ' + Math.round(o.e).toLocaleString('es-CR') + ')</span>'; };
                     var filas = [['pend|centena', 'Pendientes · centena (top 3, azar 30%)'], ['pend|decena', 'Pendientes · decena (top 3)'], ['pend|unidad', 'Pendientes · unidad (top 3)'], ['pend|ult2', 'Pendientes · últimos 2 (9 combos, azar 9%)'], ['pend|comp', 'Pendientes · número completo (8, azar 0,8%)'], ['hot|centena', 'Salidores 30 sorteos · centena (top 3)'], ['hot|decena', 'Salidores · decena (top 3)'], ['hot|unidad', 'Salidores · unidad (top 3)'], ['hot|ult2', 'Salidores · últimos 2 (9 combos)'], ['hot|comp', 'Salidores · número completo (8)']];
                     h += '<div style="background:rgba(0,0,0,0.3);border:1px solid #38bdf8;border-radius:8px;padding:6px 9px;margin-top:8px;font-size:10px;color:#e0f2fe;"><b style="color:#7dd3fc;font-size:11px;">📊 ¿CÓMO SE HAN COMPORTADO ESTOS CRITERIOS? (backtest: en cada sorteo se eligió con los datos de antes)</b>';
                     h += '<div style="display:grid;grid-template-columns:minmax(200px,2fr) 1fr 1fr 1fr;gap:2px 8px;margin-top:4px;"><b>Criterio</b><b>Todo el historial</b><b>Últimos 12 meses</b><b>Últimos 90 días</b>';
                     filas.forEach(function(f) { h += '<span>' + f[1] + '</span><span>' + fx((B.todo || {})[f[0]]) + '</span><span>' + fx((B['12m'] || {})[f[0]]) + '</span><span>' + fx((B['90d'] || {})[f[0]]) + '</span>'; });
-                    h += '</div><div style="font-size:9px;color:#94a3b8;margin-top:4px;">×1,00 = igual que el azar; en gris = muy pocos casos para juzgar. Las 3 tómbolas son independientes: un dígito atrasado no tiene más probabilidad de salir. Si algún criterio se mantiene en verde en los tres periodos, valdría la pena darle peso.</div></div>';
+                    h += '</div><div style="font-size:9px;color:#94a3b8;margin-top:4px;">El índice (×) compara las veces que acertó el criterio contra las que acertaría por azar en esos mismos sorteos; ×1,00 = igual que el azar; en gris = muy pocos casos para juzgar. Las 3 tómbolas son independientes: un dígito atrasado no tiene más probabilidad de salir. Si algún criterio se mantiene en verde en los tres periodos, valdría la pena darle peso.</div></div>';
                 }
                 conts.forEach(function(x) { x.innerHTML = h; });
             } catch (e) { console.error('[3D]', e); conts.forEach(function(x) { x.innerHTML = '<div style="color:#f87171;font-size:11px;">Error: ' + e.message + '</div>'; }); }
@@ -82412,7 +82412,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#6366f1);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r274 · v46.9.341</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83d\udcca An\u00e1lisis Predictivo \u2014 Consulta <span style="font-size:10px;opacity:0.75;">r275 · v46.9.342</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#c4b5fd;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {
