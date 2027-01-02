@@ -12857,58 +12857,36 @@
         // ==============================================
         // HISTORIAL
         // ==============================================
-        function updateHistorial() {
+        // V46.9.343 (pedido de Leo): HISTORIAL RÁPIDO — antes dibujaba los ~88.000 registros con 2 botones
+        // cada uno (~14 s); ahora muestra los 300 más recientes y un botón "Ver 300 más".
+        var _histLimite = 300;
+        function _histVerMas() { _histLimite += 300; updateHistorial(true); }
+        function updateHistorial(mantener) {
+            if (mantener !== true) _histLimite = 300;
             const filter = document.getElementById('historialFilter').value;
             const resultsDiv = document.getElementById('historialResults');
-
-            // FIX V38.1: NO mutar capturedResults con sort in-place. Usar copia.
-            let filtered = filter ? capturedResults.filter(r => r.lottery === filter) : [...capturedResults];
-            
-            // Mapear con índice original ANTES de ordenar
-            filtered = filtered.map(r => {
-                const originalIndex = capturedResults.indexOf(r);
-                return { ...r, _originalIndex: originalIndex };
-            }).sort((a, b) => {
-                const dateA = new Date(a.date + ' ' + a.time);
-                const dateB = new Date(b.date + ' ' + b.time);
-                return dateB - dateA;
-            });
+            // clave de orden fecha + hora (HH:MM), sin crear objetos Date; índice original sin indexOf
+            const _kH = function(r) { var t = ('' + (r.time || '')).trim(), p = t.split(':'); if (p.length >= 2) t = (p[0].length < 2 ? '0' + p[0] : p[0]) + ':' + p[1].substring(0, 2); return (r.date || '') + ' ' + t; };
+            const filtered = [];
+            capturedResults.forEach(function(r, i) { if (!filter || r.lottery === filter) filtered.push({ r: r, i: i, k: _kH(r) }); });
+            filtered.sort(function(a, b) { return a.k < b.k ? 1 : (a.k > b.k ? -1 : 0); });
 
             if (filtered.length === 0) {
                 resultsDiv.innerHTML = '<div class="alert alert-info">No hay resultados capturados</div>';
                 return;
             }
-
-            let html = `
-                <table>
-                    <tr>
-                        <th>Lotería</th>
-                        <th>Fecha</th>
-                        <th>Hora</th>
-                        <th>Número</th>
-                        <th>Reventado</th>
-                        <th>Acción</th>
-                    </tr>
-            `;
-
-            filtered.forEach((result, index) => {
-                html += `
-                    <tr>
-                        <td>${result.lottery}</td>
-                        <td>${result.date}</td>
-                        <td>${convertTo12Hour(result.time)}</td>
-                        <td><strong>${result.number}</strong></td>
-                        <td>${revIcon(result.reventado, true)}</td>
-                        <td>
-                            <button class="btn btn-edit" onclick="editResult(${result._originalIndex})">✏️ Editar</button>
-                            <button class="btn btn-delete" onclick="deleteResult('${result.timestamp}')">🗑️ Eliminar</button>
-                        </td>
-                    </tr>
-                `;
+            const mostrar = filtered.slice(0, _histLimite);
+            const partes = ['<div style="font-size:12px;color:#475569;margin:4px 0 8px;">Mostrando los <b>' + mostrar.length.toLocaleString('es-CR') + '</b> más recientes de <b>' + filtered.length.toLocaleString('es-CR') + '</b> registros' + (filter ? ' de ' + filter : '') + '.</div>',
+                '<table><tr><th>Lotería</th><th>Fecha</th><th>Hora</th><th>Número</th><th>Reventado</th><th>Acción</th></tr>'];
+            mostrar.forEach(function(x) {
+                const result = x.r;
+                partes.push('<tr><td>' + result.lottery + '</td><td>' + result.date + '</td><td>' + convertTo12Hour(result.time) + '</td><td><strong>' + result.number + '</strong></td><td>' + revIcon(result.reventado, true) + '</td><td>' +
+                    '<button class="btn btn-edit" onclick="editResult(' + x.i + ')">✏️ Editar</button> ' +
+                    '<button class="btn btn-delete" onclick="deleteResult(\'' + result.timestamp + '\')">🗑️ Eliminar</button></td></tr>');
             });
-
-            html += '</table>';
-            resultsDiv.innerHTML = html;
+            partes.push('</table>');
+            if (filtered.length > mostrar.length) partes.push('<div style="text-align:center;margin:10px 0;"><button class="btn btn-secondary" onclick="_histVerMas()">⬇️ Ver 300 más (faltan ' + (filtered.length - mostrar.length).toLocaleString('es-CR') + ')</button></div>');
+            resultsDiv.innerHTML = partes.join('');
         }
 
         function updateRecentResults() {
@@ -68185,7 +68163,7 @@ td{padding:5px 10px;border-bottom:1px solid #e2e8f0}
         var cont = document.querySelector('.container') || document.body;
         var banner = document.createElement('div');
         banner.style.cssText = 'background:linear-gradient(135deg,#065f46,#0d9488);color:#fff;padding:12px 18px;border-radius:12px;margin:10px 0 16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
-        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83c\udfa9 An\u00e1lisis Predictivo \u2014 Consulta Don Jorge <span style="font-size:10px;opacity:0.75;">r269 · v46.9.342</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#a7f3d0;">Iniciando\u2026</div></div>' +
+        banner.innerHTML = '<div><strong style="font-size:15px;">\ud83c\udfa9 An\u00e1lisis Predictivo \u2014 Consulta Don Jorge <span style="font-size:10px;opacity:0.75;">r270 · v46.9.343</span></strong><div id="consultorEstado" style="font-size:12px;margin-top:3px;color:#a7f3d0;">Iniciando\u2026</div></div>' +
             '<button id="btnRefrescarConsultor" style="background:rgba(255,255,255,0.2);border:1px solid #fff;color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold;">\ud83d\udd04 Actualizar datos</button>';
         cont.insertBefore(banner, cont.firstChild);
         document.getElementById('btnRefrescarConsultor').addEventListener('click', function() {

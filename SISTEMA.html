@@ -4507,7 +4507,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 </head>
 <body>
     <div class="container">
-        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.342</span></h1>
+        <h1>📊 Análisis Predictivo <span style="font-size:13px;font-weight:normal;color:#c4b5fd;vertical-align:middle;">v46.9.343</span></h1>
         
         <button id="tabMgrBtn" onclick="tabMgrOpen()">
             &#9881;&#65039; Administrar Pesta&#241;as
@@ -9235,7 +9235,7 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
 
         <!-- ═══ V46.9.31: PESTAÑA DON JORGE — Decenas y Terminaciones ═══ -->
         <div id="don_jorge" class="content">
-            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.342</span></h2>
+            <h2 style="background:linear-gradient(90deg,#2dd4bf,#0d9488);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;">🎩 Don Jorge — Análisis de Decenas y Terminaciones <span style="font-size:11px;color:#8b5cf6;-webkit-text-fill-color:#8b5cf6;">v46.9.343</span></h2>
             <div style="background:linear-gradient(135deg,#042f2e,#065f46);border:1px solid rgba(45,212,191,0.4);border-radius:12px;padding:14px;margin-bottom:16px;color:#ccfbf1;font-size:12px;line-height:1.6;">
                 Analiza qué <strong>decena</strong> (primer dígito) y qué <strong>terminación</strong> (segundo dígito) están más rezagadas o más "pegadas". Para la <strong>🎰 Tómbola Tica</strong>, combina Tica + Megareventados + Monazos como una sola fuente (salen de las mismas tómbolas): cada momento de sorteo (mediodía, tarde, noche) es un evento, y una decena/terminación cuenta como salida si apareció en cualquiera de las tres. Para los Monazos de 3 dígitos se toman los <strong>dos primeros</strong> (325 → decena 3, terminación 2). <strong>Importante:</strong> los martes, viernes y domingo, la Tica de las 7:30 PM sale de otras tómbolas, así que ese número de Tica se excluye (pero Mega y Monazos de esa noche sí cuentan). Para <strong>Nicaragua</strong>, el sorteo de los <strong>martes 6:00 PM</strong> se excluye <strong>solo a partir del 15-06-2026</strong>, porque desde esa fecha lo realizan con otra tómbola (los martes 6:00 PM anteriores al 15-06-2026 sí cuentan, igual que los demás sorteos del martes). El <strong>rango</strong> define desde cuándo se considera pendiente; las <strong>estadísticas</strong> usan todo el historial.
             </div>
@@ -15893,58 +15893,36 @@ body:has(#ddg_vs_pm.ngp-oscuro.active), html:has(#ddg_vs_pm.ngp-oscuro.active) {
         // ==============================================
         // HISTORIAL
         // ==============================================
-        function updateHistorial() {
+        // V46.9.343 (pedido de Leo): HISTORIAL RÁPIDO — antes dibujaba los ~88.000 registros con 2 botones
+        // cada uno (~14 s); ahora muestra los 300 más recientes y un botón "Ver 300 más".
+        var _histLimite = 300;
+        function _histVerMas() { _histLimite += 300; updateHistorial(true); }
+        function updateHistorial(mantener) {
+            if (mantener !== true) _histLimite = 300;
             const filter = document.getElementById('historialFilter').value;
             const resultsDiv = document.getElementById('historialResults');
-
-            // FIX V38.1: NO mutar capturedResults con sort in-place. Usar copia.
-            let filtered = filter ? capturedResults.filter(r => r.lottery === filter) : [...capturedResults];
-            
-            // Mapear con índice original ANTES de ordenar
-            filtered = filtered.map(r => {
-                const originalIndex = capturedResults.indexOf(r);
-                return { ...r, _originalIndex: originalIndex };
-            }).sort((a, b) => {
-                const dateA = new Date(a.date + ' ' + a.time);
-                const dateB = new Date(b.date + ' ' + b.time);
-                return dateB - dateA;
-            });
+            // clave de orden fecha + hora (HH:MM), sin crear objetos Date; índice original sin indexOf
+            const _kH = function(r) { var t = ('' + (r.time || '')).trim(), p = t.split(':'); if (p.length >= 2) t = (p[0].length < 2 ? '0' + p[0] : p[0]) + ':' + p[1].substring(0, 2); return (r.date || '') + ' ' + t; };
+            const filtered = [];
+            capturedResults.forEach(function(r, i) { if (!filter || r.lottery === filter) filtered.push({ r: r, i: i, k: _kH(r) }); });
+            filtered.sort(function(a, b) { return a.k < b.k ? 1 : (a.k > b.k ? -1 : 0); });
 
             if (filtered.length === 0) {
                 resultsDiv.innerHTML = '<div class="alert alert-info">No hay resultados capturados</div>';
                 return;
             }
-
-            let html = `
-                <table>
-                    <tr>
-                        <th>Lotería</th>
-                        <th>Fecha</th>
-                        <th>Hora</th>
-                        <th>Número</th>
-                        <th>Reventado</th>
-                        <th>Acción</th>
-                    </tr>
-            `;
-
-            filtered.forEach((result, index) => {
-                html += `
-                    <tr>
-                        <td>${result.lottery}</td>
-                        <td>${result.date}</td>
-                        <td>${convertTo12Hour(result.time)}</td>
-                        <td><strong>${result.number}</strong></td>
-                        <td>${revIcon(result.reventado, true)}</td>
-                        <td>
-                            <button class="btn btn-edit" onclick="editResult(${result._originalIndex})">✏️ Editar</button>
-                            <button class="btn btn-delete" onclick="deleteResult('${result.timestamp}')">🗑️ Eliminar</button>
-                        </td>
-                    </tr>
-                `;
+            const mostrar = filtered.slice(0, _histLimite);
+            const partes = ['<div style="font-size:12px;color:#475569;margin:4px 0 8px;">Mostrando los <b>' + mostrar.length.toLocaleString('es-CR') + '</b> más recientes de <b>' + filtered.length.toLocaleString('es-CR') + '</b> registros' + (filter ? ' de ' + filter : '') + '.</div>',
+                '<table><tr><th>Lotería</th><th>Fecha</th><th>Hora</th><th>Número</th><th>Reventado</th><th>Acción</th></tr>'];
+            mostrar.forEach(function(x) {
+                const result = x.r;
+                partes.push('<tr><td>' + result.lottery + '</td><td>' + result.date + '</td><td>' + convertTo12Hour(result.time) + '</td><td><strong>' + result.number + '</strong></td><td>' + revIcon(result.reventado, true) + '</td><td>' +
+                    '<button class="btn btn-edit" onclick="editResult(' + x.i + ')">✏️ Editar</button> ' +
+                    '<button class="btn btn-delete" onclick="deleteResult(\'' + result.timestamp + '\')">🗑️ Eliminar</button></td></tr>');
             });
-
-            html += '</table>';
-            resultsDiv.innerHTML = html;
+            partes.push('</table>');
+            if (filtered.length > mostrar.length) partes.push('<div style="text-align:center;margin:10px 0;"><button class="btn btn-secondary" onclick="_histVerMas()">⬇️ Ver 300 más (faltan ' + (filtered.length - mostrar.length).toLocaleString('es-CR') + ')</button></div>');
+            resultsDiv.innerHTML = partes.join('');
         }
 
         function updateRecentResults() {
@@ -17232,7 +17210,7 @@ ${groups.map((g,i)=>`
         // nuevo de SISTEMA.html; si lo hay, lee el archivo por la API (sin caché),
         // compara la versión y, si es más nueva, recarga solo con un ?v= que salta
         // todas las cachés. Con archivo local (file://) no hace nada.
-        var _NGP_VERSION = 'v46.9.342';
+        var _NGP_VERSION = 'v46.9.343';
         function _ngpVerNum(v) { var m = /v(\d+)\.(\d+)\.(\d+)/.exec(v || ''); return m ? (parseInt(m[1], 10) * 1000000 + parseInt(m[2], 10) * 10000 + parseInt(m[3], 10)) : 0; }
         function _ngpAutoActualizar() {
             try {
@@ -34965,12 +34943,13 @@ function senalesDe(nn) {
                     for (var _jf = 0; _jf < jalesF.length; _jf++) {
                         if (jalesF[_jf].nums[nn]) { scoreSel += 4; tiposSel.push('⏰ jale de ayer ' + jalesF[_jf].horaFmt); break; }
                     }
-                    // V46.9.159 (pedido de Leo): top-5 después-de del último salido en cada lotería elegida (+5)
+                    // V46.9.159 (pedido de Leo): top-5 después-de del último salido en cada lotería elegida
+                    // V46.9.343 (decisión de Leo, auditor 02/01/2027: top-5 ×1,00 y top 6–10 ×1,04 desde 2023): +5/+3 → +1/+1, igual que el ranking principal
                     if (typeof _ngpSigueTop5 === 'function') {
                         sel.forEach(function(Ls) {
                             var s5f = _ngpSigueTop5(Ls);
-                            if (s5f && s5f.set[nn]) { scoreSel += 5; tiposSel.push('🎯 sigue al ' + s5f.ult + ' en ' + Ls + ' (top-5)'); }
-                            else if (s5f && s5f.set10 && s5f.set10[nn]) { scoreSel += 3; tiposSel.push('🎯 sigue al ' + s5f.ult + ' en ' + Ls + ' (top-10)'); }
+                            if (s5f && s5f.set[nn]) { scoreSel += 1; tiposSel.push('🎯 sigue al ' + s5f.ult + ' en ' + Ls + ' (top-5, +1)'); }
+                            else if (s5f && s5f.set10 && s5f.set10[nn]) { scoreSel += 1; tiposSel.push('🎯 sigue al ' + s5f.ult + ' en ' + Ls + ' (top-10, +1)'); }
                         });
                     }
                     if (dthF.decTop.indexOf(nn[0]) >= 0) { scoreSel += 1; tiposSel.push('dec ' + nn[0] + 'x HOY'); }
